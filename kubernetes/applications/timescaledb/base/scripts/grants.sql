@@ -91,6 +91,13 @@ BEGIN
         GRANT INSERT, UPDATE, DELETE ON pv_planes, fault_references TO lares_diagnostics_engine_rw;
     END IF;
 
+    -- Stored expectation — the engine recomputes it on every run of the
+    -- plane fault; DELETE takes out what the run no longer computes.
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'lares_diagnostics_engine_rw')
+       AND EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'pv_expected_yield') THEN
+        GRANT INSERT, UPDATE, DELETE ON pv_expected_yield TO lares_diagnostics_engine_rw;
+    END IF;
+
     -- Freshness gauges — CNPG's exporter runs the Cluster's custom queries
     -- as this role, which reads no application table unless it is named here.
     IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'cnpg_metrics_exporter')
