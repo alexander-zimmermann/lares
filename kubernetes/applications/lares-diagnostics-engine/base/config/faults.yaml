@@ -509,12 +509,13 @@ faults:
       min_window_fraction: 0.8
       # The sky and the plane's geometry are in the expectation, so what
       # remains is a healthy plane's scatter against it. The back-test over
-      # the stored year puts the worst level at 13.7 % (West, October 2026).
+      # the stored year puts the worst level at 14.9 % (West, October 2026).
       min_shortfall_pct: 18
       # Below this the plane expected too little for a percentage of it to
       # mean anything — a winter overcast. Such a day counts as unjudged,
-      # not as quiet.
-      min_expected_kwh: 7.5
+      # not as quiet. The lowest gate that keeps three points under the
+      # line: at 5 kWh the worst healthy level is 17.3 %.
+      min_expected_kwh: 6
       # The engine's clock is the inverter aggregate, which closes a UTC
       # day two hours after midnight; without this the verdict would reach
       # the house at the 03:20 UTC run. Held until 06:00 local has passed,
