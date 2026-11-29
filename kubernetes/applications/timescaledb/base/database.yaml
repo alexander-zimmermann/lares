@@ -136,19 +136,19 @@ data:
   queries.yaml: |
     satellite_radiation:
       query: |
-        SELECT plane, extract(epoch FROM max(time)) AS last_hour_timestamp_seconds
+        SELECT model, extract(epoch FROM max(time)) AS last_hour_timestamp_seconds
         FROM public.satellite_radiation
-        GROUP BY plane
+        GROUP BY model
       primary: true
       target_databases:
         - homelab
       metrics:
-        - plane:
+        - model:
             usage: LABEL
-            description: Plane as the site file names it
+            description: Satellite model the hours are stored under
         - last_hour_timestamp_seconds:
             usage: GAUGE
-            description: Newest stored hour of satellite irradiance for the plane
+            description: Newest stored hour of satellite irradiance for the model
     mcp_forecasts:
       query: |
         SELECT model, extract(epoch FROM max(created_at)) AS last_created_timestamp_seconds

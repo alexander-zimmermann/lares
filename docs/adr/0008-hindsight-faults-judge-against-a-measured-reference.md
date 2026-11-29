@@ -3,12 +3,13 @@
 A fault judges in hindsight: by the time it compares a day, the day is
 over and its weather is an observation, no longer a prediction. So the
 reference a fault judges against is a measured series or a declared
-number, never a forecast. For a PV plane the measured series is the
-irradiance the satellite measured on the plane's own tilt and azimuth —
+number, never a forecast. For a PV plane the measured series is the sky
+the satellite saw over the site — global, direct and diffuse irradiance,
 EUMETSAT's SARAH-3 through the Open-Meteo satellite archive, hourly —
-times the plane's peak power and its declared performance ratio for the
-month; for a module it is the median module of its own plane on the same
-day. A forecast, forecast.solar's yield or Open-Meteo's weather, stays
+brought onto the plane by its declared tilt, azimuth and horizon, times
+the plane's peak power and its declared performance ratio, and capped at
+its inverter's limit; for a module it is the median module of its own
+plane on the same day. A forecast, forecast.solar's yield or Open-Meteo's weather, stays
 behind the prognosis addresses and the answers given in conversation, and
 is no fault's reference.
 
@@ -51,7 +52,7 @@ Two reasons carry this:
   Open-Meteo's MTG model runs 2–6 % above SARAH-3 in May and June.
   Changing the model is a recalibration, never a line swap.
 - **The measured sky has a table and a job of its own.**
-  `satellite_radiation` holds the hourly irradiance per plane, pulled by
+  `satellite_radiation` holds the hourly sky over the site, pulled by
   the `lares-diagnostics-engine-satellite-radiation` CronJob, which refills
   its own gaps. Every Grafana panel that shows it carries the Open-Meteo
   attribution its licence asks for.

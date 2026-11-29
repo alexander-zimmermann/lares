@@ -1,9 +1,10 @@
-# CronJob: hourly pull of the satellite-derived irradiance on each
-# plane (EUMETSAT SARAH-3 through Open-Meteo's keyless satellite archive)
-# into `satellite_radiation` — the measured sky pv_underperformance is
-# judged against. Each run reaches three days behind the newest stored
-# hour, so a missed run is made up by the next; the first run backfills
-# from the start date. About 48 calls a day of the 10,000 allowed.
+# CronJob: hourly pull of what the satellite saw of the sky over the site
+# (EUMETSAT SARAH-3 through Open-Meteo's keyless satellite archive: global,
+# direct and diffuse irradiance) into `satellite_radiation` — the measured
+# sky pv_underperformance is judged against. Each run reaches three days
+# behind the newest stored hour, so a missed run is made up by the next;
+# the first run backfills from the start date. 24 calls a day of the
+# 10,000 allowed.
 # Schedule :25 of every hour — staggered past forecast-weather (:20).
 apiVersion: batch/v1
 kind: CronJob
