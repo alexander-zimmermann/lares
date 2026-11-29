@@ -782,6 +782,58 @@ CREATE INDEX ON mcp_forecasts (model, forecast_for DESC);
 SELECT add_retention_policy('mcp_forecasts', INTERVAL '90 days');
 
 -- =========================================================
+-- satellite_radiation — what the sky delivered on each plane: the
+-- tilted irradiance EUMETSAT SARAH-3 derives from orbit, pulled hourly
+-- through Open-Meteo by the engine's satellite-radiation job. One row per
+-- hour, plane and model; the value at T is the backward mean over
+-- (T-1h, T] in W/m². An hour the satellite has not delivered has no row —
+-- a day with fewer than 24 rows is unjudged, never zero.
+-- Written by lares_diagnostics_engine_rw, read by the read-only roles.
+-- =========================================================
+CREATE TABLE IF NOT EXISTS satellite_radiation (
+    time       TIMESTAMPTZ      NOT NULL,
+    plane      TEXT             NOT NULL,
+    model      TEXT             NOT NULL,
+    gti_w_m2   DOUBLE PRECISION NOT NULL,
+    created_at TIMESTAMPTZ      NOT NULL DEFAULT now(),
+    PRIMARY KEY (time, plane, model)
+);
+SELECT create_hypertable('satellite_radiation', 'time', chunk_time_interval => INTERVAL '30 days');
+-- Public and re-fetchable, so bounded and without a parquet archive: three years = the calibration year plus two judged years.
+SELECT add_retention_policy('satellite_radiation', INTERVAL '3 years');
+
+-- =========================================================
+-- Declared copies — what the site file and the fault list declare, copied
+-- into the database so a panel can join on it. The engine rewrites both at
+-- the start of every detect-faults run and deletes what is no longer
+-- declared; the files in Git stay the truth, never these rows.
+-- `pv_planes` is one row per plane of the site; `inverter_serial`
+-- stays NULL until the site declares it. `fault_references` is one row per
+-- declared reference of a fault: `subject` is the reference's key (a
+-- device, a plane), `name` its innermost field (`healthy_ma`, or `jan` …
+-- `dec` for a performance ratio).
+-- Written by lares_diagnostics_engine_rw, read by the read-only roles.
+-- =========================================================
+CREATE TABLE IF NOT EXISTS pv_planes (
+    plane           TEXT             PRIMARY KEY,
+    inverter_id     INTEGER          NOT NULL,
+    inverter_serial TEXT,
+    tilt            DOUBLE PRECISION NOT NULL,
+    azimuth         DOUBLE PRECISION NOT NULL,
+    kwp             DOUBLE PRECISION NOT NULL,
+    updated_at      TIMESTAMPTZ      NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS fault_references (
+    fault      TEXT             NOT NULL,
+    subject    TEXT             NOT NULL,
+    name       TEXT             NOT NULL,
+    value      DOUBLE PRECISION NOT NULL,
+    updated_at TIMESTAMPTZ      NOT NULL DEFAULT now(),
+    PRIMARY KEY (fault, subject, name)
+);
+
+-- =========================================================
 -- Episodes — repeated observations of one fault fold into one episode,
 -- the unit that reports, notifications and verdicts address. Per-bucket
 -- observations stay underneath as evidence, each with its severity — the
@@ -802,6 +854,8 @@ SELECT add_retention_policy('mcp_forecasts', INTERVAL '90 days');
 -- reporting either as "the channel" would be a claim the fault never made.
 -- Both NULL on rows older than the columns; `episode_view` reads those the
 -- way they were always read.
+-- `trace_id` is the trace of the run that last opened, escalated or ended
+-- the row; NULL when that run was not traced.
 -- Written by lares_diagnostics_engine_rw, read by lares_mcp_bridge_ro / grafana_ro.
 -- Plain tables, no hypertable — episode volume is a handful a week.
 -- =========================================================
@@ -820,7 +874,9 @@ CREATE TABLE IF NOT EXISTS episodes (
     folded       BOOLEAN          NOT NULL DEFAULT false,
     externally_delivered BOOLEAN  NOT NULL DEFAULT false,
     fingerprint  TEXT,
-    created_at   TIMESTAMPTZ      NOT NULL DEFAULT now()
+    created_at   TIMESTAMPTZ      NOT NULL DEFAULT now(),
+    -- Last, as on the live cluster, where it was added by ALTER TABLE.
+    trace_id     TEXT
 );
 CREATE INDEX IF NOT EXISTS episodes_fault_started_at_idx ON episodes (fault, started_at DESC);
 -- One open episode per fault and subject, enforced for every writer.
