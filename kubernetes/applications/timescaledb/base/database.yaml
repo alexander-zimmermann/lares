@@ -57,7 +57,7 @@ spec:
       - name: lares_diagnostics_engine_rw
         ensure: present
         login: true
-        comment: "lares-diagnostics-engine — INSERT/UPDATE on mcp_forecasts + the episode tables"
+        comment: "lares-diagnostics-engine — writes mcp_forecasts, satellite_radiation, the declared copies and the episode tables"
         passwordSecret:
           name: timescaledb-db-lares-diagnostics-engine-rw-secret
       - name: lares_mcp_bridge_verdict
@@ -111,6 +111,59 @@ spec:
         barmanObjectName: timescaledb-backups
         serverName: PLACEHOLDER
         s3-force-path-style: "true"
+
+  # Freshness of the pulled series for SatelliteRadiationStale and ForecastStale
+  monitoring:
+    customQueriesConfigMap:
+      # Listed as CNPG's webhook would prepend it, so the live list matches Git
+      - name: cnpg-default-monitoring
+        key: queries
+      - name: timescaledb-db-monitoring
+        key: queries.yaml
+
+---
+# Exporter queries: the newest stored moment of each series a job pulls, in epoch seconds
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+  name: timescaledb-db-monitoring
+  namespace: timescaledb
+  labels:
+    cnpg.io/reload: ""
+
+data:
+  queries.yaml: |
+    satellite_radiation:
+      query: |
+        SELECT plane, extract(epoch FROM max(time)) AS last_hour_timestamp_seconds
+        FROM public.satellite_radiation
+        GROUP BY plane
+      primary: true
+      target_databases:
+        - homelab
+      metrics:
+        - plane:
+            usage: LABEL
+            description: Plane as the site file names it
+        - last_hour_timestamp_seconds:
+            usage: GAUGE
+            description: Newest stored hour of satellite irradiance for the plane
+    mcp_forecasts:
+      query: |
+        SELECT model, extract(epoch FROM max(created_at)) AS last_created_timestamp_seconds
+        FROM public.mcp_forecasts
+        GROUP BY model
+      primary: true
+      target_databases:
+        - homelab
+      metrics:
+        - model:
+            usage: LABEL
+            description: Forecast model, one per pull job
+        - last_created_timestamp_seconds:
+            usage: GAUGE
+            description: When the newest forecast row of the model was written
 
 ---
 apiVersion: postgresql.cnpg.io/v1

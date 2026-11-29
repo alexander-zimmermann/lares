@@ -1,0 +1,101 @@
+# CronJob: hourly pull of the satellite-derived irradiance on each
+# plane (EUMETSAT SARAH-3 through Open-Meteo's keyless satellite archive)
+# into `satellite_radiation` — the measured sky pv_underperformance is
+# judged against. Each run reaches three days behind the newest stored
+# hour, so a missed run is made up by the next; the first run backfills
+# from the start date. About 48 calls a day of the 10,000 allowed.
+# Schedule :25 of every hour — staggered past forecast-weather (:20).
+apiVersion: batch/v1
+kind: CronJob
+
+metadata:
+  name: lares-diagnostics-engine-satellite-radiation
+  namespace: lares-diagnostics-engine
+
+spec:
+  schedule: "25 * * * *"
+  timeZone: "Etc/UTC"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  startingDeadlineSeconds: 600
+
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      ttlSecondsAfterFinished: 86400
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: fetcher
+              image: ghcr.io/alexander-zimmermann/lares-diagnostics-engine:1.51.0
+              command: ["lares-diagnostics-engine", "satellite-radiation"]
+              env:
+                - name: MCP_DB_HOST
+                  value: timescaledb-db-rw.timescaledb.svc.cluster.local
+                - name: MCP_DB_PORT
+                  value: "5432"
+                - name: MCP_DB_NAME
+                  value: homelab
+                # Settings() requires read creds even though this job only
+                # writes via db_write_dsn.
+                - name: MCP_DB_USERNAME
+                  valueFrom:
+                    secretKeyRef:
+                      name: timescaledb-db-lares-mcp-bridge-ro-secret
+                      key: username
+                - name: MCP_DB_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: timescaledb-db-lares-mcp-bridge-ro-secret
+                      key: password
+                - name: MCP_DB_WRITE_USERNAME
+                  valueFrom:
+                    secretKeyRef:
+                      name: timescaledb-db-lares-diagnostics-engine-rw-secret
+                      key: username
+                - name: MCP_DB_WRITE_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: timescaledb-db-lares-diagnostics-engine-rw-secret
+                      key: password
+                # Where a plane without rows begins: the first day of the
+                # healthy year the performance ratios were calibrated on.
+                - name: MCP_SATELLITE_RADIATION_START_DATE
+                  value: "2025-09-01"
+                # The site file — what the house is; read by every job.
+                - name: MCP_SITE_FILE
+                  value: /etc/lares-diagnostics-engine/site.yaml
+                # OTLP/HTTP collector for traces, and the agent platform's sampling ratio
+                - name: MCP_TRACING_ENDPOINT
+                  value: http://alloy-alloy-receiver.alloy.svc.cluster.local:4318
+                - name: MCP_TRACING_SAMPLING_RATIO
+                  value: "1.0"
+              resources:
+                requests:
+                  cpu: 20m
+                  memory: 64Mi
+                limits:
+                  cpu: 100m
+                  memory: 128Mi
+              volumeMounts:
+                - name: site
+                  mountPath: /etc/lares-diagnostics-engine/site.yaml
+                  subPath: site.yaml
+                  readOnly: true
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                runAsNonRoot: true
+                runAsUser: 1000
+                runAsGroup: 1000
+                capabilities:
+                  drop: ["ALL"]
+                seccompProfile:
+                  type: RuntimeDefault
+          volumes:
+            - name: site
+              configMap:
+                name: lares-diagnostics-engine-config
+                defaultMode: 0444

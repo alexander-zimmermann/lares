@@ -448,6 +448,51 @@ spec:
             summary: "SolarEdge inverter {{ $labels.inverter }} never reported"
             description: "Inverter {{ $labels.inverter }} has not delivered a single reading since the redpanda-connect solaredge_inverter stream last started — check the solaredge2mqtt pod, the SOLAREDGE JetStream consumer and the inverter itself."
 
+    - name: diagnostics-engine-alerts
+      rules:
+        - alert: SatelliteRadiationStale
+          # The newest stored hour per plane, read off the table by the CNPG
+          # exporter. SARAH-3 itself lags about two days, so 3 days is a job
+          # or an upstream that stopped, not the usual delay.
+          expr: time() - max by (plane) (cnpg_satellite_radiation_last_hour_timestamp_seconds) > 3 * 86400
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Satellite irradiance for plane {{ $labels.plane }} stopped moving"
+            description: "The newest stored hour of satellite_radiation for plane {{ $labels.plane }} is {{ $value | humanizeDuration }} old. Nothing breaks, but the days without irradiance stay unjudged by pv_underperformance. Check the lares-diagnostics-engine-satellite-radiation CronJob and Open-Meteo's satellite archive; the next good run refills the gap by itself."
+
+        - alert: ForecastStale
+          # The newest write per forecast model; both pull jobs rewrite their
+          # whole horizon every hour.
+          expr: time() - max by (model) (cnpg_mcp_forecasts_last_created_timestamp_seconds) > 3 * 3600
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Forecast {{ $labels.model }} stopped being written"
+            description: "The newest mcp_forecasts row of model {{ $labels.model }} was written {{ $value | humanizeDuration }} ago; the pull runs hourly. The prognosis addresses and the forecast tools of the MCP bridge answer from stale rows. Check the lares-diagnostics-engine-forecast-solar / -forecast-weather CronJob and the API behind it."
+
+        - alert: SatelliteRadiationMetricsAbsent
+          # The exporter drops a failing custom query silently, which would blind
+          # the rules above. 2h covers the hour until the first run fills an empty table.
+          expr: absent(cnpg_satellite_radiation_last_hour_timestamp_seconds)
+          for: 2h
+          labels:
+            severity: warning
+          annotations:
+            summary: "Satellite irradiance metrics absent"
+            description: "cnpg_satellite_radiation_last_hour_timestamp_seconds has not been scraped for 2h, so SatelliteRadiationStale is blind. Check the exporter log of the timescaledb-db primary for the satellite_radiation query, that timescaledb-apply-grants ran and that the table holds rows."
+
+        - alert: ForecastMetricsAbsent
+          expr: absent(cnpg_mcp_forecasts_last_created_timestamp_seconds)
+          for: 2h
+          labels:
+            severity: warning
+          annotations:
+            summary: "Forecast metrics absent"
+            description: "cnpg_mcp_forecasts_last_created_timestamp_seconds has not been scraped for 2h, so ForecastStale is blind. Check the exporter log of the timescaledb-db primary for the mcp_forecasts query and that timescaledb-apply-grants ran."
+
     - name: argocd-alerts
       rules:
         - alert: ArgoCDAppOutOfSync

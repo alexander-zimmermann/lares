@@ -7,6 +7,7 @@ resources:
   - ./sealed-secret.yaml
   - ./forecast-solar-cronjob.yaml
   - ./forecast-weather-cronjob.yaml
+  - ./satellite-radiation-cronjob.yaml
   - ./energy-balance-cronjob.yaml
   - ./detect-faults-cronjob.yaml
 
