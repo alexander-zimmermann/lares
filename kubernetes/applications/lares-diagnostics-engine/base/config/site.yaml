@@ -16,17 +16,27 @@ pv:
   # off the hourly curves of 2026-09-15 (inverter 2 peaks 09–11 UTC,
   # inverter 1 around 15 UTC) and confirmed by the owner. The daily-yield
   # fault bounds a counter's rise per hour by the plane's kWp.
+  # `ac_limit_kw` is the most the plane's inverter delivers: the hourly
+  # maxima of April to September 2026 stop at 3.69 and 4.02 kW.
   planes:
     West:
       inverter_id: 1
       tilt: 17
       azimuth: 129
       kwp: 6.435
+      ac_limit_kw: 3.68
+      # Read off the yield, not surveyed: the plane loses the beam while the
+      # sun stands below 15° between west-south-west and north-west.
+      horizon:
+        - azimuth_from: 55
+          azimuth_to: 120
+          elevation: 15
     Ost:
       inverter_id: 2
       tilt: 17
       azimuth: -51
       kwp: 6.175
+      ac_limit_kw: 4.0
 
 rooms:
   # Keyed as the catalog names carry the room. The channel is the one the
