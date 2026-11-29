@@ -4,11 +4,11 @@ A fault's reference is declared in its entry in the fault list: as a
 number, or as the series it is measured on. It is never derived by the
 engine from the subject's own past. A declared number, such as a
 device's healthy standby, a freezer's healthy duty cycle, an exchanger's
-healthy recovery, a heated rain sensor's zero or a plane's twelve monthly
-performance ratios, is read once off a stretch known to be healthy and
+healthy recovery, a heated rain sensor's zero or a plane's performance
+ratio, is read once off a stretch known to be healthy and
 written into the entry with a comment that names its source and how to
 recompute it. It moves only by a pull request. A declared series, such as
-the satellite irradiance over a plane, the median module of a plane or the
+the satellite's sky over the site, the median module of a plane or the
 room a freezer stands in, is read live, because it is measured on
 something other than the subject: a module that fails does not move the
 median of its plane.
@@ -41,7 +41,7 @@ Two reasons carry this:
 ## Consequences
 
 - **The performance ratio is a corollary, not a PV special.** It is
-  calibrated once on a fixed healthy year and recalibrated by reading the
+  calibrated once on a fixed healthy stretch and recalibrated by reading the
   recipe in its comment, computing and opening a pull request, by the
   owner or by Propose; no job calibrates it.
 - **A moved reference is a candidate.** It is back-tested before it goes

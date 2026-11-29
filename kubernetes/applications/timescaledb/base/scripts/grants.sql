@@ -76,8 +76,8 @@ BEGIN
         GRANT INSERT, UPDATE ON mcp_forecasts TO lares_diagnostics_engine_rw;
     END IF;
 
-    -- Satellite reference — the same engine role stores the hourly
-    -- irradiance per plane; UPDATE covers the upsert of a re-pulled hour.
+    -- Satellite reference — the same engine role stores the hourly sky
+    -- over the site; UPDATE covers the upsert of a re-pulled hour.
     IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'lares_diagnostics_engine_rw')
        AND EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'satellite_radiation') THEN
         GRANT INSERT, UPDATE ON satellite_radiation TO lares_diagnostics_engine_rw;

@@ -782,21 +782,24 @@ CREATE INDEX ON mcp_forecasts (model, forecast_for DESC);
 SELECT add_retention_policy('mcp_forecasts', INTERVAL '90 days');
 
 -- =========================================================
--- satellite_radiation — what the sky delivered on each plane: the
--- tilted irradiance EUMETSAT SARAH-3 derives from orbit, pulled hourly
--- through Open-Meteo by the engine's satellite-radiation job. One row per
--- hour, plane and model; the value at T is the backward mean over
--- (T-1h, T] in W/m². An hour the satellite has not delivered has no row —
--- a day with fewer than 24 rows is unjudged, never zero.
+-- satellite_radiation — what the sky delivered over the site: the global
+-- horizontal, direct normal and diffuse horizontal irradiance EUMETSAT
+-- SARAH-3 derives from orbit, pulled hourly through Open-Meteo by the
+-- engine's satellite-radiation job. One row per hour and model; a value
+-- at T is the backward mean over (T-1h, T] in W/m². What a plane makes of
+-- an hour is computed by the engine from the site file, never stored. An
+-- hour the satellite has not delivered has no row — a day with fewer than
+-- 24 rows is unjudged, never zero.
 -- Written by lares_diagnostics_engine_rw, read by the read-only roles.
 -- =========================================================
 CREATE TABLE IF NOT EXISTS satellite_radiation (
     time       TIMESTAMPTZ      NOT NULL,
-    plane      TEXT             NOT NULL,
     model      TEXT             NOT NULL,
-    gti_w_m2   DOUBLE PRECISION NOT NULL,
+    ghi_w_m2   DOUBLE PRECISION NOT NULL,
+    dni_w_m2   DOUBLE PRECISION NOT NULL,
+    dhi_w_m2   DOUBLE PRECISION NOT NULL,
     created_at TIMESTAMPTZ      NOT NULL DEFAULT now(),
-    PRIMARY KEY (time, plane, model)
+    PRIMARY KEY (time, model)
 );
 SELECT create_hypertable('satellite_radiation', 'time', chunk_time_interval => INTERVAL '30 days');
 -- Public and re-fetchable, so bounded and without a parquet archive: three years = the calibration year plus two judged years.
@@ -811,7 +814,7 @@ SELECT add_retention_policy('satellite_radiation', INTERVAL '3 years');
 -- stays NULL until the site declares it. `fault_references` is one row per
 -- declared reference of a fault: `subject` is the reference's key (a
 -- device, a plane), `name` its innermost field (`healthy_ma`, or `jan` …
--- `dec` for a performance ratio).
+-- a plane's `performance_ratio`).
 -- Written by lares_diagnostics_engine_rw, read by the read-only roles.
 -- =========================================================
 CREATE TABLE IF NOT EXISTS pv_planes (

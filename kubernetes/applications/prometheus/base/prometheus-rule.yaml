@@ -451,16 +451,16 @@ spec:
     - name: diagnostics-engine-alerts
       rules:
         - alert: SatelliteRadiationStale
-          # The newest stored hour per plane, read off the table by the CNPG
+          # The newest stored hour per model, read off the table by the CNPG
           # exporter. SARAH-3 itself lags about two days, so 3 days is a job
           # or an upstream that stopped, not the usual delay.
-          expr: time() - max by (plane) (cnpg_satellite_radiation_last_hour_timestamp_seconds) > 3 * 86400
+          expr: time() - max by (model) (cnpg_satellite_radiation_last_hour_timestamp_seconds) > 3 * 86400
           for: 15m
           labels:
             severity: warning
           annotations:
-            summary: "Satellite irradiance for plane {{ $labels.plane }} stopped moving"
-            description: "The newest stored hour of satellite_radiation for plane {{ $labels.plane }} is {{ $value | humanizeDuration }} old. Nothing breaks, but the days without irradiance stay unjudged by pv_underperformance. Check the lares-diagnostics-engine-satellite-radiation CronJob and Open-Meteo's satellite archive; the next good run refills the gap by itself."
+            summary: "Satellite irradiance {{ $labels.model }} stopped moving"
+            description: "The newest stored hour of satellite_radiation for model {{ $labels.model }} is {{ $value | humanizeDuration }} old. Nothing breaks, but the days without irradiance stay unjudged by pv_underperformance. Check the lares-diagnostics-engine-satellite-radiation CronJob and Open-Meteo's satellite archive; the next good run refills the gap by itself."
 
         - alert: ForecastStale
           # The newest write per forecast model; both pull jobs rewrite their
