@@ -502,6 +502,10 @@ faults:
     # The day's expectation; swapping it leaves the comparison unchanged.
     expectation: forecast_solar
     parameters:
+      # The level is the mean shortfall over the judged days of this
+      # window; one day, fully judged, is the single-day rule.
+      window_days: 1
+      min_window_fraction: 1
       # Clouds are already in the forecast, so only a clear shortfall
       # against it means anything. This is the lowest line the retired
       # detector fired on at all (it went info below a 0.65 ratio), read
