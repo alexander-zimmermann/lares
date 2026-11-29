@@ -44,7 +44,7 @@ BEGIN
     -- _timescaledb_internal would hit TS bookkeeping tables owned by the
     -- postgres superuser, so we enumerate CAGGs explicitly.
     -- lares_diagnostics_engine_rw also gets the same SELECT surface; write privileges
-    -- are added below for mcp_forecasts and the episode tables only.
+    -- are added below for the tables it owns the writes to, and for nothing else.
     -- lares_mcp_bridge_verdict is deliberately absent — see the verdict block.
     FOREACH ro_role IN ARRAY ARRAY['lares_mcp_bridge_ro', 'grafana_ro', 'lares_diagnostics_engine_rw']
     LOOP
@@ -74,6 +74,29 @@ BEGIN
     IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'lares_diagnostics_engine_rw')
        AND EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'mcp_forecasts') THEN
         GRANT INSERT, UPDATE ON mcp_forecasts TO lares_diagnostics_engine_rw;
+    END IF;
+
+    -- Satellite reference — the same engine role stores the hourly
+    -- irradiance per plane; UPDATE covers the upsert of a re-pulled hour.
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'lares_diagnostics_engine_rw')
+       AND EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'satellite_radiation') THEN
+        GRANT INSERT, UPDATE ON satellite_radiation TO lares_diagnostics_engine_rw;
+    END IF;
+
+    -- Declared copies — the engine rewrites them on every detect-faults
+    -- run; DELETE takes out what the files no longer declare.
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'lares_diagnostics_engine_rw')
+       AND EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'pv_planes')
+       AND EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'fault_references') THEN
+        GRANT INSERT, UPDATE, DELETE ON pv_planes, fault_references TO lares_diagnostics_engine_rw;
+    END IF;
+
+    -- Freshness gauges — CNPG's exporter runs the Cluster's custom queries
+    -- as this role, which reads no application table unless it is named here.
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'cnpg_metrics_exporter')
+       AND EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'satellite_radiation')
+       AND EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'mcp_forecasts') THEN
+        GRANT SELECT ON satellite_radiation, mcp_forecasts TO cnpg_metrics_exporter;
     END IF;
 
     -- Episode writer — lares_diagnostics_engine_rw keeps open episodes current
