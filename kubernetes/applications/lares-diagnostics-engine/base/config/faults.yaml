@@ -494,34 +494,40 @@ faults:
       name: "Sensorik.{entity}.Regen-Anomalie"
 
   - name: pv_underperformance
-    sentence: "Die Anlage hat an einem Tag mehr als 35 % weniger erzeugt, als
-      die wetterbereinigte Prognose für diesen Tag erwartet hat — Verschmutzung,
-      Verschattung, ein toter String oder ein abregelnder Wechselrichter."
+    sentence: "Eine Dachfläche hat über die letzten 5 Tage im Schnitt mehr als
+      18 % weniger erzeugt, als Satellit und ihr Wirkungsgrad erwarten lassen —
+      Verschmutzung, Verschattung, ein toter String oder ein abregelnder
+      Wechselrichter."
     unit: "× des erlaubten Fehlbetrags"
     kind: deviation
     # The day's expectation; swapping it leaves the comparison unchanged.
-    expectation: forecast_solar
+    expectation: satellite_radiation
     parameters:
-      # The level is the mean shortfall over the judged days of this
-      # window; one day, fully judged, is the single-day rule.
-      window_days: 1
-      min_window_fraction: 1
-      # Clouds are already in the forecast, so only a clear shortfall
-      # against it means anything. This is the lowest line the retired
-      # detector fired on at all (it went info below a 0.65 ratio), read
-      # there over the elapsed day rather than the whole one — so the
-      # number is a starting point, to be revisited against the 30-day
-      # verification, not one already confirmed against a full day.
-      min_shortfall_pct: 35
-      # Below this the day expected too little for a percentage of it to
-      # mean anything — December overcast, or a forecast that never
-      # arrived. Such a day counts as unmeasured, not as quiet.
-      min_expected_kwh: 3
+      # The level is the mean shortfall over the judged days of the last
+      # five; a plane with fewer than four judged days has no level.
+      window_days: 5
+      min_window_fraction: 0.8
+      # The sky and the plane's geometry are in the expectation, so what
+      # remains is a healthy plane's scatter against it. The back-test over
+      # the stored year puts the worst level at 13.7 % (West, October 2026).
+      min_shortfall_pct: 18
+      # Below this the plane expected too little for a percentage of it to
+      # mean anything — a winter overcast. Such a day counts as unjudged,
+      # not as quiet.
+      min_expected_kwh: 7.5
       # The engine's clock is the inverter aggregate, which closes a UTC
-      # day two hours after midnight; without this the verdict on
-      # yesterday would reach the house at the 03:20 UTC run. Held until
-      # 06:00 local has passed, it lands around 09:20, summer and winter.
+      # day two hours after midnight; without this the verdict would reach
+      # the house at the 03:20 UTC run. Held until 06:00 local has passed,
+      # it lands around 09:20, summer and winter.
       judge_after_local_hour: 6
+    references:
+      # Performance ratio per plane, off the stored hours up to 2026-08: the
+      # hourly yield below the inverter's limit over light on the cells × kWp.
+      # Never trailing — a decayed plane would become the normal (ADR 0010).
+      West:
+        performance_ratio: 0.73
+      Ost:
+        performance_ratio: 0.73
     target:
       # The writer rule carries fault.pv_underperformance to the PV
       # Erzeugung-Leistung-Anomalie address.

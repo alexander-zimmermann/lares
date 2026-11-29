@@ -27,8 +27,8 @@ room or a plant, where steps 2 and 3 fall away (see step 1).
    **Check what the subject is before step 2.** A `channel` in the bundle
    means the fault was measured on one group address, and steps 2 and 3
    apply. A `channel` of `null` means it was measured on a room or on a
-   plant — `fbh_cold` names a room (`eg-buero`), `pv_underperformance` and
-   `heat_recovery_decay` name a plant. Then skip steps 2 and 3 and take two
+   plant — `fbh_cold` names a room (`eg-buero`), `pv_underperformance` a
+   roof plane (`west`, `ost`) and `heat_recovery_decay` a plant. Then skip steps 2 and 3 and take two
    queries from the per-fault list below instead. Never pass that subject
    to a tool as a `room`: it is the engine's own slug, the catalog spells
    the room differently (`eg-buero` is `Büro (E3)`). `query_room_climate`
@@ -137,9 +137,12 @@ The "Open:" line is dropped when nothing was left open.
 - **heat_recovery_decay, gas boiler faults**: trace the burner and the
   mixed circuit with [references/heating.md](references/heating.md); outdoor
   temperature via the weather.
-- **pv_underperformance**: `query_energy_flow` and `get_pv_forecast` for the
-  day, those two calls and nothing else — no `query_timeseries` on the
-  solaredge tables; clouds are not a cause, deviation from the forecast is.
+- **pv_underperformance**: the payload names the plane and holds its actual
+  and expected kWh and the mean shortfall over five days. `query_energy_flow`
+  for those days and nothing else — no `query_timeseries` on the solaredge
+  tables, no `get_pv_forecast`. The expectation is the sky the satellite
+  measured, brought onto the plane, so clouds are already in it and are not
+  a cause.
 
 ## Limits
 
