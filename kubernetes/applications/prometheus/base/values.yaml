@@ -12,6 +12,11 @@ grafana:
 defaultRules:
   disabled:
     InfoInhibitor: true
+    # Talos has neither software RAID nor systemd: node-exporter exposes none of the metrics these read
+    NodeRAIDDegraded: true
+    NodeRAIDDiskFailure: true
+    NodeSystemdServiceFailed: true
+    NodeSystemdServiceCrashlooping: true
 
 alertmanager:
   # Central notification router: the source picks the Pushover application

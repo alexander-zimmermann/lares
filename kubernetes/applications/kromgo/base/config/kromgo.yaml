@@ -2,7 +2,7 @@
 metrics:
   # Versions
   - name: talos_version
-    # Parse `os_image` ("Talos (vX.Y.Z)"); node_exporter's node_os_info is not deployed on Talos.
+    # Parse `os_image` ("Talos (vX.Y.Z)") off kube-state-metrics; node_os_info is not among the node metrics Alloy keeps.
     query: label_replace(max(kube_node_info) by (os_image), "version_id", "$1", "os_image", "Talos \\(v(.+)\\)")
     label: version_id
     title: Talos
@@ -27,8 +27,7 @@ metrics:
 
   # Resource usage
   - name: cluster_cpu_usage
-    # cAdvisor rate over kube-state-metrics capacity; `instance:node_cpu_utilisation:rate5m`
-    # recording rule is absent because node_exporter is not deployed on Talos.
+    # The kubelet's node CPU rate over kube-state-metrics capacity.
     query: round(sum(rate(node_cpu_usage_seconds_total[5m])) / sum(kube_node_status_capacity{resource="cpu"}) * 100, 0.1)
     suffix: "%"
     colors:
@@ -38,7 +37,7 @@ metrics:
     title: CPU
 
   - name: cluster_memory_usage
-    # working_set_bytes over capacity; node_memory_MemTotal_bytes is unavailable without node_exporter.
+    # The kubelet's node working set over kube-state-metrics capacity.
     query: round(sum(node_memory_working_set_bytes) / sum(kube_node_status_capacity{resource="memory"}) * 100, 0.1)
     suffix: "%"
     colors:
