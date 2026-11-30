@@ -69,6 +69,46 @@ clusterMetrics:
         replacement  = "/metrics/cadvisor"
       }
 
+# Node metrics from the node-exporter DaemonSet, under the job the stock node-exporter rules select
+hostMetrics:
+  enabled: true
+  destinations:
+    - prometheus
+  collector: alloy-metrics
+  linuxHosts:
+    enabled: true
+    jobLabel: node-exporter
+    metricsTuning:
+      # What the stock rules read beyond the default allow list (CPU, memory, filesystem, network bytes and drops)
+      includeMetrics:
+        - node_bonding_active
+        - node_bonding_slaves
+        - node_disk_io_time_seconds_total
+        - node_disk_io_time_weighted_seconds_total
+        - node_filefd_allocated
+        - node_filefd_maximum
+        - node_load1
+        - node_network_receive_errs_total
+        - node_network_receive_packets_total
+        - node_network_transmit_errs_total
+        - node_network_transmit_packets_total
+        - node_network_up
+        - node_nf_conntrack_entries
+        - node_nf_conntrack_entries_limit
+        - node_textfile_scrape_error
+        - node_timex_maxerror_seconds
+        - node_timex_offset_seconds
+        - node_timex_sync_status
+        - node_vmstat_pgmajfault
+    # One lxc device per pod: 1,200 series that come and go with the pods
+    extraMetricProcessingRules: |
+      rule {
+        source_labels = ["__name__", "device"]
+        separator     = "@"
+        regex         = "node_network_.*@lxc.*"
+        action        = "drop"
+      }
+
 clusterEvents:
   enabled: true
   destinations:
