@@ -57,7 +57,7 @@ spec:
               "editorMode": "code",
               "format": "table",
               "rawQuery": true,
-              "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT count(*) AS \"Offen\" FROM ep WHERE ended_at IS NULL;",
+              "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict, e.trace_id, e.traced_at\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT count(*) AS \"Offen\" FROM ep WHERE ended_at IS NULL;",
               "refId": "A"
             }
           ],
@@ -133,7 +133,7 @@ spec:
               "editorMode": "code",
               "format": "table",
               "rawQuery": true,
-              "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT count(*) FILTER (WHERE severity = 3) AS \"Kritisch\" FROM ep WHERE ended_at IS NULL;",
+              "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict, e.trace_id, e.traced_at\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT count(*) FILTER (WHERE severity = 3) AS \"Kritisch\" FROM ep WHERE ended_at IS NULL;",
               "refId": "A"
             }
           ],
@@ -201,7 +201,7 @@ spec:
               "editorMode": "code",
               "format": "table",
               "rawQuery": true,
-              "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT count(*) AS \"Neu\" FROM ep WHERE started_at > now() - INTERVAL '7 days';",
+              "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict, e.trace_id, e.traced_at\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT count(*) AS \"Neu\" FROM ep WHERE started_at > now() - INTERVAL '7 days';",
               "refId": "A"
             }
           ],
@@ -273,7 +273,7 @@ spec:
               "editorMode": "code",
               "format": "table",
               "rawQuery": true,
-              "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT count(*) AS \"Beendet\" FROM ep WHERE ended_at > now() - INTERVAL '7 days';",
+              "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict, e.trace_id, e.traced_at\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT count(*) AS \"Beendet\" FROM ep WHERE ended_at > now() - INTERVAL '7 days';",
               "refId": "A"
             }
           ],
@@ -338,7 +338,7 @@ spec:
               "editorMode": "code",
               "format": "table",
               "rawQuery": true,
-              "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT COALESCE(EXTRACT(EPOCH FROM now() - min(started_at)), 0) AS \"Alter\"\nFROM ep WHERE ended_at IS NULL;",
+              "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict, e.trace_id, e.traced_at\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT COALESCE(EXTRACT(EPOCH FROM now() - min(started_at)), 0) AS \"Alter\"\nFROM ep WHERE ended_at IS NULL;",
               "refId": "A"
             }
           ],
@@ -412,7 +412,7 @@ spec:
               "editorMode": "code",
               "format": "table",
               "rawQuery": true,
-              "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT severity                                  AS \"Schweregrad\",\n       fault                                     AS \"Fehler\",\n       betroffen                                 AS \"Betroffen\",\n       x.tldr                                    AS \"Erklärung\",\n       raum                                      AS \"Raum\",\n       started_at                                AS \"Seit\",\n       EXTRACT(EPOCH FROM now() - started_at)    AS \"Dauer\",\n       round(peak_score::numeric, 2)             AS \"Spitzenwert\",\n       last_seen_at                              AS \"Zuletzt gesehen\",\n       CASE WHEN externally_delivered THEN 'Basalte' ELSE 'Engine' END AS \"Quelle\",\n       CASE verdict WHEN 'real' THEN 'Echt' WHEN 'nonsense' THEN 'Unsinn' ELSE 'unbeurteilt' END AS \"Urteil\",\n       regexp_replace(x.text, '^-# ', '- ', 'gn') AS \"Erklärungstext\"\nFROM ep\nLEFT JOIN episode_explanation_view x ON x.episode_id = ep.id\nWHERE ended_at IS NULL\nORDER BY severity DESC, started_at;",
+              "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict, e.trace_id, e.traced_at\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT severity                                  AS \"Schweregrad\",\n       fault                                     AS \"Fehler\",\n       betroffen                                 AS \"Betroffen\",\n       x.tldr                                    AS \"Erklärung\",\n       raum                                      AS \"Raum\",\n       started_at                                AS \"Seit\",\n       EXTRACT(EPOCH FROM now() - started_at)    AS \"Dauer\",\n       round(peak_score::numeric, 2)             AS \"Spitzenwert\",\n       last_seen_at                              AS \"Zuletzt gesehen\",\n       CASE WHEN externally_delivered THEN 'Basalte' ELSE 'Engine' END AS \"Quelle\",\n       CASE verdict WHEN 'real' THEN 'Echt' WHEN 'nonsense' THEN 'Unsinn' ELSE 'unbeurteilt' END AS \"Urteil\",\n       -- The run that last changed the row: its trace while Tempo keeps it (48 hours),\n       -- then its log lines while Loki keeps them (14 days), a quarter of an hour either side.\n       CASE WHEN trace_id IS NULL OR traced_at IS NULL THEN NULL\n            WHEN traced_at > now() - interval '48 hours' THEN '/explore?schemaVersion=1&orgId=1&panes=%7B%22t%22%3A%7B%22datasource%22%3A%22tempo%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22tempo%22%2C%22uid%22%3A%22tempo%22%7D%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22' || trace_id || '%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-2d%22%2C%22to%22%3A%22now%22%7D%7D%7D'\n            WHEN traced_at > now() - interval '14 days' THEN '/explore?schemaVersion=1&orgId=1&panes=%7B%22l%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22queryType%22%3A%22range%22%2C%22expr%22%3A%22%7Bnamespace%3D%5C%22lares-diagnostics-engine%5C%22%7D%20%7C%3D%20%5C%22' || trace_id || '%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22' || ((EXTRACT(EPOCH FROM traced_at) * 1000)::bigint - 900000) || '%22%2C%22to%22%3A%22' || ((EXTRACT(EPOCH FROM traced_at) * 1000)::bigint + 900000) || '%22%7D%7D%7D'\n       END AS \"Lauf\",\n       regexp_replace(x.text, '^-# ', '- ', 'gn') AS \"Erklärungstext\"\nFROM ep\nLEFT JOIN episode_explanation_view x ON x.episode_id = ep.id\nWHERE ended_at IS NULL\nORDER BY severity DESC, started_at;",
               "refId": "A"
             }
           ],
@@ -633,6 +633,52 @@ spec:
                     "value": 560
                   }
                 ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Lauf"
+                },
+                "properties": [
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "regex",
+                        "options": {
+                          "pattern": ".*%22tempo%22.*",
+                          "result": {
+                            "text": "Spur",
+                            "index": 0
+                          }
+                        }
+                      },
+                      {
+                        "type": "regex",
+                        "options": {
+                          "pattern": ".*%22loki%22.*",
+                          "result": {
+                            "text": "Log",
+                            "index": 1
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Lauf öffnen",
+                        "url": "${__value.raw}"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 80
+                  }
+                ]
               }
             ]
           },
@@ -654,7 +700,7 @@ spec:
               }
             ]
           },
-          "description": "Was gerade offen ist, das Schwerste zuerst. Der Spitzenwert steht in der Einheit des Fehlers — die Sätze dazu stehen in faults.yaml. Die Erklärung ist der erste Satz der neuesten Erklärung des Agenten zu diesem Vorfall; das Dreieck oben links in der Zelle zeigt den Volltext, ein Klick darauf hält ihn fest."
+          "description": "Was gerade offen ist, das Schwerste zuerst. Der Spitzenwert steht in der Einheit des Fehlers — die Sätze dazu stehen in faults.yaml. Die Erklärung ist der erste Satz der neuesten Erklärung des Agenten zu diesem Vorfall; das Dreieck oben links in der Zelle zeigt den Volltext, ein Klick darauf hält ihn fest. Lauf führt zum Engine-Lauf, der den Vorfall zuletzt geöffnet, hochgestuft oder beendet hat: 48 Stunden lang zur Spur in Tempo, danach bis 14 Tage zu den Logzeilen des Laufs in Loki; ein älterer Lauf hat keinen Link."
         },
         {
           "id": 7,
@@ -679,7 +725,7 @@ spec:
               "editorMode": "code",
               "format": "time_series",
               "rawQuery": true,
-              "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT o.time                              AS time,\n       ep.fault || ' · ' || ep.betroffen   AS metric,\n       o.severity                          AS value\nFROM episode_observations o\nJOIN ep ON ep.id = o.episode_id\nWHERE ep.ended_at IS NULL AND $__timeFilter(o.time)\nORDER BY 1;",
+              "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict, e.trace_id, e.traced_at\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT o.time                              AS time,\n       ep.fault || ' · ' || ep.betroffen   AS metric,\n       o.severity                          AS value\nFROM episode_observations o\nJOIN ep ON ep.id = o.episode_id\nWHERE ep.ended_at IS NULL AND $__timeFilter(o.time)\nORDER BY 1;",
               "refId": "A"
             }
           ],
@@ -774,7 +820,7 @@ spec:
               "editorMode": "code",
               "format": "time_series",
               "rawQuery": true,
-              "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT date_trunc('week', started_at) AS time,\n       fault                          AS metric,\n       count(*)                       AS value\nFROM ep WHERE $__timeFilter(started_at)\nGROUP BY 1, 2 ORDER BY 1;",
+              "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict, e.trace_id, e.traced_at\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT date_trunc('week', started_at) AS time,\n       fault                          AS metric,\n       count(*)                       AS value\nFROM ep WHERE $__timeFilter(started_at)\nGROUP BY 1, 2 ORDER BY 1;",
               "refId": "A"
             }
           ],
@@ -871,7 +917,7 @@ spec:
               "editorMode": "code",
               "format": "table",
               "rawQuery": true,
-              "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT count(*) FILTER (WHERE severity = 1) AS \"Hinweis\",\n       count(*) FILTER (WHERE severity = 2) AS \"Warnung\",\n       count(*) FILTER (WHERE severity = 3) AS \"Kritisch\"\nFROM ep WHERE $__timeFilter(started_at);",
+              "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict, e.trace_id, e.traced_at\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT count(*) FILTER (WHERE severity = 1) AS \"Hinweis\",\n       count(*) FILTER (WHERE severity = 2) AS \"Warnung\",\n       count(*) FILTER (WHERE severity = 3) AS \"Kritisch\"\nFROM ep WHERE $__timeFilter(started_at);",
               "refId": "A"
             }
           ],
@@ -988,7 +1034,7 @@ spec:
               "editorMode": "code",
               "format": "table",
               "rawQuery": true,
-              "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT fault                                    AS \"Fehler\",\n       count(*) FILTER (WHERE severity = 1)     AS \"Hinweis\",\n       count(*) FILTER (WHERE severity = 2)     AS \"Warnung\",\n       count(*) FILTER (WHERE severity = 3)     AS \"Kritisch\"\nFROM ep WHERE $__timeFilter(started_at)\nGROUP BY 1 ORDER BY count(*) DESC;",
+              "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict, e.trace_id, e.traced_at\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT fault                                    AS \"Fehler\",\n       count(*) FILTER (WHERE severity = 1)     AS \"Hinweis\",\n       count(*) FILTER (WHERE severity = 2)     AS \"Warnung\",\n       count(*) FILTER (WHERE severity = 3)     AS \"Kritisch\"\nFROM ep WHERE $__timeFilter(started_at)\nGROUP BY 1 ORDER BY count(*) DESC;",
               "refId": "A"
             }
           ],
@@ -1124,7 +1170,7 @@ spec:
               "editorMode": "code",
               "format": "table",
               "rawQuery": true,
-              "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT raum                                     AS \"Raum\",\n       count(*) FILTER (WHERE severity = 1)     AS \"Hinweis\",\n       count(*) FILTER (WHERE severity = 2)     AS \"Warnung\",\n       count(*) FILTER (WHERE severity = 3)     AS \"Kritisch\"\nFROM ep WHERE $__timeFilter(started_at)\nGROUP BY 1 ORDER BY count(*) DESC LIMIT 15;",
+              "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict, e.trace_id, e.traced_at\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT raum                                     AS \"Raum\",\n       count(*) FILTER (WHERE severity = 1)     AS \"Hinweis\",\n       count(*) FILTER (WHERE severity = 2)     AS \"Warnung\",\n       count(*) FILTER (WHERE severity = 3)     AS \"Kritisch\"\nFROM ep WHERE $__timeFilter(started_at)\nGROUP BY 1 ORDER BY count(*) DESC LIMIT 15;",
               "refId": "A"
             }
           ],
@@ -1260,7 +1306,7 @@ spec:
               "editorMode": "code",
               "format": "time_series",
               "rawQuery": true,
-              "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT date_trunc('day', v.time) AS time,\n       CASE v.kind WHEN 'appeared'  THEN 'Erschienen'\n                   WHEN 'escalated' THEN 'Eskaliert'\n                   ELSE                  'Beendet' END AS metric,\n       count(*) AS value\nFROM episode_events v\nJOIN ep ON ep.id = v.episode_id\nWHERE $__timeFilter(v.time)\nGROUP BY 1, 2 ORDER BY 1;",
+              "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict, e.trace_id, e.traced_at\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT date_trunc('day', v.time) AS time,\n       CASE v.kind WHEN 'appeared'  THEN 'Erschienen'\n                   WHEN 'escalated' THEN 'Eskaliert'\n                   ELSE                  'Beendet' END AS metric,\n       count(*) AS value\nFROM episode_events v\nJOIN ep ON ep.id = v.episode_id\nWHERE $__timeFilter(v.time)\nGROUP BY 1, 2 ORDER BY 1;",
               "refId": "A"
             }
           ],
@@ -1401,7 +1447,7 @@ spec:
               "editorMode": "code",
               "format": "table",
               "rawQuery": true,
-              "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT fault AS \"Fehler\",\n       EXTRACT(EPOCH FROM percentile_cont(0.5) WITHIN GROUP (\n           ORDER BY COALESCE(ended_at, now()) - started_at)) AS \"Mediandauer\"\nFROM ep WHERE $__timeFilter(started_at)\nGROUP BY 1 ORDER BY 2 DESC;",
+              "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict, e.trace_id, e.traced_at\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT fault AS \"Fehler\",\n       EXTRACT(EPOCH FROM percentile_cont(0.5) WITHIN GROUP (\n           ORDER BY COALESCE(ended_at, now()) - started_at)) AS \"Mediandauer\"\nFROM ep WHERE $__timeFilter(started_at)\nGROUP BY 1 ORDER BY 2 DESC;",
               "refId": "A"
             }
           ],
@@ -1493,7 +1539,7 @@ spec:
               "editorMode": "code",
               "format": "table",
               "rawQuery": true,
-              "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT fault                                          AS \"Fehler\",\n       count(*) FILTER (WHERE verdict = 'real')       AS \"Echt\",\n       count(*) FILTER (WHERE verdict = 'nonsense')   AS \"Unsinn\",\n       count(*) FILTER (WHERE verdict IS NULL)        AS \"Unbeurteilt\"\nFROM ep WHERE $__timeFilter(started_at)\nGROUP BY 1 ORDER BY 3 DESC, 2 DESC;",
+              "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict, e.trace_id, e.traced_at\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT fault                                          AS \"Fehler\",\n       count(*) FILTER (WHERE verdict = 'real')       AS \"Echt\",\n       count(*) FILTER (WHERE verdict = 'nonsense')   AS \"Unsinn\",\n       count(*) FILTER (WHERE verdict IS NULL)        AS \"Unbeurteilt\"\nFROM ep WHERE $__timeFilter(started_at)\nGROUP BY 1 ORDER BY 3 DESC, 2 DESC;",
               "refId": "A"
             }
           ],
@@ -2927,7 +2973,7 @@ spec:
                   "editorMode": "code",
                   "format": "table",
                   "rawQuery": true,
-                  "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT ended_at                                   AS \"Beendet\",\n       severity                                   AS \"Schweregrad\",\n       fault                                      AS \"Fehler\",\n       betroffen                                  AS \"Betroffen\",\n       x.tldr                                     AS \"Erklärung\",\n       raum                                       AS \"Raum\",\n       started_at                                 AS \"Begonnen\",\n       EXTRACT(EPOCH FROM ended_at - started_at)  AS \"Dauer\",\n       round(peak_score::numeric, 2)              AS \"Spitzenwert\",\n       CASE verdict WHEN 'real' THEN 'Echt' WHEN 'nonsense' THEN 'Unsinn' ELSE 'unbeurteilt' END AS \"Urteil\",\n       regexp_replace(x.text, '^-# ', '- ', 'gn') AS \"Erklärungstext\"\nFROM ep\nLEFT JOIN episode_explanation_view x ON x.episode_id = ep.id\nWHERE ended_at IS NOT NULL AND $__timeFilter(ended_at)\nORDER BY ended_at DESC LIMIT 200;",
+                  "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict, e.trace_id, e.traced_at\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT ended_at                                   AS \"Beendet\",\n       severity                                   AS \"Schweregrad\",\n       fault                                      AS \"Fehler\",\n       betroffen                                  AS \"Betroffen\",\n       x.tldr                                     AS \"Erklärung\",\n       raum                                       AS \"Raum\",\n       started_at                                 AS \"Begonnen\",\n       EXTRACT(EPOCH FROM ended_at - started_at)  AS \"Dauer\",\n       round(peak_score::numeric, 2)              AS \"Spitzenwert\",\n       CASE verdict WHEN 'real' THEN 'Echt' WHEN 'nonsense' THEN 'Unsinn' ELSE 'unbeurteilt' END AS \"Urteil\",\n       -- The run that last changed the row: its trace while Tempo keeps it (48 hours),\n       -- then its log lines while Loki keeps them (14 days), a quarter of an hour either side.\n       CASE WHEN trace_id IS NULL OR traced_at IS NULL THEN NULL\n            WHEN traced_at > now() - interval '48 hours' THEN '/explore?schemaVersion=1&orgId=1&panes=%7B%22t%22%3A%7B%22datasource%22%3A%22tempo%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22tempo%22%2C%22uid%22%3A%22tempo%22%7D%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22' || trace_id || '%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-2d%22%2C%22to%22%3A%22now%22%7D%7D%7D'\n            WHEN traced_at > now() - interval '14 days' THEN '/explore?schemaVersion=1&orgId=1&panes=%7B%22l%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22queryType%22%3A%22range%22%2C%22expr%22%3A%22%7Bnamespace%3D%5C%22lares-diagnostics-engine%5C%22%7D%20%7C%3D%20%5C%22' || trace_id || '%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22' || ((EXTRACT(EPOCH FROM traced_at) * 1000)::bigint - 900000) || '%22%2C%22to%22%3A%22' || ((EXTRACT(EPOCH FROM traced_at) * 1000)::bigint + 900000) || '%22%7D%7D%7D'\n       END AS \"Lauf\",\n       regexp_replace(x.text, '^-# ', '- ', 'gn') AS \"Erklärungstext\"\nFROM ep\nLEFT JOIN episode_explanation_view x ON x.episode_id = ep.id\nWHERE ended_at IS NOT NULL AND $__timeFilter(ended_at)\nORDER BY ended_at DESC LIMIT 200;",
                   "refId": "A"
                 }
               ],
@@ -3086,6 +3132,52 @@ spec:
                         "value": 560
                       }
                     ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Lauf"
+                    },
+                    "properties": [
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "type": "regex",
+                            "options": {
+                              "pattern": ".*%22tempo%22.*",
+                              "result": {
+                                "text": "Spur",
+                                "index": 0
+                              }
+                            }
+                          },
+                          {
+                            "type": "regex",
+                            "options": {
+                              "pattern": ".*%22loki%22.*",
+                              "result": {
+                                "text": "Log",
+                                "index": 1
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "links",
+                        "value": [
+                          {
+                            "title": "Lauf öffnen",
+                            "url": "${__value.raw}"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 80
+                      }
+                    ]
                   }
                 ]
               },
@@ -3107,7 +3199,7 @@ spec:
                   }
                 ]
               },
-              "description": "Die letzten 200 abgeschlossenen Vorfälle im Zeitbereich — die Vergleichsbasis, gegen die eine Schwelle getunt wird. Die Erklärung ist der erste Satz der neuesten Erklärung des Agenten zu diesem Vorfall; das Dreieck oben links in der Zelle zeigt den Volltext, ein Klick darauf hält ihn fest."
+              "description": "Die letzten 200 abgeschlossenen Vorfälle im Zeitbereich — die Vergleichsbasis, gegen die eine Schwelle getunt wird. Die Erklärung ist der erste Satz der neuesten Erklärung des Agenten zu diesem Vorfall; das Dreieck oben links in der Zelle zeigt den Volltext, ein Klick darauf hält ihn fest. Lauf führt zum Engine-Lauf, der den Vorfall zuletzt geöffnet, hochgestuft oder beendet hat: 48 Stunden lang zur Spur in Tempo, danach bis 14 Tage zu den Logzeilen des Laufs in Loki; ein älterer Lauf hat keinen Link."
             }
           ]
         }

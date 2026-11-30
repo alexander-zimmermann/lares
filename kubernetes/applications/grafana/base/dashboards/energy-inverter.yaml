@@ -1617,6 +1617,335 @@ spec:
           ],
           "title": "Netzzähler – Mittel pro Wochentag",
           "type": "barchart"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 43
+          },
+          "id": 82,
+          "panels": [],
+          "title": "Erwartung / Ist / Fehlbetrag je Fläche",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "timescaledb"
+          },
+          "description": "Was jede Dachfläche je Tag (UTC) hätte liefern sollen und was sie geliefert hat. Die Erwartung rechnet die Engine aus der Satelliten-Einstrahlung, der Geometrie aus site.yaml und der Performance Ratio aus faults.yaml (Tabelle pv_expected_yield, bei jedem Lauf über die ganze Historie neu). Das Ist ist der Zählerfortschritt des Wechselrichters von Tag zu Tag, ungeglättet: ein Zählersprung zeigt sich als Ausreißer. Die Satellitendaten kommen ein bis zwei Tage verzögert. [Weather data by Open-Meteo.com](https://open-meteo.com/)",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "insertNulls": false,
+                "lineInterpolation": "linear",
+                "lineWidth": 2,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "showPoints": "auto",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": 0
+                  }
+                ]
+              },
+              "unit": "kwatth"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^West Ist$"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "dark-orange",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^West Erwartung$"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "dark-orange",
+                      "mode": "fixed"
+                    }
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "dash": [
+                        10,
+                        10
+                      ],
+                      "fill": "dash"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^Ost Ist$"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "dark-blue",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^Ost Erwartung$"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "dark-blue",
+                      "mode": "fixed"
+                    }
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "dash": [
+                        10,
+                        10
+                      ],
+                      "fill": "dash"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 12,
+            "x": 0,
+            "y": 44
+          },
+          "id": 83,
+          "options": {
+            "legend": {
+              "calcs": [
+                "min",
+                "max",
+                "mean"
+              ],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "hideZeros": false,
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "timeFrom": "90d",
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "timescaledb"
+              },
+              "editorMode": "code",
+              "format": "time_series",
+              "rawQuery": true,
+              "rawSql": "WITH counter AS (\n  -- The inverter's lifetime counter at its highest on each UTC day.\n  SELECT p.plane, time_bucket('1 day', i.bucket) AS day, max(i.energytotal_last) AS wh\n  FROM solaredge_inverter_1h i\n  JOIN pv_planes p ON p.inverter_id = i.inverter_id\n  -- Whole UTC days: a range that ends mid-day still reads that day's last close.\n  WHERE i.bucket >= time_bucket('1 day', $__timeFrom()::timestamptz) - INTERVAL '7 days'\n    AND i.bucket < time_bucket('1 day', $__timeTo()::timestamptz) + INTERVAL '1 day'\n    -- A day without a reading is no day; the one after it then has no predecessor.\n    AND i.energytotal_last IS NOT NULL\n  GROUP BY 1, 2\n), actual AS (\n  -- A day's yield is the advance from the day before; raw, so a counter artefact shows.\n  SELECT plane, day, (wh - lag(wh) OVER w) / 1000.0 AS kwh, lag(day) OVER w AS previous\n  FROM counter\n  WINDOW w AS (PARTITION BY plane ORDER BY day)\n), days AS (\n  SELECT a.day, a.plane, e.expected_kwh, a.kwh AS actual_kwh\n  FROM actual a\n  JOIN pv_expected_yield e ON e.plane = a.plane AND e.day = (a.day AT TIME ZONE 'UTC')::date\n  WHERE a.previous = a.day - INTERVAL '1 day'\n)\nSELECT day AS time, plane || ' Erwartung' AS metric, expected_kwh AS value FROM days\nUNION ALL\nSELECT day, plane || ' Ist', actual_kwh FROM days\nORDER BY 1, 2;",
+              "refId": "A"
+            }
+          ],
+          "title": "Erwartung und Ist je Fläche",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "timescaledb"
+          },
+          "description": "Wie weit jede Fläche unter ihrer Erwartung liegt, so wie der Fehler pv_underperformance es misst: der mittlere Fehlbetrag der beurteilten Tage in den letzten fünf Tagen. Beurteilt wird ein Tag ab 6 kWh Erwartung, gezeigt wird ein Wert ab vier beurteilten Tagen; in dunklen Wochen bleibt die Kurve leer. Gesund ist eine Kurve um 0 %, negativ heißt mehr Ertrag als erwartet. Die rote Linie ist die Schwelle des Fehlers (18 %). Fenster, Mindesterwartung und Schwelle stehen in faults.yaml und sind hier nachgebaut. [Weather data by Open-Meteo.com](https://open-meteo.com/)",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "insertNulls": false,
+                "lineInterpolation": "linear",
+                "lineWidth": 2,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "showPoints": "always",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "line"
+                },
+                "axisSoftMin": -20,
+                "axisSoftMax": 25
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "transparent",
+                    "value": null
+                  },
+                  {
+                    "color": "red",
+                    "value": 18
+                  }
+                ]
+              },
+              "unit": "percent"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^West$"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "dark-orange",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^Ost$"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "dark-blue",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 12,
+            "x": 12,
+            "y": 44
+          },
+          "id": 84,
+          "options": {
+            "legend": {
+              "calcs": [
+                "min",
+                "max",
+                "mean"
+              ],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "hideZeros": false,
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "timeFrom": "90d",
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "timescaledb"
+              },
+              "editorMode": "code",
+              "format": "time_series",
+              "rawQuery": true,
+              "rawSql": "WITH counter AS (\n  -- The inverter's lifetime counter at its highest on each UTC day.\n  SELECT p.plane, time_bucket('1 day', i.bucket) AS day, max(i.energytotal_last) AS wh\n  FROM solaredge_inverter_1h i\n  JOIN pv_planes p ON p.inverter_id = i.inverter_id\n  -- Whole UTC days: a range that ends mid-day still reads that day's last close.\n  WHERE i.bucket >= time_bucket('1 day', $__timeFrom()::timestamptz) - INTERVAL '7 days'\n    AND i.bucket < time_bucket('1 day', $__timeTo()::timestamptz) + INTERVAL '1 day'\n    -- A day without a reading is no day; the one after it then has no predecessor.\n    AND i.energytotal_last IS NOT NULL\n  GROUP BY 1, 2\n), actual AS (\n  -- A day's yield is the advance from the day before; raw, so a counter artefact shows.\n  SELECT plane, day, (wh - lag(wh) OVER w) / 1000.0 AS kwh, lag(day) OVER w AS previous\n  FROM counter\n  WINDOW w AS (PARTITION BY plane ORDER BY day)\n), days AS (\n  SELECT a.day, a.plane, e.expected_kwh, a.kwh AS actual_kwh\n  FROM actual a\n  JOIN pv_expected_yield e ON e.plane = a.plane AND e.day = (a.day AT TIME ZONE 'UTC')::date\n  WHERE a.previous = a.day - INTERVAL '1 day'\n)\n, judged AS (\n  -- min_expected_kwh: a day that expected less is not judged.\n  SELECT day, plane, 100.0 * (1 - actual_kwh / expected_kwh) AS shortfall_pct\n  FROM days\n  WHERE expected_kwh >= 6\n), levels AS (\n  -- window_days 5, min_window_fraction 0.8: four judged days of the last five.\n  SELECT day, plane, avg(shortfall_pct) OVER w AS level, count(*) OVER w AS judged_days\n  FROM judged\n  WINDOW w AS (PARTITION BY plane ORDER BY day RANGE BETWEEN INTERVAL '4 days' PRECEDING AND CURRENT ROW)\n)\nSELECT day AS time, plane AS metric, level AS value\nFROM levels\nWHERE judged_days >= 4 AND $__timeFilter(day)\nORDER BY 1, 2;",
+              "refId": "A"
+            }
+          ],
+          "title": "Fehlbetrag je Fläche (Mittel über 5 Tage)",
+          "type": "timeseries"
         }
       ],
       "preload": false,

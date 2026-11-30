@@ -837,6 +837,25 @@ CREATE TABLE IF NOT EXISTS fault_references (
 );
 
 -- =========================================================
+-- pv_expected_yield — what each plane should have made per UTC day, as the
+-- engine computes it from the satellite's sky, the site file and the
+-- plane's performance ratio. A panel cannot rebuild the number (sun
+-- position, reflection, horizon, inverter limit), so it reads it here.
+-- Every run of the fault that judges the planes recomputes the whole
+-- stored series: the rows follow the files as they are now, and a day the
+-- satellite series holds incompletely has no row. `updated_at` moves only
+-- with the value.
+-- Written by lares_diagnostics_engine_rw, read by the read-only roles.
+-- =========================================================
+CREATE TABLE IF NOT EXISTS pv_expected_yield (
+    plane        TEXT             NOT NULL,
+    day          DATE             NOT NULL,
+    expected_kwh DOUBLE PRECISION NOT NULL,
+    updated_at   TIMESTAMPTZ      NOT NULL DEFAULT now(),
+    PRIMARY KEY (plane, day)
+);
+
+-- =========================================================
 -- Episodes — repeated observations of one fault fold into one episode,
 -- the unit that reports, notifications and verdicts address. Per-bucket
 -- observations stay underneath as evidence, each with its severity — the
@@ -858,7 +877,9 @@ CREATE TABLE IF NOT EXISTS fault_references (
 -- Both NULL on rows older than the columns; `episode_view` reads those the
 -- way they were always read.
 -- `trace_id` is the trace of the run that last opened, escalated or ended
--- the row; NULL when that run was not traced.
+-- the row; NULL when that run was not traced. `traced_at` is when that run
+-- ran, in wall time: the row's other times are the frontier's, and how long
+-- Tempo and Loki keep the run counts from here.
 -- Written by lares_diagnostics_engine_rw, read by lares_mcp_bridge_ro / grafana_ro.
 -- Plain tables, no hypertable — episode volume is a handful a week.
 -- =========================================================
@@ -878,8 +899,9 @@ CREATE TABLE IF NOT EXISTS episodes (
     externally_delivered BOOLEAN  NOT NULL DEFAULT false,
     fingerprint  TEXT,
     created_at   TIMESTAMPTZ      NOT NULL DEFAULT now(),
-    -- Last, as on the live cluster, where it was added by ALTER TABLE.
-    trace_id     TEXT
+    -- Last, as on the live cluster, where they were added by ALTER TABLE.
+    trace_id     TEXT,
+    traced_at    TIMESTAMPTZ
 );
 CREATE INDEX IF NOT EXISTS episodes_fault_started_at_idx ON episodes (fault, started_at DESC);
 -- One open episode per fault and subject, enforced for every writer.
@@ -973,7 +995,9 @@ SELECT r.id, r.fault, r.subject, r.kind AS entity_kind, r.ref AS entity_ref,
        ) AS affected,
        r.severity, r.started_at, r.last_seen_at, r.ended_at,
        r.peak_score, r.folded, r.externally_delivered, r.fingerprint,
-       v.verdict, v.decided_at
+       v.verdict, v.decided_at,
+       -- Last, as on the live cluster, where the view was replaced in place.
+       r.trace_id, r.traced_at
 FROM resolved r
 LEFT JOIN ga_catalog c ON c.ga = r.ref
 LEFT JOIN episode_verdicts v ON v.episode_id = r.id;
