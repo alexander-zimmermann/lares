@@ -83,6 +83,7 @@ patches:
       - op: test
         path: /spec/template/spec/containers/0/name
         value: node-exporter
+      # A scrape is one burst of about 45 ms CPU on a worker: the limit has to hold it within one 100 ms period
       - op: add
         path: /spec/template/spec/containers/0/resources
         value:
@@ -90,7 +91,7 @@ patches:
             cpu: 10m
             memory: 32Mi
           limits:
-            cpu: 100m
+            cpu: 500m
             memory: 64Mi
 
   # Alloy Logs: Collects and forwards logs to Loki
