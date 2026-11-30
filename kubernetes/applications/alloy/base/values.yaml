@@ -40,8 +40,10 @@ clusterMetrics:
   destinations:
     - prometheus
   collector: alloy-metrics
+  # Jobs named as the stock rules of kube-prometheus-stack select them: its own exporters are off, Alloy's stand in
   # Dropped by the default allow list: EndpointSlice state (ServiceWithoutReadyEndpoints), claim age (LonghornBackupStale)
   kube-state-metrics:
+    jobLabel: kube-state-metrics
     metricsTuning:
       includeMetrics:
         - kube_endpointslice_info
@@ -49,9 +51,23 @@ clusterMetrics:
         - kube_persistentvolumeclaim_created
   # Dropped by the default allow list: kubelet start time (kromgo uptime badge)
   kubelet:
+    jobLabel: kubelet
+    extraDiscoveryRules: |
+      rule {
+        target_label = "metrics_path"
+        replacement  = "/metrics"
+      }
     metricsTuning:
       includeMetrics:
         - process_start_time_seconds
+  # Same job as the kubelet, told apart by metrics_path, as the chart's ServiceMonitor would scrape it
+  cadvisor:
+    jobLabel: kubelet
+    extraDiscoveryRules: |
+      rule {
+        target_label = "metrics_path"
+        replacement  = "/metrics/cadvisor"
+      }
 
 clusterEvents:
   enabled: true
