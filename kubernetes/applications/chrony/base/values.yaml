@@ -40,10 +40,19 @@ deployment:
       name: ntp
       protocol: UDP
 
+  # Every probe starts chronyc, about 30 ms CPU: often only until the first sync, once a minute after that
+  startupProbe:
+    enabled: true
+    periodSeconds: 2
+    failureThreshold: 60
+    timeoutSeconds: 2
+    exec:
+      command: ["chronyc", "-h", "127.0.0.1", "-p", "1323", "-n", "waitsync", "1"]
+
   # Ready only once synchronised, so the LB never hands clients an unsynchronised server
   readinessProbe:
     enabled: true
-    periodSeconds: 10
+    periodSeconds: 60
     failureThreshold: 3
     timeoutSeconds: 2
     exec:
@@ -52,7 +61,7 @@ deployment:
   # Alive while chronyd answers on its command port, synchronised or not
   livenessProbe:
     enabled: true
-    periodSeconds: 30
+    periodSeconds: 60
     failureThreshold: 3
     timeoutSeconds: 2
     exec:
