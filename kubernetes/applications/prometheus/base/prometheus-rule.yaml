@@ -979,6 +979,28 @@ spec:
             summary: "Loki ruler has no rules loaded"
             description: "loki_prometheus_rule_group_rules has been absent for 15m — the ruler found nothing under /rules/fake. Check that the loki-alert-rules ConfigMap exists and the loki-sc-rules container wrote it. Every log-content alert is blind until this clears."
 
+    # Tempo fails quietly: the pod stays ready while it stores nothing.
+    - name: tempo-alerts
+      rules:
+        - alert: TempoBlocklistPollFailing
+          # On the local backend one unreadable block meta fails the whole poll (grafana/tempo#8054)
+          expr: sum by (tenant) (increase(tempodb_blocklist_tenant_index_errors_total[30m])) > 0
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Tempo cannot read its block list"
+            description: "{{ $value | humanize }} poll(s) of tenant {{ $labels.tenant }} failed in 30m. Without a block list retention deletes nothing, stored traces cannot be found and the volume fills. Check the tempo log for the poller's error; an empty meta.json under /var/tempo/traces is the known cause, and the block that holds it has to be removed."
+
+        - alert: TempoDiscardingSpans
+          expr: sum by (reason) (increase(tempo_discarded_spans_total[15m])) > 0
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Tempo discards spans ({{ $labels.reason }})"
+            description: "Tempo turned away {{ $value | humanize }} span(s) in 15m, reason {{ $labels.reason }}, for 30 minutes on end — these traces are lost. live_traces_exceeded means the live store cannot write its blocks: check the tempo log for failed to cut blocks and the free space on storage-tempo-0."
+
     # Hermes pushes these gauges over OTLP; nothing scrapes it, and s6
     # restarts a crashed Hermes process before Kubernetes notices.
     - name: agents
