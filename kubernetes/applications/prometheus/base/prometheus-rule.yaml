@@ -898,16 +898,29 @@ spec:
             summary: "Bordbar ESP32 delivering nothing"
             description: "No heartbeat on bordbar.state for 25m. Check the ESP32's WLAN and the NATS MQTT gateway; a clean death would have dropped the availability GA via the last will. RF-send health is not remotely observable."
 
+        - alert: RuuviBridgeSilent
+          # Every tag reports each quantity once a minute (throttle_average 60s).
+          expr: sum(rate(nats_stream_last_seq{stream_name="RUUVI"}[15m])) == 0
+          for: 10m
+          labels:
+            severity: warning
+            bridge: ruuvi
+            alert_group: bridge-delivery
+          annotations:
+            summary: "Ruuvi receivers delivering nothing"
+            description: "The RUUVI stream sequence has not advanced for 25m although every tag reports each minute. Check the ESP32 receivers' WLAN and the NATS MQTT gateway (online state on ruuvi/<receiver>/status); a tag out of range or with a dead battery looks the same."
+
         - alert: BridgeStreamMetricsAbsent
           # `up` covers the NATS exporter pod; this covers its PodMonitor
           # being dropped or a stream being deleted, either of which silently
-          # blinds the four stream-side rules above. A rate over an empty
+          # blinds the five stream-side rules above. A rate over an empty
           # vector matches nothing, so those rules cannot see their own gap.
           expr: |
             absent(nats_stream_last_seq{stream_name="WARP"})
             or absent(nats_stream_last_seq{stream_name="EMS_ESP"})
             or absent(nats_stream_last_seq{stream_name="UNIFI"})
             or absent(nats_stream_last_seq{stream_name="BORDBAR"})
+            or absent(nats_stream_last_seq{stream_name="RUUVI"})
           for: 15m
           labels:
             severity: warning
