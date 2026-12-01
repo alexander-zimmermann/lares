@@ -28,9 +28,10 @@ patches:
         path: /spec/template/spec/containers/0/resources
         value:
           # Ensure Burstable QoS (no BestEffort) and prevent runaway usage.
+          # A probe starts chronyc, a burst of about 30 ms CPU: the limit has to hold it within one 100 ms period
           requests:
             cpu: 5m
             memory: 16Mi
           limits:
-            cpu: 100m
+            cpu: 500m
             memory: 64Mi
