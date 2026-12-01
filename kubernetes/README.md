@@ -112,7 +112,7 @@ If a third-party chart reads those secrets only at start, opt its workload in to
 
 ## Catalog
 
-All components grouped by what they do. Icons via [homarr-labs/dashboard-icons](https://github.com/homarr-labs/dashboard-icons), served through jsDelivr. Rows without an icon are for projects that don't have a curated brand-icon (yet).
+All components grouped by what they do. Icons via [homarr-labs/dashboard-icons](https://github.com/homarr-labs/dashboard-icons), served through jsDelivr, and [Simple Icons](https://simpleicons.org/) for GitHub, NATS and TimescaleDB. Rows without an icon are for projects that have no icon in either collection.
 
 ### Platform
 
@@ -125,10 +125,10 @@ All components grouped by what they do. Icons via [homarr-labs/dashboard-icons](
 | <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/cert-manager.png" height="18" /> | [cert-manager](https://cert-manager.io/)                         | Automated TLS via Cloudflare DNS-01                                             |
 |                                                                                                        | [external-dns](https://github.com/kubernetes-sigs/external-dns)  | Syncs ingress hostnames to Cloudflare                                           |
 |                                                                                                        | external-services                                                | Ingress routes to out-of-cluster endpoints (Proxmox, PBS, FRITZ!Box, KNX-IP, …) |
-|                                                                                                        | [Kyverno](https://kyverno.io/)                                   | Policy engine (secret replication, admission)                                   |
+|   <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/kyverno.png" height="18" />    | [Kyverno](https://kyverno.io/)                                   | Policy engine (secret replication, admission)                                   |
 |                                                                                                        | [Sealed Secrets](https://github.com/bitnami-labs/sealed-secrets) | Git-safe, cluster-decryptable secrets                                           |
 |                                                                                                        | [External Secrets](https://external-secrets.io/)                 | Mints short-lived Secrets from generators (GitHub App installation tokens)      |
-|                                                                                                        | [Reloader](https://github.com/stakater/Reloader)                 | Rolls workloads when a Secret they read changes                                 |
+|   <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/reloader.png" height="18" />   | [Reloader](https://github.com/stakater/Reloader)                 | Rolls workloads when a Secret they read changes                                 |
 
 ### GitOps & Automation
 
@@ -152,9 +152,9 @@ All components grouped by what they do. Icons via [homarr-labs/dashboard-icons](
 | <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/kubernetes.png" height="18" /> | CSI Block + NFS                                                               | Persistent volumes for workloads                                   |
 |   <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/rustfs.png" height="12" />   | [RustFS](https://github.com/rustfs/rustfs)                                    | S3-compatible object storage                                       |
 | <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/postgresql.png" height="18" /> | [CloudNativePG](https://cloudnative-pg.io/) + [Barman](https://pgbarman.org/) | Postgres operator with S3 PITR backups (via `barman-cloud-plugin`) |
-|                                                                                                      | [TimescaleDB](https://www.timescale.com/)                                     | Time-series Postgres for sensor & telemetry data                   |
+|                   <img src="https://cdn.simpleicons.org/timescale" height="18" />                    | [TimescaleDB](https://www.timescale.com/)                                     | Time-series Postgres for sensor & telemetry data                   |
 |   <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/redis.png" height="18" />    | [Redis](https://redis.io/)                                                    | In-memory cache                                                    |
-|                                                                                                      | [NATS](https://nats.io/) JetStream + [NACK](https://github.com/nats-io/nack)  | Message bus + KV/object stores; operator-managed                   |
+|                   <img src="https://cdn.simpleicons.org/natsdotio" height="18" />                    | [NATS](https://nats.io/) JetStream + [NACK](https://github.com/nats-io/nack)  | Message bus + KV/object stores; operator-managed                   |
 |                                                                                                      | [Redpanda Connect](https://docs.redpanda.com/redpanda-connect/about/)         | Stream pipelines (NATS → TimescaleDB / Parquet on RustFS)          |
 
 ### Observability
@@ -168,7 +168,7 @@ All components grouped by what they do. Icons via [homarr-labs/dashboard-icons](
 |   <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/alloy.png" height="18" />    | [Alloy](https://grafana.com/docs/alloy/)                   | Unified telemetry collector                   |
 |   <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/gatus.png" height="18" />    | [Gatus](https://gatus.io/)                                 | Status page / synthetic probes                |
 |                                                                                                      | [kromgo](https://github.com/kashalls/kromgo)               | PromQL → shields.io bridge (cluster badges)   |
-|                                                                                                      | [PBS Exporter](https://github.com/natrontech/pbs-exporter) | Prometheus metrics from Proxmox Backup Server |
+| <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/proxmox-backup-server.png" height="18" /> | [PBS Exporter](https://github.com/natrontech/pbs-exporter) | Prometheus metrics from Proxmox Backup Server |
 
 ### Applications
 
@@ -177,21 +177,21 @@ All components grouped by what they do. Icons via [homarr-labs/dashboard-icons](
 | <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/homepage.png" height="18" /> | [Homepage](https://gethomepage.dev/)                                                         | Service start page                                  |
 | <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/wikijs.png" height="18" />   | [Wiki.js](https://js.wiki/)                                                                  | Knowledge base                                      |
 | <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/node-red.png" height="18" /> | [Node-RED](https://nodered.org/)                                                             | Flow-based automation                               |
-|                                                                                                    | [knx-nats-bridge](https://github.com/alexander-zimmermann/knx-nats-bridge)                   | KNX bus ↔ NATS subjects (home automation gateway)   |
+|   <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/knx.png" height="18" />    | [knx-nats-bridge](https://github.com/alexander-zimmermann/knx-nats-bridge)                   | KNX bus ↔ NATS subjects (home automation gateway)   |
 |                                                                                                    | [dyson-nats-bridge](https://github.com/alexander-zimmermann/dyson-nats-bridge)               | Dyson devices ↔ NATS over local MQTT                |
 |                                                                                                    | [midea-nats-bridge](https://github.com/alexander-zimmermann/midea-nats-bridge)               | Comfee dehumidifiers ↔ NATS over the LAN            |
 |                                                                                                    | [miele-nats-bridge](https://github.com/alexander-zimmermann/miele-nats-bridge)               | Miele appliances → NATS via the Miele cloud API     |
-|                                                                                                    | [lares-mcp-bridge](https://github.com/alexander-zimmermann/lares-mcp-bridge)                 | MCP server exposing TimescaleDB / NATS to AI agents |
+|   <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/mcp.png" height="18" />    | [lares-mcp-bridge](https://github.com/alexander-zimmermann/lares-mcp-bridge)                 | MCP server exposing TimescaleDB / NATS to AI agents |
 |                                                                                                    | [lares-diagnostics-engine](https://github.com/alexander-zimmermann/lares-diagnostics-engine) | Fault-detection & forecast CronJobs on TimescaleDB  |
 |                                                                                                    | [lares-agent-trigger](https://github.com/alexander-zimmermann/lares-agent-trigger)           | Starts agent runs, delivers to Discord/mail/GitHub  |
-|                                                                                                    | [agentgateway](https://agentgateway.dev/)                                                    | Door for Hermes and claude.ai to every tool server  |
-|                                                                                                    | [Hermes Agent](https://github.com/NousResearch/hermes-agent)                                 | Agent harness: Explain, Propose, Discord chat       |
-|                                                                                                    | [GitHub MCP Server](https://github.com/github/github-mcp-server)                             | GitHub's own tool server, read-only, for the agents |
-|                                                                                                    | [Grafana MCP Server](https://github.com/grafana/mcp-grafana)                                 | Grafana's tool server, read-only, for the agents    |
-|                                                                                                    | [UniFi MCP](https://github.com/sirkirby/unifi-mcp)                                           | UniFi Network and Protect, read-only, for agents    |
+| <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/agentgateway.png" height="18" /> | [agentgateway](https://agentgateway.dev/)                                                    | Door for Hermes and claude.ai to every tool server  |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/hermes-agent-alt-light.png" /><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/hermes-agent-alt.png" height="18" /></picture> | [Hermes Agent](https://github.com/NousResearch/hermes-agent)                                 | Agent harness: Explain, Propose, Discord chat       |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.simpleicons.org/github/white" /><img src="https://cdn.simpleicons.org/github" height="18" /></picture> | [GitHub MCP Server](https://github.com/github/github-mcp-server)                             | GitHub's own tool server, read-only, for the agents |
+| <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/grafana.png" height="18" />  | [Grafana MCP Server](https://github.com/grafana/mcp-grafana)                                 | Grafana's tool server, read-only, for the agents    |
+|  <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/unifi.png" height="18" />   | [UniFi MCP](https://github.com/sirkirby/unifi-mcp)                                           | UniFi Network and Protect, read-only, for agents    |
 |                                                                                                    | [SolarEdge2MQTT](https://github.com/DerOetzi/solaredge2mqtt)                                 | PV inverter → MQTT (consumed by Redpanda Connect)   |
-|                                                                                                    | [Fritz!Box Exporter](https://github.com/pdreker/fritz_exporter)                              | Prometheus metrics from the Fritz!Box               |
-|                                                                                                    | [UniFi Poller](https://github.com/unpoller/unpoller)                                         | Prometheus metrics from the UniFi controller        |
+| <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/avm-fritzbox.png" height="18" /> | [Fritz!Box Exporter](https://github.com/pdreker/fritz_exporter)                              | Prometheus metrics from the Fritz!Box               |
+| <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/unpoller.png" height="18" /> | [UniFi Poller](https://github.com/unpoller/unpoller)                                         | Prometheus metrics from the UniFi controller        |
 |                                                                                                    | [SMTPRelay](https://github.com/grafana/smtprelay)                                            | Outbound mail relay for cluster workloads           |
 |                                                                                                    | [chrony](https://chrony-project.org/)                                                        | Time server for the zones without WAN               |
 |                                                                                                    | [Devolutions Gateway](https://github.com/Devolutions/devolutions-gateway)                    | Browser remote desktop behind Authentik             |
