@@ -17,6 +17,12 @@ defaultRules:
     NodeRAIDDiskFailure: true
     NodeSystemdServiceFailed: true
     NodeSystemdServiceCrashlooping: true
+  # The API server SLO needs the request latency buckets, 36,000 series over three API servers: not scraped, so not evaluated
+  rules:
+    kubeApiserverAvailability: false
+    kubeApiserverBurnrate: false
+    kubeApiserverHistogram: false
+    kubeApiserverSlos: false
 
 alertmanager:
   # Central notification router: the source picks the Pushover application
@@ -300,13 +306,13 @@ prometheusOperator:
   kubeletService:
     enabled: false
 
-# Component scraping the kube api server
+# Component scraping the kube api server: what the stock alerts on it read, plus requests in flight
 kubeApiServer:
   serviceMonitor:
     metricRelabelings:
       - action: keep
         sourceLabels: [__name__]
-        regex: (apiserver_request_total|apiserver_request_duration_seconds_sum|apiserver_request_duration_seconds_count|apiserver_current_inflight_requests|apiserver_cache_.*|apiserver_flowcontrol_.*|apiserver_storage_.*|process_start_time_seconds)
+        regex: (apiserver_request_total|apiserver_request_terminations_total|apiserver_current_inflight_requests|apiserver_client_certificate_expiration_seconds_(bucket|count)|aggregator_unavailable_apiservice(_total)?|rest_client_requests_total)
 
 # Kubelet and cAdvisor are scraped by Alloy; the chart's ServiceMonitor duplicated every series
 kubelet:
