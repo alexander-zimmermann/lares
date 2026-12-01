@@ -412,7 +412,7 @@ spec:
               "editorMode": "code",
               "format": "table",
               "rawQuery": true,
-              "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict, e.trace_id, e.traced_at\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT severity                                  AS \"Schweregrad\",\n       fault                                     AS \"Fehler\",\n       betroffen                                 AS \"Betroffen\",\n       x.tldr                                    AS \"Erklärung\",\n       raum                                      AS \"Raum\",\n       started_at                                AS \"Seit\",\n       EXTRACT(EPOCH FROM now() - started_at)    AS \"Dauer\",\n       round(peak_score::numeric, 2)             AS \"Spitzenwert\",\n       last_seen_at                              AS \"Zuletzt gesehen\",\n       CASE WHEN externally_delivered THEN 'Basalte' ELSE 'Engine' END AS \"Quelle\",\n       CASE verdict WHEN 'real' THEN 'Echt' WHEN 'nonsense' THEN 'Unsinn' ELSE 'unbeurteilt' END AS \"Urteil\",\n       -- The run that last changed the row: its trace while Tempo keeps it (48 hours),\n       -- then its log lines while Loki keeps them (14 days), a quarter of an hour either side.\n       CASE WHEN trace_id IS NULL OR traced_at IS NULL THEN NULL\n            WHEN traced_at > now() - interval '48 hours' THEN '/explore?schemaVersion=1&orgId=1&panes=%7B%22t%22%3A%7B%22datasource%22%3A%22tempo%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22tempo%22%2C%22uid%22%3A%22tempo%22%7D%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22' || trace_id || '%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-2d%22%2C%22to%22%3A%22now%22%7D%7D%7D'\n            WHEN traced_at > now() - interval '14 days' THEN '/explore?schemaVersion=1&orgId=1&panes=%7B%22l%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22queryType%22%3A%22range%22%2C%22expr%22%3A%22%7Bnamespace%3D%5C%22lares-diagnostics-engine%5C%22%7D%20%7C%3D%20%5C%22' || trace_id || '%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22' || ((EXTRACT(EPOCH FROM traced_at) * 1000)::bigint - 900000) || '%22%2C%22to%22%3A%22' || ((EXTRACT(EPOCH FROM traced_at) * 1000)::bigint + 900000) || '%22%7D%7D%7D'\n       END AS \"Lauf\",\n       regexp_replace(x.text, '^-# ', '- ', 'gn') AS \"Erklärungstext\"\nFROM ep\nLEFT JOIN episode_explanation_view x ON x.episode_id = ep.id\nWHERE ended_at IS NULL\nORDER BY severity DESC, started_at;",
+              "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict, e.trace_id, e.traced_at\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT severity                                  AS \"Schweregrad\",\n       fault                                     AS \"Fehler\",\n       betroffen                                 AS \"Betroffen\",\n       x.tldr                                    AS \"Erklärung\",\n       raum                                      AS \"Raum\",\n       started_at                                AS \"Seit\",\n       EXTRACT(EPOCH FROM now() - started_at)    AS \"Dauer\",\n       round(peak_score::numeric, 2)             AS \"Spitzenwert\",\n       last_seen_at                              AS \"Zuletzt gesehen\",\n       CASE WHEN externally_delivered THEN 'Basalte' ELSE 'Engine' END AS \"Quelle\",\n       CASE verdict WHEN 'real' THEN 'Echt' WHEN 'nonsense' THEN 'Unsinn' ELSE 'unbeurteilt' END AS \"Urteil\",\n       -- The run that last changed the row: its trace id while Tempo keeps the trace (48 hours),\n       -- and its log lines while Loki keeps them (14 days), a quarter of an hour either side.\n       CASE WHEN traced_at > now() - interval '48 hours' THEN trace_id END AS \"Trace\",\n       CASE WHEN trace_id IS NOT NULL AND traced_at > now() - interval '14 days' THEN '/explore?schemaVersion=1&orgId=1&panes=%7B%22l%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22queryType%22%3A%22range%22%2C%22expr%22%3A%22%7Bnamespace%3D%5C%22lares-diagnostics-engine%5C%22%7D%20%7C%3D%20%5C%22' || trace_id || '%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22' || ((EXTRACT(EPOCH FROM traced_at) * 1000)::bigint - 900000) || '%22%2C%22to%22%3A%22' || ((EXTRACT(EPOCH FROM traced_at) * 1000)::bigint + 900000) || '%22%7D%7D%7D' END AS \"Log\",\n       regexp_replace(x.text, '^-# ', '- ', 'gn') AS \"Erklärungstext\"\nFROM ep\nLEFT JOIN episode_explanation_view x ON x.episode_id = ep.id\nWHERE ended_at IS NULL\nORDER BY severity DESC, started_at;",
               "refId": "A"
             }
           ],
@@ -637,7 +637,7 @@ spec:
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "Lauf"
+                  "options": "Trace"
                 },
                 "properties": [
                   {
@@ -646,20 +646,10 @@ spec:
                       {
                         "type": "regex",
                         "options": {
-                          "pattern": ".*%22tempo%22.*",
+                          "pattern": ".+",
                           "result": {
-                            "text": "Spur",
+                            "text": "öffnen",
                             "index": 0
-                          }
-                        }
-                      },
-                      {
-                        "type": "regex",
-                        "options": {
-                          "pattern": ".*%22loki%22.*",
-                          "result": {
-                            "text": "Log",
-                            "index": 1
                           }
                         }
                       }
@@ -669,8 +659,44 @@ spec:
                     "id": "links",
                     "value": [
                       {
-                        "title": "Lauf öffnen",
-                        "url": "${__value.raw}"
+                        "title": "Trace in Tempo",
+                        "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22t%22%3A%7B%22datasource%22%3A%22tempo%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22tempo%22%2C%22uid%22%3A%22tempo%22%7D%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22${__value.raw}%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-2d%22%2C%22to%22%3A%22now%22%7D%7D%7D"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 80
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Log"
+                },
+                "properties": [
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "regex",
+                        "options": {
+                          "pattern": ".+",
+                          "result": {
+                            "text": "öffnen",
+                            "index": 0
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Logzeilen in Loki",
+                        "url": "${__value.raw:raw}"
                       }
                     ]
                   },
@@ -700,7 +726,7 @@ spec:
               }
             ]
           },
-          "description": "Was gerade offen ist, das Schwerste zuerst. Der Spitzenwert steht in der Einheit des Fehlers — die Sätze dazu stehen in faults.yaml. Die Erklärung ist der erste Satz der neuesten Erklärung des Agenten zu diesem Vorfall; das Dreieck oben links in der Zelle zeigt den Volltext, ein Klick darauf hält ihn fest. Lauf führt zum Engine-Lauf, der den Vorfall zuletzt geöffnet, hochgestuft oder beendet hat: 48 Stunden lang zur Spur in Tempo, danach bis 14 Tage zu den Logzeilen des Laufs in Loki; ein älterer Lauf hat keinen Link."
+          "description": "Was gerade offen ist, das Schwerste zuerst. Der Spitzenwert steht in der Einheit des Fehlers — die Sätze dazu stehen in faults.yaml. Die Erklärung ist der erste Satz der neuesten Erklärung des Agenten zu diesem Vorfall; das Dreieck oben links in der Zelle zeigt den Volltext, ein Klick darauf hält ihn fest. Trace und Log führen zum Engine-Lauf, der den Vorfall zuletzt geöffnet, hochgestuft oder beendet hat: Trace öffnet ihn 48 Stunden lang in Tempo, Log zeigt bis 14 Tage seine Logzeilen in Loki; ein älterer Lauf hat keinen Link."
         },
         {
           "id": 7,
@@ -2781,7 +2807,7 @@ spec:
                     "value": [
                       {
                         "title": "Web-Anfrage in Tempo",
-                        "url": "${__value.raw}"
+                        "url": "${__value.raw:raw}"
                       }
                     ]
                   }
@@ -2813,7 +2839,7 @@ spec:
                     "value": [
                       {
                         "title": "Bridge-Aufrufe in Tempo",
-                        "url": "${__value.raw}"
+                        "url": "${__value.raw:raw}"
                       }
                     ]
                   }
@@ -2833,7 +2859,7 @@ spec:
             },
             "showHeader": true
           },
-          "description": "Jeder Lauf aus agent_runs, der neueste zuerst. Trace öffnet die Spur des Laufs in Tempo, solange Tempo sie hält (48 Stunden); ein älterer oder nicht abgetasteter Lauf hat keinen Link. Web sucht bei einem Lauf aus dem Web-Chat die Anfrage, mit der Open WebUI ihn an Hermes geschickt hat, über die Session des Chats. Bridge sucht in Tempo die Aufrufe der Person an der MCP-Bridge, während der Lauf lief; bei einem Lauf ohne Person die Aufrufe ohne Person. Person und Plattform stehen nur bei Chatläufen; Läufe der Maschinen lassen sie leer."
+          "description": "Jeder Lauf aus agent_runs, der neueste zuerst. Trace öffnet den Trace des Laufs in Tempo, solange Tempo ihn hält (48 Stunden); ein älterer oder nicht abgetasteter Lauf hat keinen Link. Web sucht bei einem Lauf aus dem Web-Chat die Anfrage, mit der Open WebUI ihn an Hermes geschickt hat, über die Session des Chats. Bridge sucht in Tempo die Aufrufe der Person an der MCP-Bridge, während der Lauf lief; bei einem Lauf ohne Person die Aufrufe ohne Person. Person und Plattform stehen nur bei Chatläufen; Läufe der Maschinen lassen sie leer."
         },
         {
           "id": 24,
@@ -2973,7 +2999,7 @@ spec:
                   "editorMode": "code",
                   "format": "table",
                   "rawQuery": true,
-                  "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict, e.trace_id, e.traced_at\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT ended_at                                   AS \"Beendet\",\n       severity                                   AS \"Schweregrad\",\n       fault                                      AS \"Fehler\",\n       betroffen                                  AS \"Betroffen\",\n       x.tldr                                     AS \"Erklärung\",\n       raum                                       AS \"Raum\",\n       started_at                                 AS \"Begonnen\",\n       EXTRACT(EPOCH FROM ended_at - started_at)  AS \"Dauer\",\n       round(peak_score::numeric, 2)              AS \"Spitzenwert\",\n       CASE verdict WHEN 'real' THEN 'Echt' WHEN 'nonsense' THEN 'Unsinn' ELSE 'unbeurteilt' END AS \"Urteil\",\n       -- The run that last changed the row: its trace while Tempo keeps it (48 hours),\n       -- then its log lines while Loki keeps them (14 days), a quarter of an hour either side.\n       CASE WHEN trace_id IS NULL OR traced_at IS NULL THEN NULL\n            WHEN traced_at > now() - interval '48 hours' THEN '/explore?schemaVersion=1&orgId=1&panes=%7B%22t%22%3A%7B%22datasource%22%3A%22tempo%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22tempo%22%2C%22uid%22%3A%22tempo%22%7D%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22' || trace_id || '%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-2d%22%2C%22to%22%3A%22now%22%7D%7D%7D'\n            WHEN traced_at > now() - interval '14 days' THEN '/explore?schemaVersion=1&orgId=1&panes=%7B%22l%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22queryType%22%3A%22range%22%2C%22expr%22%3A%22%7Bnamespace%3D%5C%22lares-diagnostics-engine%5C%22%7D%20%7C%3D%20%5C%22' || trace_id || '%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22' || ((EXTRACT(EPOCH FROM traced_at) * 1000)::bigint - 900000) || '%22%2C%22to%22%3A%22' || ((EXTRACT(EPOCH FROM traced_at) * 1000)::bigint + 900000) || '%22%7D%7D%7D'\n       END AS \"Lauf\",\n       regexp_replace(x.text, '^-# ', '- ', 'gn') AS \"Erklärungstext\"\nFROM ep\nLEFT JOIN episode_explanation_view x ON x.episode_id = ep.id\nWHERE ended_at IS NOT NULL AND $__timeFilter(ended_at)\nORDER BY ended_at DESC LIMIT 200;",
+                  "rawSql": "WITH ep AS (\n  SELECT e.id, e.fault, e.subject, e.started_at, e.last_seen_at, e.ended_at,\n         e.severity, e.peak_score, e.externally_delivered,\n         e.affected AS betroffen,\n         COALESCE(e.room, 'ohne Raum') AS raum,\n         e.verdict, e.trace_id, e.traced_at\n  FROM episode_view e\n  WHERE (e.folded = ('$herkunft' = 'folded') OR '$herkunft' = 'both')\n    AND e.fault = ANY (ARRAY[${fault:sqlstring}]::text[])\n    AND e.severity = ANY (ARRAY[${severity:csv}]::smallint[])\n)\nSELECT ended_at                                   AS \"Beendet\",\n       severity                                   AS \"Schweregrad\",\n       fault                                      AS \"Fehler\",\n       betroffen                                  AS \"Betroffen\",\n       x.tldr                                     AS \"Erklärung\",\n       raum                                       AS \"Raum\",\n       started_at                                 AS \"Begonnen\",\n       EXTRACT(EPOCH FROM ended_at - started_at)  AS \"Dauer\",\n       round(peak_score::numeric, 2)              AS \"Spitzenwert\",\n       CASE verdict WHEN 'real' THEN 'Echt' WHEN 'nonsense' THEN 'Unsinn' ELSE 'unbeurteilt' END AS \"Urteil\",\n       -- The run that last changed the row: its trace id while Tempo keeps the trace (48 hours),\n       -- and its log lines while Loki keeps them (14 days), a quarter of an hour either side.\n       CASE WHEN traced_at > now() - interval '48 hours' THEN trace_id END AS \"Trace\",\n       CASE WHEN trace_id IS NOT NULL AND traced_at > now() - interval '14 days' THEN '/explore?schemaVersion=1&orgId=1&panes=%7B%22l%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%2C%22queryType%22%3A%22range%22%2C%22expr%22%3A%22%7Bnamespace%3D%5C%22lares-diagnostics-engine%5C%22%7D%20%7C%3D%20%5C%22' || trace_id || '%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22' || ((EXTRACT(EPOCH FROM traced_at) * 1000)::bigint - 900000) || '%22%2C%22to%22%3A%22' || ((EXTRACT(EPOCH FROM traced_at) * 1000)::bigint + 900000) || '%22%7D%7D%7D' END AS \"Log\",\n       regexp_replace(x.text, '^-# ', '- ', 'gn') AS \"Erklärungstext\"\nFROM ep\nLEFT JOIN episode_explanation_view x ON x.episode_id = ep.id\nWHERE ended_at IS NOT NULL AND $__timeFilter(ended_at)\nORDER BY ended_at DESC LIMIT 200;",
                   "refId": "A"
                 }
               ],
@@ -3136,7 +3162,7 @@ spec:
                   {
                     "matcher": {
                       "id": "byName",
-                      "options": "Lauf"
+                      "options": "Trace"
                     },
                     "properties": [
                       {
@@ -3145,20 +3171,10 @@ spec:
                           {
                             "type": "regex",
                             "options": {
-                              "pattern": ".*%22tempo%22.*",
+                              "pattern": ".+",
                               "result": {
-                                "text": "Spur",
+                                "text": "öffnen",
                                 "index": 0
-                              }
-                            }
-                          },
-                          {
-                            "type": "regex",
-                            "options": {
-                              "pattern": ".*%22loki%22.*",
-                              "result": {
-                                "text": "Log",
-                                "index": 1
                               }
                             }
                           }
@@ -3168,8 +3184,44 @@ spec:
                         "id": "links",
                         "value": [
                           {
-                            "title": "Lauf öffnen",
-                            "url": "${__value.raw}"
+                            "title": "Trace in Tempo",
+                            "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22t%22%3A%7B%22datasource%22%3A%22tempo%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22tempo%22%2C%22uid%22%3A%22tempo%22%7D%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22${__value.raw}%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-2d%22%2C%22to%22%3A%22now%22%7D%7D%7D"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 80
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Log"
+                    },
+                    "properties": [
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "type": "regex",
+                            "options": {
+                              "pattern": ".+",
+                              "result": {
+                                "text": "öffnen",
+                                "index": 0
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "links",
+                        "value": [
+                          {
+                            "title": "Logzeilen in Loki",
+                            "url": "${__value.raw:raw}"
                           }
                         ]
                       },
@@ -3199,7 +3251,7 @@ spec:
                   }
                 ]
               },
-              "description": "Die letzten 200 abgeschlossenen Vorfälle im Zeitbereich — die Vergleichsbasis, gegen die eine Schwelle getunt wird. Die Erklärung ist der erste Satz der neuesten Erklärung des Agenten zu diesem Vorfall; das Dreieck oben links in der Zelle zeigt den Volltext, ein Klick darauf hält ihn fest. Lauf führt zum Engine-Lauf, der den Vorfall zuletzt geöffnet, hochgestuft oder beendet hat: 48 Stunden lang zur Spur in Tempo, danach bis 14 Tage zu den Logzeilen des Laufs in Loki; ein älterer Lauf hat keinen Link."
+              "description": "Die letzten 200 abgeschlossenen Vorfälle im Zeitbereich — die Vergleichsbasis, gegen die eine Schwelle getunt wird. Die Erklärung ist der erste Satz der neuesten Erklärung des Agenten zu diesem Vorfall; das Dreieck oben links in der Zelle zeigt den Volltext, ein Klick darauf hält ihn fest. Trace und Log führen zum Engine-Lauf, der den Vorfall zuletzt geöffnet, hochgestuft oder beendet hat: Trace öffnet ihn 48 Stunden lang in Tempo, Log zeigt bis 14 Tage seine Logzeilen in Loki; ein älterer Lauf hat keinen Link."
             }
           ]
         }
