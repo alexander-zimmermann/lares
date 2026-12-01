@@ -18,6 +18,16 @@
   - Gebäude
   - Kellergeschoss (KG)
   writable: true
+0/0/103:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.Zentral.KG.Beleuchtung-Status
+  room: Kellergeschoss (KG)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Kellergeschoss (KG)
+  writable: true
 0/0/110:
   dpt: '17.001'
   function: Allgemein
@@ -32,6 +42,16 @@
   dpt: '1.001'
   function: Allgemein
   name: Allgemein.Zentral.EG.Alles-Aus
+  room: Erdgeschoss (EG)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Erdgeschoss (EG)
+  writable: true
+0/0/113:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.Zentral.EG.Beleuchtung-Status
   room: Erdgeschoss (EG)
   space_path:
   - Anwesen
@@ -58,6 +78,16 @@
   - Gebäude
   - Obergeschoss (OG)
   writable: true
+0/0/123:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.Zentral.OG.Beleuchtung-Status
+  room: Obergeschoss (OG)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Obergeschoss (OG)
+  writable: true
 0/0/130:
   dpt: '17.001'
   function: Allgemein
@@ -72,6 +102,16 @@
   dpt: '1.001'
   function: Allgemein
   name: Allgemein.Zentral.DG.Alles-Aus
+  room: Dachgeschoss (DG)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Dachgeschoss (DG)
+  writable: true
+0/0/133:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.Zentral.DG.Beleuchtung-Status
   room: Dachgeschoss (DG)
   space_path:
   - Anwesen
@@ -98,6 +138,16 @@
   - Gebäude
   - Außenbereich (A)
   writable: true
+0/0/143:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.Zentral.A.Beleuchtung-Status
+  room: Außenbereich (A)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Außenbereich (A)
+  writable: false
 0/0/181:
   dpt: '1.001'
   function: Allgemein
@@ -107,6 +157,42 @@
   - Anwesen
   - Gebäude
   writable: false
+0/0/183:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.Zentral.Gebäude.Beleuchtung-Status
+  room: Gebäude
+  space_path:
+  - Anwesen
+  - Gebäude
+  writable: false
+0/0/200:
+  dpt: '17.001'
+  function: Allgemein
+  name: Allgemein.Zentral.Garten.Szenen
+  room: Garten
+  space_path:
+  - Anwesen
+  - Garten
+  writable: true
+0/0/201:
+  dpt: '1.001'
+  function: Allgemein
+  name: Allgemein.Zentral.Garten.Alles-Aus
+  room: Garten
+  space_path:
+  - Anwesen
+  - Garten
+  writable: true
+0/0/203:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.Zentral.Garten.Beleuchtung-Status
+  room: Garten
+  space_path:
+  - Anwesen
+  - Garten
+  writable: true
 0/0/220:
   dpt: '17.001'
   function: Allgemein
@@ -123,6 +209,14 @@
   space_path:
   - Anwesen
   writable: true
+0/0/223:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.Zentral.Anwesen.Beleuchtung-Status
+  room: Anwesen
+  space_path:
+  - Anwesen
+  writable: false
 0/0/225:
   dpt: '10.001'
   function: Allgemein
@@ -175,6 +269,14 @@
   dpt: '5.010'
   function: Diagnose
   name: Allgemein.Zentral.Diagnose.Konstanz-Anomalie
+  room: Anwesen
+  space_path:
+  - Anwesen
+  writable: false
+0/0/253:
+  dpt: '5.010'
+  function: Diagnose
+  name: Allgemein.Zentral.Diagnose.Konsistenz-Anomalie
   room: Anwesen
   space_path:
   - Anwesen
@@ -245,6 +347,28 @@
   - Kellergeschoss (KG)
   - Garage (K2)
   writable: false
+0/1/23:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.KG.Garage.Beleuchtung-Status
+  room: Garage (K2)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Kellergeschoss (KG)
+  - Garage (K2)
+  writable: false
+0/1/3:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.KG.Flur.Beleuchtung-Status
+  room: Flur (K1)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Kellergeschoss (KG)
+  - Flur (K1)
+  writable: false
 0/1/40:
   dpt: '17.001'
   function: Allgemein
@@ -271,6 +395,17 @@
   dpt: '1.001'
   function: Allgemein
   name: Allgemein.KG.Technikraum.Alles-Aus-Trigger
+  room: Technikraum (K3)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Kellergeschoss (KG)
+  - Technikraum (K3)
+  writable: false
+0/1/43:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.KG.Technikraum.Beleuchtung-Status
   room: Technikraum (K3)
   space_path:
   - Anwesen
@@ -311,6 +446,17 @@
   - Kellergeschoss (KG)
   - Vorratsraum (K4)
   writable: false
+0/1/63:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.KG.Vorratsraum.Beleuchtung-Status
+  room: Vorratsraum (K4)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Kellergeschoss (KG)
+  - Vorratsraum (K4)
+  writable: false
 0/1/80:
   dpt: '17.001'
   function: Allgemein
@@ -337,6 +483,17 @@
   dpt: '1.001'
   function: Allgemein
   name: Allgemein.KG.Hauswirtschaftsraum.Alles-Aus-Trigger
+  room: Hauswirtschaftsraum (K5)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Kellergeschoss (KG)
+  - Hauswirtschaftsraum (K5)
+  writable: false
+0/1/83:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.KG.Hauswirtschaftsraum.Beleuchtung-Status
   room: Hauswirtschaftsraum (K5)
   space_path:
   - Anwesen
@@ -399,6 +556,17 @@
   - Erdgeschoss (EG)
   - Küche (E6)
   writable: false
+0/2/103:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.EG.Küche.Beleuchtung-Status
+  room: Küche (E6)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Erdgeschoss (EG)
+  - Küche (E6)
+  writable: false
 0/2/2:
   dpt: '1.001'
   function: Allgemein
@@ -443,6 +611,28 @@
   - Erdgeschoss (EG)
   - Gäste WC (E2)
   writable: false
+0/2/23:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.EG.Gäste-WC.Beleuchtung-Status
+  room: Gäste WC (E2)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Erdgeschoss (EG)
+  - Gäste WC (E2)
+  writable: false
+0/2/3:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.EG.Flur.Beleuchtung-Status
+  room: Flur (E1)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Erdgeschoss (EG)
+  - Flur (E1)
+  writable: false
 0/2/40:
   dpt: '17.001'
   function: Allgemein
@@ -476,6 +666,17 @@
   - Erdgeschoss (EG)
   - Büro (E3)
   writable: false
+0/2/43:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.EG.Büro.Beleuchtung-Status
+  room: Büro (E3)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Erdgeschoss (EG)
+  - Büro (E3)
+  writable: true
 0/2/60:
   dpt: '17.001'
   function: Allgemein
@@ -509,6 +710,17 @@
   - Erdgeschoss (EG)
   - Wohnzimmer (E4)
   writable: false
+0/2/63:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.EG.Wohnzimmer.Beleuchtung-Status
+  room: Wohnzimmer (E4)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Erdgeschoss (EG)
+  - Wohnzimmer (E4)
+  writable: true
 0/2/80:
   dpt: '17.001'
   function: Allgemein
@@ -535,6 +747,17 @@
   dpt: '1.001'
   function: Allgemein
   name: Allgemein.EG.Esszimmer.Alles-Aus-Trigger
+  room: Esszimmer (E5)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Erdgeschoss (EG)
+  - Esszimmer (E5)
+  writable: false
+0/2/83:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.EG.Esszimmer.Beleuchtung-Status
   room: Esszimmer (E5)
   space_path:
   - Anwesen
@@ -597,6 +820,17 @@
   - Obergeschoss (OG)
   - Schlafzimmer Eltern (O6)
   writable: false
+0/3/103:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.OG.Schlafzimmer-Eltern.Beleuchtung-Status
+  room: Schlafzimmer Eltern (O6)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Obergeschoss (OG)
+  - Schlafzimmer Eltern (O6)
+  writable: true
 0/3/120:
   dpt: '17.001'
   function: Allgemein
@@ -623,6 +857,17 @@
   dpt: '1.001'
   function: Allgemein
   name: Allgemein.OG.Begehbarer-Schrank.Alles-Aus-Trigger
+  room: Begehbarer Schrank (O7)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Obergeschoss (OG)
+  - Begehbarer Schrank (O7)
+  writable: false
+0/3/123:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.OG.Begehbarer-Schrank.Beleuchtung-Status
   room: Begehbarer Schrank (O7)
   space_path:
   - Anwesen
@@ -663,6 +908,17 @@
   - Obergeschoss (OG)
   - Badezimmer Eltern (O8)
   writable: false
+0/3/143:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.OG.Badezimmer-Eltern.Beleuchtung-Status
+  room: Badezimmer Eltern (O8)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Obergeschoss (OG)
+  - Badezimmer Eltern (O8)
+  writable: true
 0/3/2:
   dpt: '1.001'
   function: Allgemein
@@ -707,6 +963,28 @@
   - Obergeschoss (OG)
   - Abstellraum (O2)
   writable: false
+0/3/23:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.OG.Abstellraum.Beleuchtung-Status
+  room: Abstellraum (O2)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Obergeschoss (OG)
+  - Abstellraum (O2)
+  writable: true
+0/3/3:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.OG.Flur.Beleuchtung-Status
+  room: Flur (O1)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Obergeschoss (OG)
+  - Flur (O1)
+  writable: false
 0/3/40:
   dpt: '17.001'
   function: Allgemein
@@ -740,6 +1018,17 @@
   - Obergeschoss (OG)
   - Badezimmer Kinder (O3)
   writable: false
+0/3/43:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.OG.Badezimmer-Kinder.Beleuchtung-Status
+  room: Badezimmer Kinder (O3)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Obergeschoss (OG)
+  - Badezimmer Kinder (O3)
+  writable: true
 0/3/60:
   dpt: '17.001'
   function: Allgemein
@@ -773,6 +1062,17 @@
   - Obergeschoss (OG)
   - Schlafzimmer Gregory (O4)
   writable: false
+0/3/63:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.OG.Schlafzimmer-Gregory.Beleuchtung-Status
+  room: Schlafzimmer Gregory (O4)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Obergeschoss (OG)
+  - Schlafzimmer Gregory (O4)
+  writable: true
 0/3/80:
   dpt: '17.001'
   function: Allgemein
@@ -806,6 +1106,17 @@
   - Obergeschoss (OG)
   - Schlafzimmer Luis (O5)
   writable: false
+0/3/83:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.OG.Schlafzimmer-Luis.Beleuchtung-Status
+  room: Schlafzimmer Luis (O5)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Obergeschoss (OG)
+  - Schlafzimmer Luis (O5)
+  writable: true
 0/4/0:
   dpt: '17.001'
   function: Allgemein
@@ -832,6 +1143,17 @@
   dpt: '1.001'
   function: Allgemein
   name: Allgemein.DG.Speicher.Alles-Aus-Trigger
+  room: Speicher (S)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Dachgeschoss (DG)
+  - Speicher (S)
+  writable: false
+0/4/3:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.DG.Speicher.Beleuchtung-Status
   room: Speicher (S)
   space_path:
   - Anwesen
@@ -905,6 +1227,28 @@
   - Außenbereich (A)
   - Terrasse (A2)
   writable: false
+0/5/23:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.A.Terrasse.Beleuchtung-Status
+  room: Terrasse (A2)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Außenbereich (A)
+  - Terrasse (A2)
+  writable: false
+0/5/3:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.A.Fassade.Beleuchtung-Status
+  room: Fassade (A1)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Außenbereich (A)
+  - Fassade (A1)
+  writable: false
 0/5/40:
   dpt: '17.001'
   function: Allgemein
@@ -931,6 +1275,17 @@
   dpt: '1.001'
   function: Allgemein
   name: Allgemein.A.Balkon.Alles-Aus-Trigger
+  room: Balkon (A3)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Außenbereich (A)
+  - Balkon (A3)
+  writable: false
+0/5/43:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.A.Balkon.Beleuchtung-Status
   room: Balkon (A3)
   space_path:
   - Anwesen
@@ -989,6 +1344,16 @@
   - Garten
   - Eingang (G2)
   writable: false
+0/6/23:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.G.Eingang.Beleuchtung-Status
+  room: Eingang (G2)
+  space_path:
+  - Anwesen
+  - Garten
+  - Eingang (G2)
+  writable: false
 0/6/40:
   dpt: '17.001'
   function: Allgemein
@@ -1013,6 +1378,16 @@
   dpt: '1.001'
   function: Allgemein
   name: Allgemein.G.Garten.Alles-Aus-Trigger
+  room: Garten (G5)
+  space_path:
+  - Anwesen
+  - Garten
+  - Garten (G5)
+  writable: false
+0/6/43:
+  dpt: '1.011'
+  function: Allgemein
+  name: Allgemein.G.Garten.Beleuchtung-Status
   room: Garten (G5)
   space_path:
   - Anwesen
@@ -11751,17 +12126,6 @@
   - Kellergeschoss (KG)
   - Flur (K1)
   writable: true
-3/0/1:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.KG.Flur.Ein/Aus-Status
-  room: Flur (K1)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Kellergeschoss (KG)
-  - Flur (K1)
-  writable: false
 3/0/10:
   dpt: '1.001'
   function: Beleuchtung
@@ -11783,41 +12147,10 @@
   - Gebäude
   - Kellergeschoss (KG)
   writable: true
-3/0/101:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.KG.Ein/Aus-Status
-  room: Kellergeschoss (KG)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Kellergeschoss (KG)
-  writable: true
-3/0/11:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.EG.Flur.Ein/Aus-Status
-  room: Flur (E1)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Erdgeschoss (EG)
-  - Flur (E1)
-  writable: false
 3/0/110:
   dpt: '1.001'
   function: Beleuchtung
   name: Beleuchtung.Gebäude.Zentral.EG.Ein/Aus
-  room: Erdgeschoss (EG)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Erdgeschoss (EG)
-  writable: true
-3/0/111:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.EG.Ein/Aus-Status
   room: Erdgeschoss (EG)
   space_path:
   - Anwesen
@@ -11845,41 +12178,10 @@
   - Gebäude
   - Obergeschoss (OG)
   writable: true
-3/0/121:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.OG.Ein/Aus-Status
-  room: Obergeschoss (OG)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Obergeschoss (OG)
-  writable: true
-3/0/13:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.EG.Gäste-WC.Ein/Aus-Status
-  room: Gäste WC (E2)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Erdgeschoss (EG)
-  - Gäste WC (E2)
-  writable: false
 3/0/130:
   dpt: '1.001'
   function: Beleuchtung
   name: Beleuchtung.Gebäude.Zentral.DG.Ein/Aus
-  room: Dachgeschoss (DG)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Dachgeschoss (DG)
-  writable: true
-3/0/131:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.DG.Ein/Aus-Status
   room: Dachgeschoss (DG)
   space_path:
   - Anwesen
@@ -11907,42 +12209,10 @@
   - Gebäude
   - Außenbereich (A)
   writable: true
-3/0/141:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.A.Ein/Aus-Status
-  room: Außenbereich (A)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Außenbereich (A)
-  writable: false
-3/0/15:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.EG.Büro.Ein/Aus-Status
-  room: Büro (E3)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Erdgeschoss (EG)
-  - Büro (E3)
-  writable: true
 3/0/16:
   dpt: '1.001'
   function: Beleuchtung
   name: Beleuchtung.Gebäude.Zentral.EG.Wohnzimmer.Ein/Aus
-  room: Wohnzimmer (E4)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Erdgeschoss (EG)
-  - Wohnzimmer (E4)
-  writable: true
-3/0/17:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.EG.Wohnzimmer.Ein/Aus-Status
   room: Wohnzimmer (E4)
   space_path:
   - Anwesen
@@ -11970,26 +12240,6 @@
   - Anwesen
   - Gebäude
   writable: true
-3/0/181:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.Gebäude.Ein/Aus-Status
-  room: Gebäude
-  space_path:
-  - Anwesen
-  - Gebäude
-  writable: false
-3/0/19:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.EG.Esszimmer.Ein/Aus-Status
-  room: Esszimmer (E5)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Erdgeschoss (EG)
-  - Esszimmer (E5)
-  writable: false
 3/0/2:
   dpt: '1.001'
   function: Beleuchtung
@@ -12021,26 +12271,6 @@
   - Anwesen
   - Garten
   writable: true
-3/0/201:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.Garten.Ein/Aus-Status
-  room: Garten
-  space_path:
-  - Anwesen
-  - Garten
-  writable: true
-3/0/21:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.EG.Küche.Ein/Aus-Status
-  room: Küche (E6)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Erdgeschoss (EG)
-  - Küche (E6)
-  writable: false
 3/0/22:
   dpt: '1.001'
   function: Beleuchtung
@@ -12060,40 +12290,10 @@
   space_path:
   - Anwesen
   writable: true
-3/0/221:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.Anwesen.Ein/Aus-Status
-  room: Anwesen
-  space_path:
-  - Anwesen
-  writable: false
-3/0/23:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.OG.Flur.Ein/Aus-Status
-  room: Flur (O1)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Obergeschoss (OG)
-  - Flur (O1)
-  writable: false
 3/0/24:
   dpt: '1.001'
   function: Beleuchtung
   name: Beleuchtung.Gebäude.Zentral.OG.Abstellraum.Ein/Aus
-  room: Abstellraum (O2)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Obergeschoss (OG)
-  - Abstellraum (O2)
-  writable: true
-3/0/25:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.OG.Abstellraum.Ein/Aus-Status
   room: Abstellraum (O2)
   space_path:
   - Anwesen
@@ -12128,17 +12328,6 @@
   - Obergeschoss (OG)
   - Badezimmer Kinder (O3)
   writable: true
-3/0/27:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.OG.Badezimmer-Kinder.Ein/Aus-Status
-  room: Badezimmer Kinder (O3)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Obergeschoss (OG)
-  - Badezimmer Kinder (O3)
-  writable: true
 3/0/28:
   dpt: '1.001'
   function: Beleuchtung
@@ -12150,43 +12339,10 @@
   - Obergeschoss (OG)
   - Schlafzimmer Gregory (O4)
   writable: true
-3/0/29:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.OG.Schlafzimmer-Gregory.Ein/Aus-Status
-  room: Schlafzimmer Gregory (O4)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Obergeschoss (OG)
-  - Schlafzimmer Gregory (O4)
-  writable: true
-3/0/3:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.KG.Garage.Ein/Aus-Status
-  room: Garage (K2)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Kellergeschoss (KG)
-  - Garage (K2)
-  writable: false
 3/0/30:
   dpt: '1.001'
   function: Beleuchtung
   name: Beleuchtung.Gebäude.Zentral.OG.Schlafzimmer-Luis.Ein/Aus
-  room: Schlafzimmer Luis (O5)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Obergeschoss (OG)
-  - Schlafzimmer Luis (O5)
-  writable: true
-3/0/31:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.OG.Schlafzimmer-Luis.Ein/Aus-Status
   room: Schlafzimmer Luis (O5)
   space_path:
   - Anwesen
@@ -12205,17 +12361,6 @@
   - Obergeschoss (OG)
   - Schlafzimmer Eltern (O6)
   writable: true
-3/0/33:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.OG.Schlafzimmer-Eltern.Ein/Aus-Status
-  room: Schlafzimmer Eltern (O6)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Obergeschoss (OG)
-  - Schlafzimmer Eltern (O6)
-  writable: true
 3/0/34:
   dpt: '1.001'
   function: Beleuchtung
@@ -12227,32 +12372,10 @@
   - Obergeschoss (OG)
   - Begehbarer Schrank (O7)
   writable: true
-3/0/35:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.OG.Begehbarer-Schrank.Ein/Aus-Status
-  room: Begehbarer Schrank (O7)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Obergeschoss (OG)
-  - Begehbarer Schrank (O7)
-  writable: false
 3/0/36:
   dpt: '1.001'
   function: Beleuchtung
   name: Beleuchtung.Gebäude.Zentral.OG.Badezimmer-Eltern.Ein/Aus
-  room: Badezimmer Eltern (O8)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Obergeschoss (OG)
-  - Badezimmer Eltern (O8)
-  writable: true
-3/0/37:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.OG.Badezimmer-Eltern.Ein/Aus-Status
   room: Badezimmer Eltern (O8)
   space_path:
   - Anwesen
@@ -12271,17 +12394,6 @@
   - Dachgeschoss (DG)
   - Speicher (S)
   writable: true
-3/0/39:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.DG.Speicher.Ein/Aus-Status
-  room: Speicher (S)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Dachgeschoss (DG)
-  - Speicher (S)
-  writable: false
 3/0/4:
   dpt: '1.001'
   function: Beleuchtung
@@ -12304,17 +12416,6 @@
   - Außenbereich (A)
   - Fassade (A1)
   writable: true
-3/0/41:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.A.Fassade.Ein/Aus-Status
-  room: Fassade (A1)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Außenbereich (A)
-  - Fassade (A1)
-  writable: false
 3/0/42:
   dpt: '1.001'
   function: Beleuchtung
@@ -12326,17 +12427,6 @@
   - Außenbereich (A)
   - Terrasse (A2)
   writable: true
-3/0/43:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.A.Terrasse.Ein/Aus-Status
-  room: Terrasse (A2)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Außenbereich (A)
-  - Terrasse (A2)
-  writable: false
 3/0/44:
   dpt: '1.001'
   function: Beleuchtung
@@ -12348,17 +12438,6 @@
   - Außenbereich (A)
   - Balkon (A3)
   writable: true
-3/0/45:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.A.Balkon.Ein/Aus-Status
-  room: Balkon (A3)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Außenbereich (A)
-  - Balkon (A3)
-  writable: false
 3/0/46:
   dpt: '1.001'
   function: Beleuchtung
@@ -12370,28 +12449,6 @@
   - Außenbereich (A)
   - Dach (A4)
   writable: false
-3/0/47:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.A.Dach.Ein/Aus-Status
-  room: Dach (A4)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Außenbereich (A)
-  - Dach (A4)
-  writable: false
-3/0/5:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.KG.Technikraum.Ein/Aus-Status
-  room: Technikraum (K3)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Kellergeschoss (KG)
-  - Technikraum (K3)
-  writable: false
 3/0/50:
   dpt: '1.001'
   function: Beleuchtung
@@ -12402,16 +12459,6 @@
   - Garten
   - Eingang (G2)
   writable: true
-3/0/51:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.G.Eingang.Ein/Aus-Status
-  room: Eingang (G2)
-  space_path:
-  - Anwesen
-  - Garten
-  - Eingang (G2)
-  writable: false
 3/0/52:
   dpt: '1.001'
   function: Beleuchtung
@@ -12422,16 +12469,6 @@
   - Garten
   - Garten (G5)
   writable: true
-3/0/53:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.G.Garten.Ein/Aus-Status
-  room: Garten (G5)
-  space_path:
-  - Anwesen
-  - Garten
-  - Garten (G5)
-  writable: false
 3/0/6:
   dpt: '1.001'
   function: Beleuchtung
@@ -12443,17 +12480,6 @@
   - Kellergeschoss (KG)
   - Vorratsraum (K4)
   writable: true
-3/0/7:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.KG.Vorratsraum.Ein/Aus-Status
-  room: Vorratsraum (K4)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Kellergeschoss (KG)
-  - Vorratsraum (K4)
-  writable: false
 3/0/8:
   dpt: '1.001'
   function: Beleuchtung
@@ -12465,17 +12491,6 @@
   - Kellergeschoss (KG)
   - Hauswirtschaftsraum (K5)
   writable: true
-3/0/9:
-  dpt: '1.011'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.KG.Hauswirtschaftsraum.Ein/Aus-Status
-  room: Hauswirtschaftsraum (K5)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Kellergeschoss (KG)
-  - Hauswirtschaftsraum (K5)
-  writable: false
 3/1/0:
   dpt: '1.003'
   function: Beleuchtung
