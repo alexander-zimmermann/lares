@@ -1,0 +1,512 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Smart-home data flow",
+    "output": "smart-home-data-flow.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/alexander-zimmermann/lares",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "a26e8e9ac0aa328184f6a7fc548b6e1ba070a2d0"
+    }
+  },
+  "stages": [
+    {
+      "label": "Sources"
+    },
+    {
+      "label": "Bus"
+    },
+    {
+      "label": "Ingest"
+    },
+    {
+      "label": "Storage"
+    },
+    {
+      "label": "Analysis"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "knx",
+      "type": "external",
+      "label": "KNX bus",
+      "sublabel": "knx-nats-bridge",
+      "stage": 0,
+      "row": 0,
+      "explanation": "knx-nats-bridge sits on the bus through a KNX IP tunnel. Every telegram appears on NATS as knx.<main>.<middle>.<sub>. In the other direction the bridge writes the subjects that have a writer rule onto the bus as telegrams.",
+      "sources": [
+        {
+          "path": "kubernetes/applications/knx-nats-bridge/base/values.yaml",
+          "line": 19,
+          "end_line": 31,
+          "label": "KNX tunnel and NATS prefix"
+        },
+        {
+          "path": "kubernetes/applications/knx-nats-bridge/base/values.yaml",
+          "line": 39,
+          "end_line": 43,
+          "label": "Writer rules enabled"
+        },
+        {
+          "path": "kubernetes/applications/nats/base/streams/knx.yaml",
+          "line": 1,
+          "end_line": 3,
+          "label": "Subject scheme"
+        }
+      ]
+    },
+    {
+      "id": "mqtt",
+      "type": "external",
+      "label": "MQTT devices",
+      "sublabel": "heating · wallbox · PV",
+      "stage": 0,
+      "row": 1,
+      "explanation": "EMS-ESP (heating), WARP (wallbox), solaredge2mqtt (PV), the ESPHome receiver for RuuviTags and the Bordbar publish over MQTT. The NATS MQTT gateway maps the topics to subjects.",
+      "sources": [
+        {
+          "path": "kubernetes/applications/nats/base/streams/ems-esp.yaml",
+          "line": 1,
+          "end_line": 2,
+          "label": "EMS-ESP over MQTT"
+        },
+        {
+          "path": "kubernetes/applications/nats/base/streams/ruuvi.yaml",
+          "line": 1,
+          "end_line": 3,
+          "label": "Ruuvi over MQTT"
+        },
+        {
+          "path": "kubernetes/applications/nats/base/streams/bordbar.yaml",
+          "line": 1,
+          "end_line": 3,
+          "label": "Bordbar over MQTT"
+        }
+      ]
+    },
+    {
+      "id": "bridges",
+      "type": "backend",
+      "label": "Device bridges",
+      "sublabel": "Dyson · Midea · Miele",
+      "stage": 0,
+      "row": 2,
+      "explanation": "One bridge per vendor translates its API into NATS subjects for state and readings.",
+      "sources": [
+        {
+          "path": "kubernetes/applications/nats/base/streams/dyson.yaml",
+          "line": 1,
+          "end_line": 3,
+          "label": "Dyson"
+        },
+        {
+          "path": "kubernetes/applications/nats/base/streams/midea.yaml",
+          "line": 1,
+          "end_line": 3,
+          "label": "Midea"
+        },
+        {
+          "path": "kubernetes/applications/nats/base/streams/miele.yaml",
+          "line": 1,
+          "end_line": 3,
+          "label": "Miele"
+        }
+      ]
+    },
+    {
+      "id": "unifi",
+      "type": "external",
+      "label": "UniFi Protect",
+      "sublabel": "webhook pipeline",
+      "stage": 0,
+      "row": 3,
+      "explanation": "UniFi Protect does not speak NATS. The Alarm Manager calls a webhook; the unifi_webhook pipeline in redpanda-connect accepts it and publishes one message per trigger on NATS.",
+      "sources": [
+        {
+          "path": "kubernetes/applications/redpanda-connect/base/values.yaml",
+          "line": 10,
+          "end_line": 17,
+          "label": "Webhook port 4196"
+        },
+        {
+          "path": "kubernetes/applications/redpanda-connect/base/streams/unifi_webhook.yaml",
+          "line": 1,
+          "end_line": 11,
+          "label": "Webhook input"
+        }
+      ]
+    },
+    {
+      "id": "nats",
+      "type": "messagebus",
+      "label": "NATS JetStream",
+      "sublabel": "+ MQTT gateway",
+      "tag": "7 days",
+      "stage": 1,
+      "row": 1,
+      "explanation": "The bus for every event. Each stream keeps its messages for 7 days so redpanda-connect can catch up after an outage. The last message per subject can also be read straight from the streams.",
+      "sources": [
+        {
+          "path": "kubernetes/applications/nats/base/values.yaml",
+          "line": 14,
+          "end_line": 16,
+          "label": "MQTT gateway"
+        },
+        {
+          "path": "kubernetes/applications/nats/base/streams/knx.yaml",
+          "line": 1,
+          "end_line": 15,
+          "label": "7-day buffer"
+        },
+        {
+          "path": "kubernetes/applications/nats/base/streams/kustomization.yaml",
+          "line": 4,
+          "end_line": 24,
+          "label": "All streams"
+        }
+      ]
+    },
+    {
+      "id": "connect",
+      "type": "backend",
+      "label": "redpanda-connect",
+      "sublabel": "pipelines per source",
+      "stage": 2,
+      "row": 2,
+      "explanation": "One pipeline per source reads its stream through a durable consumer, reshapes the message and writes it twice: as a row to TimescaleDB and raw as parquet to nats-archive. Further pipelines publish prepared values back on NATS; the UniFi webhook runs here too.",
+      "sources": [
+        {
+          "path": "kubernetes/applications/redpanda-connect/base/streams/knx.yaml",
+          "line": 7,
+          "end_line": 20,
+          "label": "Input: KNX stream"
+        },
+        {
+          "path": "kubernetes/applications/redpanda-connect/base/streams/knx.yaml",
+          "line": 53,
+          "end_line": 66,
+          "label": "Output: INSERT"
+        },
+        {
+          "path": "kubernetes/applications/redpanda-connect/base/streams/knx.yaml",
+          "line": 78,
+          "end_line": 90,
+          "label": "Output: parquet"
+        }
+      ]
+    },
+    {
+      "id": "tsdb",
+      "type": "database",
+      "label": "TimescaleDB",
+      "sublabel": "raw + 1h aggregates",
+      "tag": "365 days raw",
+      "stage": 3,
+      "row": 2,
+      "explanation": "One hypertable per source. Raw data is dropped after 365 days; the hourly aggregates stay longer and carry the analysis.",
+      "sources": [
+        {
+          "path": "kubernetes/applications/timescaledb/base/scripts/bootstrap.sql",
+          "line": 27,
+          "end_line": 27,
+          "label": "1h aggregate knx_1h"
+        },
+        {
+          "path": "kubernetes/applications/timescaledb/base/scripts/bootstrap.sql",
+          "line": 708,
+          "end_line": 729,
+          "label": "365-day retention"
+        }
+      ]
+    },
+    {
+      "id": "archive",
+      "type": "database",
+      "label": "nats-archive",
+      "sublabel": "parquet on RustFS",
+      "stage": 3,
+      "row": 3,
+      "explanation": "Cold copy of the raw messages as parquet in an S3 bucket on RustFS: time, subject and unchanged payload, stored per source and hour.",
+      "sources": [
+        {
+          "path": "kubernetes/applications/redpanda-connect/base/streams/knx.yaml",
+          "line": 78,
+          "end_line": 103,
+          "label": "Path and parquet schema"
+        },
+        {
+          "path": "kubernetes/applications/rustfs/base/nats-archive-compaction-cronjob.yaml",
+          "line": 1,
+          "end_line": 4,
+          "label": "Daily and monthly files"
+        }
+      ]
+    },
+    {
+      "id": "compactor",
+      "type": "backend",
+      "label": "Compactor",
+      "sublabel": "nightly 01:00 UTC",
+      "stage": 3,
+      "row": 4,
+      "explanation": "nats-archive-compactor merges each source's hour files into one daily file and finished months into one monthly file.",
+      "sources": [
+        {
+          "path": "kubernetes/applications/rustfs/base/nats-archive-compaction-cronjob.yaml",
+          "line": 1,
+          "end_line": 14,
+          "label": "Job and schedule"
+        },
+        {
+          "path": "kubernetes/applications/rustfs/base/nats-archive-compaction-cronjob.yaml",
+          "line": 60,
+          "end_line": 66,
+          "label": "Backfill and monthly rollup"
+        }
+      ]
+    },
+    {
+      "id": "mcp",
+      "type": "backend",
+      "label": "MCP bridge",
+      "sublabel": "lares-mcp-bridge",
+      "stage": 4,
+      "row": 1,
+      "explanation": "Exposes the house data as tools for agents. History comes over SQL from TimescaleDB, the current state as the last message per subject straight from JetStream.",
+      "sources": [
+        {
+          "path": "kubernetes/applications/lares-mcp-bridge/base/values.yaml",
+          "line": 20,
+          "end_line": 33,
+          "label": "TimescaleDB, read-only"
+        },
+        {
+          "path": "kubernetes/applications/lares-mcp-bridge/base/values.yaml",
+          "line": 43,
+          "end_line": 47,
+          "label": "NATS"
+        },
+        {
+          "path": "kubernetes/applications/lares-mcp-bridge/base/values.yaml",
+          "line": 64,
+          "end_line": 70,
+          "label": "RustFS: list only"
+        }
+      ]
+    },
+    {
+      "id": "grafana",
+      "type": "frontend",
+      "label": "Grafana",
+      "sublabel": "dashboards",
+      "stage": 4,
+      "row": 2,
+      "explanation": "Dashboards read TimescaleDB through a role without write access.",
+      "sources": [
+        {
+          "path": "kubernetes/applications/grafana/base/datasources.yaml",
+          "line": 102,
+          "end_line": 114,
+          "label": "TimescaleDB data source"
+        }
+      ]
+    },
+    {
+      "id": "engine",
+      "type": "backend",
+      "label": "Diagnostics engine",
+      "sublabel": "CronJobs",
+      "stage": 4,
+      "row": 4,
+      "explanation": "Scheduled jobs measure on the 1h aggregates. They write fault episodes and forecasts to TimescaleDB and publish fault levels, energy balance, forecast values and episode events on NATS.",
+      "sources": [
+        {
+          "path": "kubernetes/applications/lares-diagnostics-engine/base/detect-faults-cronjob.yaml",
+          "line": 1,
+          "end_line": 5,
+          "label": "Fault detection"
+        },
+        {
+          "path": "kubernetes/applications/lares-diagnostics-engine/base/energy-balance-cronjob.yaml",
+          "line": 1,
+          "end_line": 5,
+          "label": "Energy balance"
+        },
+        {
+          "path": "kubernetes/applications/nats/base/streams/episode.yaml",
+          "line": 1,
+          "end_line": 7,
+          "label": "episode.>"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "knx-in",
+      "from": "knx",
+      "to": "nats",
+      "label": "knx.<ga>",
+      "variant": "emphasis"
+    },
+    {
+      "id": "knx-out",
+      "from": "nats",
+      "to": "knx",
+      "label": "mapped subjects",
+      "classification": "writer rules"
+    },
+    {
+      "id": "mqtt-in",
+      "from": "mqtt",
+      "to": "nats",
+      "label": "MQTT",
+      "variant": "emphasis"
+    },
+    {
+      "id": "bridges-in",
+      "from": "bridges",
+      "to": "nats",
+      "label": "device state",
+      "variant": "emphasis"
+    },
+    {
+      "id": "unifi-in",
+      "from": "unifi",
+      "to": "nats",
+      "label": "unifi.events.>",
+      "variant": "emphasis"
+    },
+    {
+      "id": "republish",
+      "from": "connect",
+      "to": "nats",
+      "label": "republish",
+      "classification": "prepared values",
+      "payload": {
+        "summary": "wallbox.knx.>, infra.status.>, unifi.arm.> and command subjects for devices"
+      }
+    },
+    {
+      "id": "consume",
+      "from": "nats",
+      "to": "connect",
+      "label": "telemetry",
+      "variant": "emphasis",
+      "payload": {
+        "summary": "Durable JetStream consumer per pipeline, delivery from the start of the stream"
+      }
+    },
+    {
+      "id": "insert",
+      "from": "connect",
+      "to": "tsdb",
+      "label": "INSERT per table",
+      "variant": "emphasis",
+      "payload": {
+        "summary": "Typed row per message, ON CONFLICT DO NOTHING"
+      }
+    },
+    {
+      "id": "parquet",
+      "from": "connect",
+      "to": "archive",
+      "label": "parquet, raw",
+      "variant": "emphasis",
+      "classification": "batch ≤ 15 min",
+      "payload": {
+        "summary": "Time, subject and unchanged payload; batch of 2000 messages or 15 minutes"
+      }
+    },
+    {
+      "id": "compact",
+      "from": "compactor",
+      "to": "archive",
+      "label": "day · month",
+      "variant": "dashed",
+      "payload": {
+        "summary": "Hour files become daily.parquet, finished months monthly.parquet"
+      },
+      "labelDy": -10
+    },
+    {
+      "id": "sql-grafana",
+      "from": "tsdb",
+      "to": "grafana",
+      "label": "SQL, read-only"
+    },
+    {
+      "id": "sql-mcp",
+      "from": "tsdb",
+      "to": "mcp",
+      "label": "SQL, read-only"
+    },
+    {
+      "id": "aggregates",
+      "from": "tsdb",
+      "to": "engine",
+      "label": "1h aggregates"
+    },
+    {
+      "id": "episodes",
+      "from": "engine",
+      "to": "tsdb",
+      "label": "episodes",
+      "classification": "+ forecasts"
+    },
+    {
+      "id": "last-msg",
+      "from": "nats",
+      "to": "mcp",
+      "label": "last value per subject",
+      "payload": {
+        "summary": "Last message per subject straight from the stream, no consumer"
+      }
+    },
+    {
+      "id": "derived",
+      "from": "engine",
+      "to": "nats",
+      "label": "fault · energy · forecast · episode",
+      "variant": "dashed",
+      "route": "bottom-channel",
+      "payload": {
+        "summary": "Fault levels, energy balance, forecast values and episode events from the scheduled jobs"
+      }
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Main path",
+      "items": [
+        "Every source publishes on NATS; JetStream keeps each message for 7 days as a buffer",
+        "redpanda-connect writes each message twice: as a row to TimescaleDB and raw as parquet to nats-archive",
+        "TimescaleDB keeps raw data for 365 days, the 1h aggregates beyond that"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Back onto the bus",
+      "items": [
+        "The engine publishes its results back on NATS",
+        "knx-nats-bridge writes mapped subjects onto KNX as telegrams and reads them back there, so they land in TimescaleDB too",
+        "redpanda-connect itself publishes prepared values for KNX; the webhook pipeline for UniFi runs there too"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn",
+      "items": [
+        "Control commands: KNX push button → redpanda-connect → command subjects → device",
+        "node-RED: reads geofence events through the MQTT gateway and has its own access to the KNX bus",
+        "No service reads nats-archive back in normal operation; the MCP bridge only lists objects there",
+        "Agents: see “From fault to message” and “Agent access”"
+      ]
+    }
+  ]
+}

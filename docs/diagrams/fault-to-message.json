@@ -1,0 +1,419 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "From fault to message",
+    "output": "fault-to-message.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/alexander-zimmermann/lares",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "a26e8e9ac0aa328184f6a7fc548b6e1ba070a2d0"
+    }
+  },
+  "participants": [
+    {
+      "id": "engine",
+      "type": "backend",
+      "label": "Engine",
+      "sublabel": "diagnostics-engine",
+      "sources": [
+        {
+          "path": "kubernetes/applications/lares-diagnostics-engine/base/detect-faults-cronjob.yaml",
+          "line": 1,
+          "end_line": 14,
+          "label": "CronJob detect-faults"
+        },
+        {
+          "path": "kubernetes/applications/lares-diagnostics-engine/base/detect-faults-cronjob.yaml",
+          "line": 64,
+          "end_line": 68,
+          "label": "NATS access"
+        }
+      ]
+    },
+    {
+      "id": "nats",
+      "type": "messagebus",
+      "label": "NATS",
+      "sublabel": "EPISODE stream",
+      "sources": [
+        {
+          "path": "kubernetes/applications/nats/base/streams/episode.yaml",
+          "line": 1,
+          "end_line": 20,
+          "label": "EPISODE stream"
+        },
+        {
+          "path": "kubernetes/applications/nats/base/consumers/agent_trigger_episode.yaml",
+          "line": 1,
+          "end_line": 24,
+          "label": "agent-trigger consumer"
+        }
+      ]
+    },
+    {
+      "id": "trigger",
+      "type": "backend",
+      "label": "Agent trigger",
+      "sublabel": "lares-agent-trigger",
+      "sources": [
+        {
+          "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
+          "line": 249,
+          "end_line": 278,
+          "label": "Use case explain-episode"
+        },
+        {
+          "path": "kubernetes/applications/lares-agent-trigger/base/values.yaml",
+          "line": 22,
+          "end_line": 30,
+          "label": "Stream + consumer"
+        },
+        {
+          "path": "kubernetes/applications/lares-agent-trigger/base/values.yaml",
+          "line": 47,
+          "end_line": 55,
+          "label": "Hermes + Alertmanager"
+        }
+      ]
+    },
+    {
+      "id": "hermes",
+      "type": "backend",
+      "label": "Hermes",
+      "sublabel": "machine profile",
+      "sources": [
+        {
+          "path": "kubernetes/applications/hermes/base/config/config.yaml",
+          "line": 151,
+          "end_line": 161,
+          "label": "Tools per surface"
+        },
+        {
+          "path": "kubernetes/applications/hermes/base/config/config.yaml",
+          "line": 162,
+          "end_line": 172,
+          "label": "Hook to the trigger"
+        },
+        {
+          "path": "kubernetes/applications/hermes/base/config/config.yaml",
+          "line": 173,
+          "end_line": 195,
+          "label": "MCP server lares"
+        }
+      ]
+    },
+    {
+      "id": "gateway",
+      "type": "security",
+      "label": "agentgateway",
+      "sublabel": "Route /mcp/lares",
+      "sources": [
+        {
+          "path": "kubernetes/applications/agentgateway/base/config/routes.values.yaml",
+          "line": 20,
+          "end_line": 74,
+          "label": "lares route"
+        }
+      ]
+    },
+    {
+      "id": "bridge",
+      "type": "backend",
+      "label": "MCP bridge",
+      "sublabel": "lares-mcp-bridge",
+      "sources": [
+        {
+          "path": "kubernetes/applications/lares-mcp-bridge/base/values.yaml",
+          "line": 20,
+          "end_line": 42,
+          "label": "DB roles + gateway key"
+        }
+      ]
+    },
+    {
+      "id": "tsdb",
+      "type": "database",
+      "label": "TimescaleDB",
+      "sublabel": "episodes, agent_runs",
+      "sources": [
+        {
+          "path": "kubernetes/applications/timescaledb/base/scripts/bootstrap.sql",
+          "line": 1025,
+          "end_line": 1065,
+          "label": "agent_runs table"
+        },
+        {
+          "path": "kubernetes/applications/timescaledb/base/scripts/grants.sql",
+          "line": 150,
+          "end_line": 155,
+          "label": "Trigger grants"
+        }
+      ]
+    },
+    {
+      "id": "deliver",
+      "type": "external",
+      "label": "Discord + mail",
+      "sublabel": "#admin · smtprelay",
+      "sources": [
+        {
+          "path": "kubernetes/applications/lares-agent-trigger/base/values.yaml",
+          "line": 56,
+          "end_line": 71,
+          "label": "Delivery targets"
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 250,
+      "label": "Detect"
+    },
+    {
+      "from": 254,
+      "to": 442,
+      "label": "Decide"
+    },
+    {
+      "from": 444,
+      "to": 872,
+      "label": "Explain"
+    },
+    {
+      "from": 878,
+      "to": 1070,
+      "label": "Deliver"
+    }
+  ],
+  "messages": [
+    {
+      "id": "write-episode",
+      "from": "engine",
+      "to": "tsdb",
+      "y": 162,
+      "label": "write episode (hourly at :20)",
+      "variant": "default"
+    },
+    {
+      "id": "publish-event",
+      "from": "engine",
+      "to": "nats",
+      "y": 190,
+      "label": "publish episode.<kind>",
+      "variant": "emphasis",
+      "note": "A pointer only, and only for faults with explain."
+    },
+    {
+      "id": "fetch",
+      "from": "trigger",
+      "to": "nats",
+      "y": 262,
+      "label": "fetch 1 message",
+      "variant": "default"
+    },
+    {
+      "id": "event",
+      "from": "nats",
+      "to": "trigger",
+      "y": 290,
+      "label": "episode.appeared",
+      "variant": "return",
+      "note": "Filter: appeared, escalated from severity 2."
+    },
+    {
+      "id": "claim",
+      "from": "trigger",
+      "to": "tsdb",
+      "y": 360,
+      "label": "INSERT agent_runs (queued)",
+      "variant": "default",
+      "note": "Unique key = no duplicate run. From run 11 a day: capped."
+    },
+    {
+      "id": "start-run",
+      "from": "trigger",
+      "to": "hermes",
+      "y": 450,
+      "label": "POST /v1/runs",
+      "variant": "emphasis",
+      "note": "Skill lares-explain, 40 tool calls, 10 min."
+    },
+    {
+      "id": "mcp-call",
+      "from": "hermes",
+      "to": "gateway",
+      "y": 518,
+      "label": "MCP + profile key",
+      "variant": "security",
+      "note": "Hermes calls the model directly, not via the gateway."
+    },
+    {
+      "id": "tool-call",
+      "from": "gateway",
+      "to": "bridge",
+      "y": 586,
+      "label": "tool call + bridge key",
+      "variant": "security",
+      "note": "Read tools only; sets X-Client-Id, X-Enduser-Id."
+    },
+    {
+      "id": "select",
+      "from": "bridge",
+      "to": "tsdb",
+      "y": 654,
+      "label": "SELECT (ro role)",
+      "variant": "default"
+    },
+    {
+      "id": "rows",
+      "from": "tsdb",
+      "to": "bridge",
+      "y": 682,
+      "label": "episode, time series",
+      "variant": "return"
+    },
+    {
+      "id": "tool-result",
+      "from": "bridge",
+      "to": "gateway",
+      "y": 710,
+      "label": "result",
+      "variant": "return"
+    },
+    {
+      "id": "mcp-result",
+      "from": "gateway",
+      "to": "hermes",
+      "y": 738,
+      "label": "result",
+      "variant": "return",
+      "note": "Same path for every tool call."
+    },
+    {
+      "id": "hook",
+      "from": "hermes",
+      "to": "trigger",
+      "y": 796,
+      "label": "hook: model and tool calls",
+      "variant": "dashed"
+    },
+    {
+      "id": "poll",
+      "from": "trigger",
+      "to": "hermes",
+      "y": 824,
+      "label": "GET /v1/runs/{id}",
+      "variant": "default"
+    },
+    {
+      "id": "completed",
+      "from": "hermes",
+      "to": "trigger",
+      "y": 852,
+      "label": "completed + text",
+      "variant": "return"
+    },
+    {
+      "id": "record",
+      "from": "trigger",
+      "to": "tsdb",
+      "y": 886,
+      "label": "store text + cost",
+      "variant": "default"
+    },
+    {
+      "id": "deliver-out",
+      "from": "trigger",
+      "to": "deliver",
+      "y": 914,
+      "label": "Discord message + mail",
+      "variant": "emphasis",
+      "note": "The trigger delivers, never the model."
+    },
+    {
+      "id": "close-row",
+      "from": "trigger",
+      "to": "tsdb",
+      "y": 982,
+      "label": "close row",
+      "variant": "default"
+    },
+    {
+      "id": "ack",
+      "from": "trigger",
+      "to": "nats",
+      "y": 1010,
+      "label": "ack",
+      "variant": "default",
+      "note": "Only now. ackWait 50 min, max. 3 deliveries."
+    }
+  ],
+  "activations": [
+    {
+      "participant": "engine",
+      "from": 157,
+      "to": 196,
+      "type": "backend"
+    },
+    {
+      "participant": "trigger",
+      "from": 257,
+      "to": 1016,
+      "type": "backend"
+    },
+    {
+      "participant": "hermes",
+      "from": 450,
+      "to": 858,
+      "type": "backend"
+    },
+    {
+      "participant": "gateway",
+      "from": 518,
+      "to": 744,
+      "type": "security"
+    },
+    {
+      "participant": "bridge",
+      "from": 586,
+      "to": 716,
+      "type": "backend"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Decided before the model runs",
+      "items": [
+        "Filter: only appeared and escalated, from severity 2",
+        "Dedupe: the ledger row is created before the run",
+        "Daily limit: 10 runs, then status capped"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "When it goes wrong",
+      "items": [
+        "One retry on transient errors",
+        "After that: row failed and AgentRunFailed to Alertmanager",
+        "If a target refuses delivery: failed, without another model run",
+        "If the engine's publish fails, the event is lost (log episode_event_lost)"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Evidence",
+      "items": [
+        "Linked: configuration in lares, main at a26e8e9",
+        "Behaviour read in lares-agent-trigger 0.43.0: event_runs.py, consumer.py",
+        "Publish in lares-diagnostics-engine 1.60.0: runner.py, nats_publisher.py",
+        "Key check in lares-mcp-bridge 1.40.0: auth.py"
+      ]
+    }
+  ]
+}

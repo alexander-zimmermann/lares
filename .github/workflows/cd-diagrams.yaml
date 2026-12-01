@@ -1,0 +1,92 @@
+name: "CD: Publish Diagrams"
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - docs/diagrams/**
+      - .github/workflows/cd-diagrams.yaml
+  push:
+    branches:
+      - main
+    paths:
+      - docs/diagrams/**
+      - .github/workflows/cd-diagrams.yaml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # 1. Render every diagram source; a pull request stops here
+  build:
+    name: Build Diagrams
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # Each source cites lines at a pinned commit, which the build looks up
+          fetch-depth: 0
+
+      - name: Checkout Archify
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: tt-a1i/archify
+          # renovate: datasource=github-tags depName=tt-a1i/archify
+          ref: v3.3.4
+          path: .archify-cli
+          sparse-checkout: archify
+          persist-credentials: false
+
+      - name: Render HTML and SVG
+        run: |
+          set -euo pipefail
+          archify() { node .archify-cli/archify/bin/archify.mjs "$@"; }
+          mkdir -p _site
+
+          for src in docs/diagrams/*.json; do
+            name="$(basename "$src" .json)"
+            type="$(jq -r .diagram_type "$src")"
+            echo "::group::$name ($type)"
+            archify validate "$type" "$src" --repo-root .
+            archify render "$type" "$src" "_site/$name.html" --repo-root .
+            archify export-svg "$type" "$src" "_site/$name" --theme both --repo-root .
+            echo "::endgroup::"
+          done
+
+          {
+            echo '<!doctype html><meta charset="utf-8"><title>lares diagrams</title>'
+            echo '<h1>lares diagrams</h1><ul>'
+            for src in docs/diagrams/*.json; do
+              echo "<li><a href=\"$(basename "$src" .json).html\">$(jq -r '.meta.title | @html' "$src")</a></li>"
+            done
+            echo '</ul>'
+          } > _site/index.html
+
+      # Also on pull requests, so the rendered pages can be downloaded from the run
+      - name: Upload Pages Artifact
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+
+  # 2. Publish to GitHub Pages
+  deploy:
+    name: Deploy to Pages
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -1,0 +1,608 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Agent access: who reads, who writes",
+    "output": "agent-access.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/alexander-zimmermann/lares",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "a26e8e9ac0aa328184f6a7fc548b6e1ba070a2d0"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "household",
+      "type": "external",
+      "label": "Household",
+      "sublabel": "Discord · web chat",
+      "sources": [
+        {
+          "path": "kubernetes/applications/lares-agent-trigger/base/config/persons.yaml",
+          "line": 83,
+          "end_line": 110,
+          "label": "People and their tools"
+        },
+        {
+          "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
+          "line": 280,
+          "end_line": 298,
+          "label": "Use case messenger"
+        }
+      ],
+      "pos": [
+        470,
+        40
+      ],
+      "size": [
+        150,
+        60
+      ]
+    },
+    {
+      "id": "claude",
+      "type": "external",
+      "label": "Claude.ai",
+      "sublabel": "connector, owner only",
+      "sources": [
+        {
+          "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
+          "line": 210,
+          "end_line": 222,
+          "label": "claude-ai connector"
+        },
+        {
+          "path": "kubernetes/applications/agentgateway/base/config/routes.values.yaml",
+          "line": 396,
+          "end_line": 399,
+          "label": "az1003 only"
+        }
+      ],
+      "pos": [
+        1260,
+        40
+      ],
+      "size": [
+        150,
+        60
+      ]
+    },
+    {
+      "id": "edge",
+      "type": "cloud",
+      "label": "Cloudflare → Traefik",
+      "sublabel": "public: /mcp only",
+      "sources": [
+        {
+          "path": "kubernetes/applications/agentgateway/base/ingress-route.yaml",
+          "line": 7,
+          "end_line": 27,
+          "label": "Public route"
+        }
+      ],
+      "pos": [
+        910,
+        40
+      ],
+      "size": [
+        190,
+        60
+      ]
+    },
+    {
+      "id": "authentik",
+      "type": "security",
+      "label": "Authentik",
+      "sublabel": "OIDC application claude-ai",
+      "sources": [
+        {
+          "path": "kubernetes/applications/authentik/base/blueprints/claude-ai.yaml",
+          "line": 7,
+          "end_line": 36,
+          "label": "Provider claude-ai"
+        }
+      ],
+      "pos": [
+        1240,
+        190
+      ],
+      "size": [
+        190,
+        60
+      ]
+    },
+    {
+      "id": "trigger",
+      "type": "backend",
+      "label": "lares-agent-trigger",
+      "sublabel": "starts runs, delivers",
+      "sources": [
+        {
+          "path": "kubernetes/applications/lares-agent-trigger/base/values.yaml",
+          "line": 47,
+          "end_line": 52,
+          "label": "Hermes API"
+        },
+        {
+          "path": "kubernetes/applications/lares-agent-trigger/base/values.yaml",
+          "line": 78,
+          "end_line": 102,
+          "label": "Writer app, hook, own API"
+        },
+        {
+          "path": "docs/adr/0005-github-reads-through-the-official-server-writes-as-deliveries.md",
+          "line": 1,
+          "end_line": 17,
+          "label": "ADR 0005"
+        }
+      ],
+      "pos": [
+        40,
+        190
+      ],
+      "size": [
+        190,
+        64
+      ]
+    },
+    {
+      "id": "hermes",
+      "type": "backend",
+      "label": "Hermes",
+      "sublabel": "one profile per person + machines",
+      "sources": [
+        {
+          "path": "kubernetes/applications/hermes/base/config/config.yaml",
+          "line": 151,
+          "end_line": 172,
+          "label": "Tools per surface, hook"
+        },
+        {
+          "path": "kubernetes/applications/hermes/base/config/config.yaml",
+          "line": 173,
+          "end_line": 220,
+          "label": "MCP servers via the gateway"
+        }
+      ],
+      "pos": [
+        435,
+        190
+      ],
+      "size": [
+        220,
+        64
+      ]
+    },
+    {
+      "id": "model",
+      "type": "external",
+      "label": "OpenAI",
+      "sublabel": "Codex login per profile",
+      "sources": [
+        {
+          "path": "kubernetes/applications/hermes/base/config/config.yaml",
+          "line": 138,
+          "end_line": 145,
+          "label": "Model + fallback"
+        },
+        {
+          "path": "kubernetes/components/cilium/base/clusterwide-network-policy.yaml",
+          "line": 190,
+          "end_line": 195,
+          "label": "Allowed egress"
+        }
+      ],
+      "pos": [
+        710,
+        40
+      ],
+      "size": [
+        150,
+        60
+      ]
+    },
+    {
+      "id": "gateway",
+      "type": "security",
+      "label": "agentgateway",
+      "sublabel": "one route per tool server",
+      "tag": "key per route",
+      "sources": [
+        {
+          "path": "kubernetes/applications/agentgateway/base/config/routes.values.yaml",
+          "line": 19,
+          "end_line": 74,
+          "label": "lares route"
+        },
+        {
+          "path": "kubernetes/applications/agentgateway/base/config/routes.values.yaml",
+          "line": 348,
+          "end_line": 399,
+          "label": "claude-ai route"
+        },
+        {
+          "path": "docs/adr/0006-every-tool-server-is-an-http-endpoint-behind-one-gateway.md",
+          "line": 1,
+          "end_line": 23,
+          "label": "ADR 0006"
+        }
+      ],
+      "pos": [
+        290,
+        350
+      ],
+      "size": [
+        890,
+        70
+      ]
+    },
+    {
+      "id": "bridge",
+      "type": "backend",
+      "label": "lares-mcp-bridge",
+      "sublabel": "lares · lares-runs · lares-memory",
+      "sources": [
+        {
+          "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
+          "line": 45,
+          "end_line": 88,
+          "label": "The bridge's three routes"
+        },
+        {
+          "path": "kubernetes/applications/lares-mcp-bridge/base/values.yaml",
+          "line": 29,
+          "end_line": 76,
+          "label": "Roles, keys, trigger"
+        }
+      ],
+      "pos": [
+        290,
+        530
+      ],
+      "size": [
+        200,
+        60
+      ]
+    },
+    {
+      "id": "github_mcp",
+      "type": "backend",
+      "label": "github-mcp-server",
+      "sublabel": "--read-only",
+      "sources": [
+        {
+          "path": "kubernetes/applications/github-mcp-server/base/values.yaml",
+          "line": 8,
+          "end_line": 13,
+          "label": "Started with --read-only"
+        },
+        {
+          "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
+          "line": 90,
+          "end_line": 102,
+          "label": "Tool server github"
+        }
+      ],
+      "pos": [
+        530,
+        530
+      ],
+      "size": [
+        190,
+        60
+      ]
+    },
+    {
+      "id": "grafana_mcp",
+      "type": "backend",
+      "label": "grafana-mcp",
+      "sublabel": "Viewer, no write tools",
+      "sources": [
+        {
+          "path": "kubernetes/applications/grafana-mcp/base/values.yaml",
+          "line": 1,
+          "end_line": 27,
+          "label": "disableWrite, tool selection"
+        },
+        {
+          "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
+          "line": 104,
+          "end_line": 131,
+          "label": "Tool server grafana"
+        }
+      ],
+      "pos": [
+        760,
+        530
+      ],
+      "size": [
+        190,
+        60
+      ]
+    },
+    {
+      "id": "unifi_mcp",
+      "type": "backend",
+      "label": "unifi-mcp",
+      "sublabel": "Network + Protect, View Only",
+      "sources": [
+        {
+          "path": "kubernetes/applications/unifi-mcp/base/values.yaml",
+          "line": 1,
+          "end_line": 31,
+          "label": "View-only account, READ_ONLY"
+        },
+        {
+          "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
+          "line": 148,
+          "end_line": 208,
+          "label": "Tool servers unifi-*"
+        }
+      ],
+      "pos": [
+        990,
+        530
+      ],
+      "size": [
+        190,
+        60
+      ]
+    },
+    {
+      "id": "cloudflare_mcp",
+      "type": "external",
+      "label": "Cloudflare MCP",
+      "sublabel": "hosted, read token",
+      "sources": [
+        {
+          "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
+          "line": 133,
+          "end_line": 146,
+          "label": "Tool server cloudflare"
+        }
+      ],
+      "pos": [
+        1240,
+        530
+      ],
+      "size": [
+        190,
+        60
+      ]
+    },
+    {
+      "id": "house",
+      "type": "database",
+      "label": "House data",
+      "sublabel": "TimescaleDB · NATS · Wiki.js · PBS · RustFS",
+      "sources": [
+        {
+          "path": "kubernetes/applications/lares-mcp-bridge/base/values.yaml",
+          "line": 20,
+          "end_line": 70,
+          "label": "The bridge's sources"
+        },
+        {
+          "path": "kubernetes/applications/timescaledb/base/scripts/grants.sql",
+          "line": 150,
+          "end_line": 155,
+          "label": "Trigger grants"
+        }
+      ],
+      "pos": [
+        265,
+        680
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "github",
+      "type": "external",
+      "label": "GitHub",
+      "sublabel": "repos, pull requests, issues",
+      "sources": [
+        {
+          "path": "docs/adr/0005-github-reads-through-the-official-server-writes-as-deliveries.md",
+          "line": 19,
+          "end_line": 37,
+          "label": "Two identities"
+        }
+      ],
+      "pos": [
+        540,
+        680
+      ],
+      "size": [
+        170,
+        60
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "agent-cage: egress limited by Cilium",
+      "wraps": [
+        "trigger",
+        "hermes",
+        "gateway",
+        "bridge",
+        "github_mcp",
+        "grafana_mcp",
+        "unifi_mcp"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "chat",
+      "from": "household",
+      "to": "hermes",
+      "label": "message",
+      "variant": "emphasis"
+    },
+    {
+      "id": "connector-https",
+      "from": "claude",
+      "to": "edge",
+      "label": "HTTPS /mcp",
+      "variant": "emphasis"
+    },
+    {
+      "id": "connector-login",
+      "from": "claude",
+      "to": "authentik",
+      "label": "OAuth login",
+      "variant": "security"
+    },
+    {
+      "id": "edge-to-gateway",
+      "from": "edge",
+      "to": "gateway",
+      "label": "/mcp"
+    },
+    {
+      "id": "token-check",
+      "from": "gateway",
+      "to": "authentik",
+      "label": "verifies token",
+      "variant": "security"
+    },
+    {
+      "id": "start-run",
+      "from": "trigger",
+      "to": "hermes",
+      "label": "POST /v1/runs"
+    },
+    {
+      "id": "turn-hook",
+      "from": "hermes",
+      "to": "trigger",
+      "label": "hook per turn",
+      "variant": "dashed"
+    },
+    {
+      "id": "model-calls",
+      "from": "hermes",
+      "to": "model",
+      "label": "model, direct"
+    },
+    {
+      "id": "mcp-calls",
+      "from": "hermes",
+      "to": "gateway",
+      "label": "MCP + profile key",
+      "variant": "security"
+    },
+    {
+      "id": "to-bridge",
+      "from": "gateway",
+      "to": "bridge",
+      "label": "bridge key"
+    },
+    {
+      "id": "to-github-mcp",
+      "from": "gateway",
+      "to": "github_mcp",
+      "label": "reader token"
+    },
+    {
+      "id": "to-grafana-mcp",
+      "from": "gateway",
+      "to": "grafana_mcp",
+      "label": "gateway key"
+    },
+    {
+      "id": "to-unifi-mcp",
+      "from": "gateway",
+      "to": "unifi_mcp",
+      "label": "gateway key"
+    },
+    {
+      "id": "to-cloudflare-mcp",
+      "from": "gateway",
+      "to": "cloudflare_mcp",
+      "label": "account token"
+    },
+    {
+      "id": "bridge-data",
+      "from": "bridge",
+      "to": "house",
+      "label": "reads; writes verdict + wiki"
+    },
+    {
+      "id": "bridge-to-trigger",
+      "from": "bridge",
+      "to": "trigger",
+      "label": "start_run · append_memory",
+      "variant": "dashed"
+    },
+    {
+      "id": "ledger",
+      "from": "trigger",
+      "to": "house",
+      "label": "writes ledger + memory"
+    },
+    {
+      "id": "github-read",
+      "from": "github_mcp",
+      "to": "github",
+      "label": "reads"
+    },
+    {
+      "id": "github-write",
+      "from": "trigger",
+      "to": "github",
+      "label": "writes PR · issue",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Reading",
+      "items": [
+        "Hermes holds only its gateway key, never a server's",
+        "Each route exposes only its tool list",
+        "Vendor servers run with read-only accounts: Reader app, Viewer, View Only"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Writing",
+      "items": [
+        "GitHub: only the trigger as the Writer app, after a fixed check of every block",
+        "Ledger agent_runs and agent_memory: only the trigger",
+        "Verdict and wiki page: the bridge with its own role, reachable only through the Claude.ai connector",
+        "start_run: only the owner, in chat"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Who opens which route",
+      "items": [
+        "Machine profile: lares, lares-memory, github",
+        "Owner: every route except lares-memory, plus the connector",
+        "Other household members: lares only"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn",
+      "items": [
+        "The gateway's speech route to OpenAI (transcription)",
+        "Gateway UI, platform-admins only",
+        "Node-RED carries the agent-cage label too",
+        "Grafana and the UDM Pro behind their tool servers"
+      ]
+    }
+  ]
+}

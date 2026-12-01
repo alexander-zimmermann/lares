@@ -1,0 +1,294 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "GitOps flow",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    },
+    "output": "gitops-flow.html",
+    "repository": {
+      "url": "https://github.com/alexander-zimmermann/lares",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "a26e8e9ac0aa328184f6a7fc548b6e1ba070a2d0"
+    }
+  },
+  "lanes": [
+    {
+      "id": "authors",
+      "label": "Authors"
+    },
+    {
+      "id": "github",
+      "label": "GitHub"
+    },
+    {
+      "id": "cluster",
+      "label": "Cluster"
+    }
+  ],
+  "mainPath": [
+    "me",
+    "pr",
+    "checks",
+    "main",
+    "argo",
+    "workloads"
+  ],
+  "nodes": [
+    {
+      "id": "me",
+      "lane": "authors",
+      "col": 0,
+      "type": "external",
+      "label": "Me",
+      "sublabel": "branch + PR",
+      "explanation": "Hand-written changes start on a branch. A pre-commit hook refuses commits on main.",
+      "sources": [
+        {
+          "path": ".pre-commit-config.yaml",
+          "line": 19,
+          "end_line": 20,
+          "label": "No commits on main"
+        }
+      ]
+    },
+    {
+      "id": "renovate",
+      "lane": "authors",
+      "col": 1,
+      "type": "backend",
+      "label": "Renovate",
+      "sublabel": "version bumps",
+      "explanation": "Renovate runs hourly as a workflow and opens a pull request per update. A shared preset decides which updates merge on their own once the checks are green.",
+      "sources": [
+        {
+          "path": ".github/workflows/renovate.yaml",
+          "line": 3,
+          "end_line": 12,
+          "label": "Hourly run"
+        },
+        {
+          "path": ".renovaterc.json5",
+          "line": 3,
+          "end_line": 8,
+          "label": "Shared auto-merge preset"
+        }
+      ]
+    },
+    {
+      "id": "pr",
+      "lane": "github",
+      "col": 1,
+      "type": "frontend",
+      "label": "Pull request",
+      "sublabel": "against main",
+      "explanation": "Every change reaches main as a pull request; opening one starts the checks.",
+      "sources": [
+        {
+          "path": ".github/workflows/ci-validate.yaml",
+          "line": 3,
+          "end_line": 6,
+          "label": "Checks run on pull requests"
+        }
+      ]
+    },
+    {
+      "id": "checks",
+      "lane": "github",
+      "col": 2,
+      "type": "security",
+      "label": "CI checks",
+      "sublabel": "validate + Argo CD diff",
+      "explanation": "The validation workflow runs the pre-commit hooks, validates OpenTofu and renders every touched overlay; the diff workflow comments what Argo CD would change.",
+      "sources": [
+        {
+          "path": ".github/workflows/ci-validate.yaml",
+          "line": 35,
+          "end_line": 40,
+          "label": "Commit integrity"
+        },
+        {
+          "path": ".github/workflows/ci-validate.yaml",
+          "line": 169,
+          "end_line": 180,
+          "label": "Workload integrity"
+        },
+        {
+          "path": ".github/workflows/ci-diff.yaml",
+          "line": 1,
+          "end_line": 14,
+          "label": "Argo CD diff preview"
+        }
+      ]
+    },
+    {
+      "id": "main",
+      "lane": "github",
+      "col": 3,
+      "type": "database",
+      "label": "main",
+      "sublabel": "merge = deploy",
+      "explanation": "Both ApplicationSets and every generated Application read this repository at HEAD, so a merge is a deployment.",
+      "sources": [
+        {
+          "path": "kubernetes/bootstrap/gitops-controller/base/appset-applications.yaml",
+          "line": 9,
+          "end_line": 15,
+          "label": "Repository at HEAD"
+        }
+      ]
+    },
+    {
+      "id": "appsets",
+      "lane": "cluster",
+      "col": 2,
+      "type": "backend",
+      "label": "ApplicationSets",
+      "sublabel": "one per folder tree",
+      "explanation": "Two ApplicationSets scan kubernetes/components/ and kubernetes/applications/ and generate one Application per folder, so a new app needs no hand-written Application.",
+      "sources": [
+        {
+          "path": "kubernetes/bootstrap/gitops-controller/base/appset-applications.yaml",
+          "line": 8,
+          "end_line": 21,
+          "label": "applications/"
+        },
+        {
+          "path": "kubernetes/bootstrap/gitops-controller/base/appset-components.yaml",
+          "line": 8,
+          "end_line": 21,
+          "label": "components/"
+        }
+      ]
+    },
+    {
+      "id": "argo",
+      "lane": "cluster",
+      "col": 3,
+      "type": "backend",
+      "label": "Argo CD",
+      "sublabel": "renders + syncs",
+      "explanation": "A GitHub webhook triggers a refresh at once; polling is only the fallback. Argo CD renders Kustomize with Helm, syncs automatically, prunes and self-heals, and retries a failed sync up to 15 times.",
+      "sources": [
+        {
+          "path": "kubernetes/bootstrap/gitops-controller/base/values.yaml",
+          "line": 1,
+          "end_line": 7,
+          "label": "Webhook first, polling fallback"
+        },
+        {
+          "path": "kubernetes/bootstrap/gitops-controller/base/appset-applications.yaml",
+          "line": 40,
+          "end_line": 50,
+          "label": "Automated sync and retry"
+        }
+      ]
+    },
+    {
+      "id": "workloads",
+      "lane": "cluster",
+      "col": 4,
+      "type": "cloud",
+      "label": "Workloads",
+      "sublabel": "apps + components",
+      "explanation": "Each Application deploys into the namespace its Kustomization names, on the cluster Argo CD itself runs in.",
+      "sources": [
+        {
+          "path": "kubernetes/bootstrap/gitops-controller/base/appset-applications.yaml",
+          "line": 36,
+          "end_line": 39,
+          "label": "In-cluster destination"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "open-pr",
+      "from": "me",
+      "to": "pr",
+      "label": "opens",
+      "variant": "emphasis"
+    },
+    {
+      "id": "bump-pr",
+      "from": "renovate",
+      "to": "pr",
+      "label": "opens"
+    },
+    {
+      "id": "run-checks",
+      "from": "pr",
+      "to": "checks",
+      "variant": "emphasis"
+    },
+    {
+      "id": "merge",
+      "from": "checks",
+      "to": "main",
+      "label": "merge",
+      "variant": "emphasis"
+    },
+    {
+      "id": "scan",
+      "from": "main",
+      "to": "appsets",
+      "label": "scan folders",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "generate",
+      "from": "appsets",
+      "to": "argo",
+      "label": "Applications"
+    },
+    {
+      "id": "refresh",
+      "from": "main",
+      "to": "argo",
+      "label": "webhook",
+      "variant": "emphasis"
+    },
+    {
+      "id": "sync",
+      "from": "argo",
+      "to": "workloads",
+      "label": "sync",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "One way in",
+      "items": [
+        "State reaches the cluster only through a merge to main",
+        "I merge my own pull requests; Renovate merges the updates its preset allows once checks are green",
+        "No kubectl apply, no hand-written Application"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "After the merge",
+      "items": [
+        "A webhook refreshes Argo CD at once, polling is the fallback",
+        "Sync is automated with prune and self-heal",
+        "A failed sync retries up to 15 times with backoff"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn",
+      "items": [
+        "Sealed Secrets: encrypted in git, decrypted in the cluster",
+        "Reloader, which rolls a workload when a Secret it reads changes",
+        "The bootstrap branch that installs Argo CD on day zero"
+      ]
+    }
+  ]
+}
