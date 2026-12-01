@@ -58,12 +58,14 @@ kubernetes/
 
 ## GitOps flow
 
+<p>
 <a href="https://alexander-zimmermann.github.io/lares/gitops-flow.html">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://alexander-zimmermann.github.io/lares/gitops-flow-dark.svg" />
     <img alt="GitOps flow: a pull request passes the CI checks and merges to main; a webhook refreshes Argo CD, which syncs the Applications its ApplicationSets generate" src="https://alexander-zimmermann.github.io/lares/gitops-flow-light.svg" />
   </picture>
 </a>
+</p>
 
 Secrets are encrypted with [Sealed Secrets](https://github.com/bitnami-labs/sealed-secrets) — the master key lives in `components/sealed-secrets-controller/base/master-key.yaml` and is **not** in git (it's seeded once per cluster via `task k8s:init`). Every `secret.yaml` in the tree has a matching `sealed-secret.yaml` that Argo applies; the controller decrypts it in-cluster. When a Secret changes, [Reloader](https://github.com/stakater/Reloader) rolls each workload that reads it and carries `reloader.stakater.com/auto: "true"`: every `application`-chart app by default, third-party charts that read their Secrets only at start by opt-in. A ConfigMap change rolls its workload through the kustomize content-hash name.
 

@@ -94,12 +94,14 @@ Each diagram links to its interactive version, where every node explains itself 
 
 Three independent layers, top to bottom — Proxmox provisions VMs, Omni shapes them into a Talos cluster, Argo CD reconciles every app from `main`.
 
+<p>
 <a href="https://alexander-zimmermann.github.io/lares/stack-layers.html">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://alexander-zimmermann.github.io/lares/stack-layers-dark.svg" />
     <img alt="Stack layers: OpenTofu configures Proxmox, Omni shapes VMs into a Talos cluster, Argo CD reconciles every app from main" src="https://alexander-zimmermann.github.io/lares/stack-layers-light.svg" />
   </picture>
 </a>
+</p>
 
 ### Smart-Home data flow
 
@@ -107,12 +109,14 @@ NATS is the event bus. Four kinds of sources publish there: the KNX bus through 
 
 Three consumers read from there. Grafana and the MCP bridge query TimescaleDB read-only. For "what's happening right now?" the MCP bridge reads the last message per subject straight from JetStream, so live answers don't wait on the ingest cycle. The diagnostics engine measures on the hourly aggregates, writes fault episodes and forecasts back into TimescaleDB, and publishes its results on `fault.>`, `energy.>`, `forecast.>` and `episode.>`.
 
+<p>
 <a href="https://alexander-zimmermann.github.io/lares/smart-home-data-flow.html">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://alexander-zimmermann.github.io/lares/smart-home-data-flow-dark.svg" />
     <img alt="Smart-home data flow: sources publish on NATS, redpanda-connect writes to TimescaleDB and the parquet archive, Grafana, the MCP bridge and the diagnostics engine read" src="https://alexander-zimmermann.github.io/lares/smart-home-data-flow-light.svg" />
   </picture>
 </a>
+</p>
 
 The KNX bus loops back into the data pipeline: every telegram the writer puts on the bus is seen by the reader on the same tunnel, republished on `knx.<ga>`, and ingested by redpanda-connect into the `knx` hypertable — so TSDB always reflects the live bus state regardless of who originated the write.
 
@@ -120,12 +124,14 @@ The KNX bus loops back into the data pipeline: every telegram the writer puts on
 
 lares-agent-trigger picks up the `episode.>` events, has the [Hermes](https://github.com/NousResearch/hermes-agent) agent explain them, and delivers the answer to Discord and mail. Hermes and the Claude.ai connector reach every tool server (the MCP bridge, GitHub, Grafana, UniFi, Cloudflare) only through agentgateway: one route per server, a key per Hermes profile, an Authentik login for the connector. The model itself Hermes calls directly. The vendor servers run on read-only accounts; the only writer to GitHub is the trigger, which opens the pull requests and issues an agent run proposes, such as the scheduled changes to the fault list.
 
+<p>
 <a href="https://alexander-zimmermann.github.io/lares/agent-access.html">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://alexander-zimmermann.github.io/lares/agent-access-dark.svg" />
     <img alt="Agent access: Hermes and the Claude.ai connector reach every tool server through agentgateway; only lares-agent-trigger writes to GitHub" src="https://alexander-zimmermann.github.io/lares/agent-access-light.svg" />
   </picture>
 </a>
+</p>
 
 How a single fault episode becomes a Discord message, call by call: [From fault to message](https://alexander-zimmermann.github.io/lares/fault-to-message.html).
 
