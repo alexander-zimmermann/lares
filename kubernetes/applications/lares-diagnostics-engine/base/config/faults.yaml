@@ -534,6 +534,23 @@ faults:
       # Erzeugung-Leistung-Anomalie address.
       ga: "15/4/11"
 
+  - name: light_status_consistency
+    sentence: "Ein Lichtstatus widerspricht seit mindestens 2 h den Leuchten
+      darunter: er meldet an, während alle aus sind, oder aus, während eine an
+      ist — Basalte hat ein Schalten verpasst."
+    unit: "× der erlaubten Dauer"
+    kind: consistency
+    parameters:
+      # Back-test 2026-10-06 → 12-01: 15 episodes, each a real Basalte miss (#2606).
+      min_hours: 2
+    roles:
+      # Basalte's room, floor and area statuses; space_path pairs each with the lights beneath it.
+      summary: "Allgemein.%.Beleuchtung-Status"
+      members: "Beleuchtung.%.Ein/Aus-Status"
+    target:
+      # One house-wide severity address in the central Diagnose block.
+      ga: "0/0/253"
+
   # External faults: Basalte detects, writes the severity to the fault
   # address and delivers push/e-mail itself; the engine reads the writes
   # back from its per-fault cursor and records episodes — a fault's first
