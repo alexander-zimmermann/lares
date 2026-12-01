@@ -155,6 +155,11 @@ prometheus:
     # Prometheus Operator label (Opt-In)
     labels:
       release: prometheus
+    # What the chart's agent dashboard reads (of a histogram only the part it reads), plus BGP sessions and node health
+    metricRelabelings:
+      - action: keep
+        sourceLabels: [__name__]
+        regex: cilium_(agent_api_process_time_seconds_(sum|count)|bgp_control_plane_(session_state|advertised_routes|received_routes)|bpf_map_ops_total|bpf_map_pressure|bpf_(maps|progs)_virtual_memory_max_bytes|controllers_failing|controllers_runs_total|controllers_runs_duration_seconds_(sum|count)|datapath_conntrack_dump_resets_total|datapath_conntrack_gc_entries|(drop|forward)_(bytes|count)_total|endpoint_regeneration_time_stats_seconds_bucket|endpoint_regenerations_total|endpoint_state|errors_warnings_total|ip_addresses|k8s_client_api_calls_total|k8s_client_api_latency_time_seconds_(sum|count)|kubernetes_events_received_total|kubernetes_events_total|node_health_connectivity_status|nodes_all_events_received_total|nodes_all_num|policy|policy_change_total|policy_endpoint_enforcement_status|policy_implementation_delay_bucket|policy_incremental_update_duration_bucket|policy_l7_total|process_cpu_seconds_total|process_open_fds|process_(resident|virtual)_memory_bytes|proxy_redirects|proxy_upstream_reply_seconds_bucket|unreachable_health_endpoints|unreachable_nodes|version)
 
 # Operator: Manage Cilium state
 operator:
