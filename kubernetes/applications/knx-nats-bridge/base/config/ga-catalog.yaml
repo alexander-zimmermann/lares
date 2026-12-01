@@ -166,24 +166,6 @@
   - Anwesen
   - Gebäude
   writable: false
-0/0/200:
-  dpt: '17.001'
-  function: Allgemein
-  name: Allgemein.Zentral.Garten.Szenen
-  room: Garten
-  space_path:
-  - Anwesen
-  - Garten
-  writable: true
-0/0/201:
-  dpt: '1.001'
-  function: Allgemein
-  name: Allgemein.Zentral.Garten.Alles-Aus
-  room: Garten
-  space_path:
-  - Anwesen
-  - Garten
-  writable: true
 0/0/203:
   dpt: '1.011'
   function: Allgemein
@@ -12438,17 +12420,6 @@
   - Außenbereich (A)
   - Balkon (A3)
   writable: true
-3/0/46:
-  dpt: '1.001'
-  function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.A.Dach.Ein/Aus
-  room: Dach (A4)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Außenbereich (A)
-  - Dach (A4)
-  writable: false
 3/0/50:
   dpt: '1.001'
   function: Beleuchtung
