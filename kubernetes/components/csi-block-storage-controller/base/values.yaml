@@ -101,3 +101,8 @@ metrics:
     # Prometheus Operator label (Opt-In)
     additionalLabels:
       release: prometheus
+    # Longhorn's own metrics stay; the Kubernetes client internals of the manager (rest_client, workqueue) are dropped
+    metricRelabelings:
+      - action: keep
+        sourceLabels: [__name__]
+        regex: longhorn_(backing_image|backup|disk|engine|instance_manager|manager|node|replica|snapshot|volume)_.*
