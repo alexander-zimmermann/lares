@@ -88,109 +88,40 @@ Standard CNCF Kubernetes manifests, grouped into `bootstrap/` (day-zero), `compo
 
 ## Architecture
 
+Each diagram links to its interactive version, where every node explains itself and cites the config lines it was drawn from. The sources live in [`docs/diagrams/`](docs/diagrams/).
+
 ### Stack layers
 
 Three independent layers, top to bottom — Proxmox provisions VMs, Omni shapes them into a Talos cluster, Argo CD reconciles every app from `main`.
 
-```mermaid
----
-config:
-  layout: dagre
-  themeVariables:
-    fontSize: 14px
----
-flowchart TB
-    subgraph L1["Layer 1"]
-        pve[Proxmox VE<br/>Omni VM<br/>Backup VM]
-    end
-    subgraph L2["Layer 2"]
-        omni[Omni]
-        talos[Talos<br/>3× CP<br/>3× Worker]
-    end
-    subgraph L3["Layer 3"]
-        apps[35+ apps<br/>+ components]
-        argo[Argo CD]
-    end
-    pve -- hosts --> omni
-    pve -- VMs --> talos
-    talos -- kubeconfig --> argo
-    omni ~~~ apps
-    dev[Me · Renovate] -- PRs --> repo[(GitHub: main)]
-    repo -- watched --> argo
-```
+<a href="https://alexander-zimmermann.github.io/lares/stack-layers.html">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://alexander-zimmermann.github.io/lares/stack-layers-dark.svg" />
+    <img alt="Stack layers: OpenTofu configures Proxmox, Omni shapes VMs into a Talos cluster, Argo CD reconciles every app from main" src="https://alexander-zimmermann.github.io/lares/stack-layers-light.svg" />
+  </picture>
+</a>
 
 ### Smart-Home data flow
 
 NATS is the universal event bus. Every external source publishes there, the bridge writes selected subjects back to KNX, and redpanda-connect ingests everything into TimescaleDB plus a cold parquet archive on rustfs for retrospective analysis by Claude via MCP. For "what's happening right now?" the MCP server reads the last retained message per subject straight from JetStream, so live answers don't wait on the ingest cycle. The diagnostics engine turns the archive into fault episodes and announces them on `episode.>`; lares-agent-trigger picks those up, has the [Hermes](https://github.com/NousResearch/hermes-agent) agent explain them through the same MCP tools, and delivers the answer to Discord and mail. Hermes and the Claude.ai connector both reach the MCP server through agentgateway, which signs every caller in. On a schedule the agent also proposes changes to the fault list as GitHub pull requests.
 
-```mermaid
----
-config:
-  layout: dagre
-  themeVariables:
-    fontSize: 14px
-  flowchart:
-    minNodeWidth: 0
-    wrappingWidth: 200
-    padding: 8
-    nodeSpacing: 15
-    rankSpacing: 35
-    diagramPadding: 8
----
-flowchart TB
-    subgraph IOT[IoT]
-        webhook[UniFi Protect<br/>via webhook]
-        mqtt[MQTT devices<br/>EMS-ESP · WARP<br/>SolarEdge<br/>Bordbar]
-        devb[Device bridges<br/>Dyson · Midea<br/>Miele]
-    end
+<a href="https://alexander-zimmermann.github.io/lares/smart-home-data-flow.html">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://alexander-zimmermann.github.io/lares/smart-home-data-flow-dark.svg" />
+    <img alt="Smart-home data flow: sources publish on NATS, redpanda-connect writes to TimescaleDB and the parquet archive, Grafana, the MCP bridge and the diagnostics engine read" src="https://alexander-zimmermann.github.io/lares/smart-home-data-flow-light.svg" />
+  </picture>
+</a>
 
-    nats[(NATS JetStream<br/>+ MQTT gateway)]
+Who reaches which tool server, and who may write:
 
-    webhook -- unifi.> --> nats
-    mqtt -- MQTT --> nats
-    devb <-- pub/sub --> nats
+<a href="https://alexander-zimmermann.github.io/lares/agent-access.html">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://alexander-zimmermann.github.io/lares/agent-access-dark.svg" />
+    <img alt="Agent access: Hermes and the Claude.ai connector reach every tool server through agentgateway; only lares-agent-trigger writes to GitHub" src="https://alexander-zimmermann.github.io/lares/agent-access-light.svg" />
+  </picture>
+</a>
 
-    subgraph KX[KNX]
-        bridge[knx-nats-bridge]
-        nodered[node-RED]
-        knx[KNX Bus<br/>Basalte]
-        bridge <--> knx
-        nodered --> knx
-    end
-
-    subgraph ARCH[Archive + diagnostics]
-        ingest[Redpanda<br/>Connect]
-        rustfs[(rustfs<br/>parquet)]
-        tsdb[(TimescaleDB)]
-        engine[diagnostics<br/>engine]
-        mcp[mcp-bridge]
-        ingest --> rustfs
-        ingest --> tsdb
-        tsdb <--> engine
-        tsdb --> mcp
-    end
-
-    subgraph AG[Agents]
-        trigger[agent-trigger]
-        hermes[Hermes<br/>MCP tools]
-        gw[agentgateway]
-        out[Discord · Mail<br/>Wiki · GitHub]
-        trigger --> hermes
-        trigger --> out
-        hermes --> gw
-    end
-
-    claude[Claude.ai] --> gw
-    gw --> mcp
-
-    nats <-- knx.> --> bridge
-    nats -- MQTT --> nodered
-    nats --> ingest
-    engine -- "fault.><br/>episode.>" --> nats
-    nats -- last-msg --> mcp
-    nats -- episode.> --> trigger
-    knx ~~~ trigger
-```
+How a single fault episode becomes a Discord message, call by call: [From fault to message](https://alexander-zimmermann.github.io/lares/fault-to-message.html).
 
 The KNX bus loops back into the data pipeline: every telegram the writer puts on the bus is seen by the reader on the same tunnel, republished on `knx.<ga>`, and ingested by redpanda-connect into the `knx` hypertable — so TSDB always reflects the live bus state regardless of who originated the write.
 
@@ -255,6 +186,7 @@ lares/
 ├── cluster/          # Layer 2 — Omni cluster templates + machine classes
 ├── kubernetes/       # Layer 3 — Argo CD-reconciled manifests
 │
+├── docs/             # ADRs, agent docs, diagram sources (rendered to GitHub Pages)
 ├── scripts/          # Helpers the tasks call (KNX footprints + GA mappings, Basalte export + checks, ingest grants)
 ├── tasks/            # Taskfile includes (agents, basalte, cluster, diagnostics, infra, k8s, knx)
 └── Taskfile.yaml     # Top-level entry point — `task --list`
