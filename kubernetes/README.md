@@ -112,7 +112,7 @@ If a third-party chart reads those secrets only at start, opt its workload in to
 
 ## Catalog
 
-All components grouped by what they do. Icons via [homarr-labs/dashboard-icons](https://github.com/homarr-labs/dashboard-icons), served through jsDelivr, and [Simple Icons](https://simpleicons.org/) for GitHub, NATS and TimescaleDB. Rows without an icon are for projects that have no icon in either collection.
+All components grouped by what they do. Icons via [homarr-labs/dashboard-icons](https://github.com/homarr-labs/dashboard-icons), served through jsDelivr; [selfh.st/icons](https://github.com/selfhst/icons) for Prometheus and Gatus, [Simple Icons](https://simpleicons.org/) for GitHub, NATS and TimescaleDB. Rows without an icon are for projects that have no icon in any of the three.
 
 ### Platform
 
@@ -161,12 +161,12 @@ All components grouped by what they do. Icons via [homarr-labs/dashboard-icons](
 
 |                                                                                                      | Component                                                  | Purpose                                       |
 | :--------------------------------------------------------------------------------------------------: | ---------------------------------------------------------- | --------------------------------------------- |
-| <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/prometheus.png" height="18" /> | [Prometheus](https://prometheus.io/)                       | Metrics & alerting                            |
+| <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/prometheus.png" height="18" /> | [Prometheus](https://prometheus.io/)                       | Metrics & alerting                            |
 |  <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/grafana.png" height="18" />   | [Grafana](https://grafana.com/) + Operator                 | Dashboards, dashboards-as-code                |
 |    <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/loki.png" height="18" />    | [Loki](https://grafana.com/oss/loki/)                      | Log aggregation                               |
 |   <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/tempo.png" height="18" />    | [Tempo](https://grafana.com/oss/tempo/)                    | Trace storage                                 |
 |   <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/alloy.png" height="18" />    | [Alloy](https://grafana.com/docs/alloy/)                   | Unified telemetry collector                   |
-|   <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/gatus.png" height="18" />    | [Gatus](https://gatus.io/)                                 | Status page / synthetic probes                |
+|   <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/gatus.png" height="18" />    | [Gatus](https://gatus.io/)                                 | Status page / synthetic probes                |
 |                                                                                                      | [kromgo](https://github.com/kashalls/kromgo)               | PromQL → shields.io bridge (cluster badges)   |
 | <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/proxmox-backup-server.png" height="18" /> | [PBS Exporter](https://github.com/natrontech/pbs-exporter) | Prometheus metrics from Proxmox Backup Server |
 
