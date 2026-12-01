@@ -243,6 +243,13 @@ mappings:
     description: "Person.Zentral.Diagnose.Telegrammstille-Anomalie"
     min_delta: 0
     seed_on_start: true
+  - subject: "fault.light_status_consistency"
+    ga: "0/0/253"
+    dpt: "5.010"
+    payload_path: "$.severity_level"
+    description: "Allgemein.Zentral.Diagnose.Konsistenz-Anomalie"
+    min_delta: 0
+    seed_on_start: true
   - subject: "fault.notification_volume"
     ga: "0/0/251"
     dpt: "5.010"
