@@ -7,7 +7,7 @@ deployment:
     lares.egress-infra: "true"
   image:
     repository: ghcr.io/natrontech/pbs-exporter
-    tag: v0.10.0
+    tag: v0.11.0
     pullPolicy: IfNotPresent
 
   env:
