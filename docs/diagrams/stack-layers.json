@@ -1,0 +1,316 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Stack layers",
+    "quality_profile": "showcase",
+    "output": "stack-layers.html",
+    "repository": {
+      "url": "https://github.com/alexander-zimmermann/lares",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "a26e8e9ac0aa328184f6a7fc548b6e1ba070a2d0"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "authors",
+      "type": "external",
+      "label": "Me · Renovate",
+      "sublabel": "pull requests",
+      "explanation": "Every change is a pull request against main, written by hand or opened by Renovate. A pre-commit hook refuses commits on main itself.",
+      "sources": [
+        {
+          "path": ".pre-commit-config.yaml",
+          "line": 19,
+          "end_line": 20,
+          "label": "No commits on main"
+        },
+        {
+          "path": ".github/workflows/renovate.yaml",
+          "line": 1,
+          "end_line": 12,
+          "label": "Renovate workflow"
+        }
+      ]
+    },
+    {
+      "id": "github",
+      "type": "external",
+      "label": "GitHub",
+      "sublabel": "main · bootstrap branch",
+      "explanation": "main is the source of truth. A workflow renders the day-zero manifests (Cilium, Argo CD, talos-ccm) from kubernetes/bootstrap/ and publishes them on the bootstrap branch.",
+      "sources": [
+        {
+          "path": ".github/workflows/cd-render-bootstrap.yaml",
+          "line": 3,
+          "end_line": 9,
+          "label": "Triggered by kubernetes/bootstrap/"
+        },
+        {
+          "path": ".github/workflows/cd-render-bootstrap.yaml",
+          "line": 30,
+          "end_line": 53,
+          "label": "Render and publish"
+        }
+      ]
+    },
+    {
+      "id": "tofu",
+      "type": "backend",
+      "label": "OpenTofu",
+      "sublabel": "split YAML manifests",
+      "explanation": "OpenTofu reads the YAML manifests under infrastructure/manifest/ and configures Proxmox through its API and over SSH: cluster settings, node network, images, templates and the VM fleet.",
+      "sources": [
+        {
+          "path": "infrastructure/providers.tf",
+          "line": 5,
+          "end_line": 15,
+          "label": "Proxmox provider"
+        },
+        {
+          "path": "infrastructure/manifest/50-fleet/fleet-vm.yaml",
+          "line": 1,
+          "end_line": 20,
+          "label": "VM fleet"
+        }
+      ]
+    },
+    {
+      "id": "pve",
+      "type": "cloud",
+      "label": "Proxmox VE",
+      "sublabel": "hosts every VM",
+      "explanation": "One Proxmox host runs every VM: the management VM that hosts Omni, the Proxmox Backup Server VM and the Talos nodes.",
+      "sources": [
+        {
+          "path": "infrastructure/manifest/50-fleet/fleet-vm.yaml",
+          "line": 2,
+          "end_line": 5,
+          "label": "Management VM (Omni)"
+        },
+        {
+          "path": "infrastructure/manifest/50-fleet/fleet-vm.yaml",
+          "line": 17,
+          "end_line": 20,
+          "label": "Backup VM (PBS)"
+        }
+      ]
+    },
+    {
+      "id": "omni",
+      "type": "backend",
+      "label": "Omni",
+      "sublabel": "cluster template + machine classes",
+      "explanation": "Omni turns the cluster template into a running cluster: it asks Proxmox for machines that match a machine class, hands out the Talos configuration and bootstraps the control plane.",
+      "sources": [
+        {
+          "path": "cluster/homelab-cluster-prod.yaml",
+          "line": 1,
+          "end_line": 29,
+          "label": "Cluster template"
+        },
+        {
+          "path": "cluster/homelab-machine-classes.yaml",
+          "line": 4,
+          "end_line": 20,
+          "label": "Machine class, auto-provisioned"
+        }
+      ]
+    },
+    {
+      "id": "talos",
+      "type": "backend",
+      "label": "Talos cluster",
+      "sublabel": "3× control plane · 3× worker",
+      "explanation": "Six Talos VMs form the Kubernetes cluster. On first boot the cluster fetches the day-zero manifests from the bootstrap branch, which is how Cilium and Argo CD get in.",
+      "sources": [
+        {
+          "path": "cluster/homelab-cluster-prod.yaml",
+          "line": 35,
+          "end_line": 38,
+          "label": "3× control plane"
+        },
+        {
+          "path": "cluster/homelab-cluster-prod.yaml",
+          "line": 48,
+          "end_line": 52,
+          "label": "3× worker"
+        },
+        {
+          "path": "cluster/patches/extraManifests-prod.yaml",
+          "line": 4,
+          "end_line": 8,
+          "label": "Day-zero manifests"
+        }
+      ]
+    },
+    {
+      "id": "argo",
+      "type": "backend",
+      "label": "Argo CD",
+      "sublabel": "two ApplicationSets",
+      "explanation": "Two ApplicationSets scan main for folders under kubernetes/components/ and kubernetes/applications/ and generate one Application per folder. Argo CD syncs each one automatically, prunes what left git and heals drift.",
+      "sources": [
+        {
+          "path": "kubernetes/bootstrap/gitops-controller/base/appset-applications.yaml",
+          "line": 8,
+          "end_line": 16,
+          "label": "Scan of applications/"
+        },
+        {
+          "path": "kubernetes/bootstrap/gitops-controller/base/appset-components.yaml",
+          "line": 8,
+          "end_line": 16,
+          "label": "Scan of components/"
+        },
+        {
+          "path": "kubernetes/bootstrap/gitops-controller/base/appset-applications.yaml",
+          "line": 40,
+          "end_line": 43,
+          "label": "Automated sync"
+        }
+      ]
+    },
+    {
+      "id": "apps",
+      "type": "backend",
+      "label": "Apps + components",
+      "sublabel": "plain Kubernetes manifests",
+      "explanation": "Shared components (ingress, certificates, storage, sealed secrets) and the applications, each a Kustomize base with overlays.",
+      "sources": [
+        {
+          "path": "kubernetes/bootstrap/gitops-controller/base/appset-applications.yaml",
+          "line": 29,
+          "end_line": 39,
+          "label": "One Application per folder"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Layer 1 · infrastructure/",
+      "wraps": [
+        "tofu",
+        "pve"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Layer 2 · cluster/",
+      "wraps": [
+        "omni",
+        "talos"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Layer 3 · kubernetes/",
+      "wraps": [
+        "argo",
+        "apps"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "prs",
+      "from": "authors",
+      "to": "github",
+      "label": "PRs",
+      "variant": "emphasis"
+    },
+    {
+      "id": "provision",
+      "from": "tofu",
+      "to": "pve",
+      "label": "configures"
+    },
+    {
+      "id": "hosts-omni",
+      "from": "pve",
+      "to": "omni",
+      "label": "hosts"
+    },
+    {
+      "id": "request-vms",
+      "from": "omni",
+      "to": "pve",
+      "label": "requests VMs",
+      "variant": "dashed"
+    },
+    {
+      "id": "vms",
+      "from": "pve",
+      "to": "talos",
+      "label": "VMs"
+    },
+    {
+      "id": "shape",
+      "from": "omni",
+      "to": "talos",
+      "label": "configures, bootstraps"
+    },
+    {
+      "id": "day-zero",
+      "from": "github",
+      "to": "talos",
+      "label": "day-zero manifests",
+      "variant": "dashed"
+    },
+    {
+      "id": "runs-argo",
+      "from": "talos",
+      "to": "argo",
+      "label": "runs"
+    },
+    {
+      "id": "watch",
+      "from": "github",
+      "to": "argo",
+      "label": "main, watched",
+      "variant": "emphasis"
+    },
+    {
+      "id": "reconcile",
+      "from": "argo",
+      "to": "apps",
+      "label": "reconciles",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "One job per layer",
+      "items": [
+        "Layer 1: Proxmox configured from code, nothing Kubernetes-specific",
+        "Layer 2: Omni shapes VMs into a Talos cluster",
+        "Layer 3: Argo CD reconciles every app from main"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Where the layers touch",
+      "items": [
+        "Omni requests its machines from Proxmox by machine class",
+        "Talos pulls Cilium, Argo CD and talos-ccm from the bootstrap branch on first boot",
+        "From then on Argo CD follows main"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Not drawn",
+      "items": [
+        "Proxmox Backup Server, UPS monitor and Windows VMs of the same fleet",
+        "The dev cluster template, which shares the shape",
+        "Sealed Secrets and the other shared components"
+      ]
+    }
+  ]
+}
