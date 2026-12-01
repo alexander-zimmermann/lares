@@ -35,6 +35,14 @@
           "end_line": 12,
           "label": "Renovate workflow"
         }
+      ],
+      "pos": [
+        40,
+        70
+      ],
+      "size": [
+        220,
+        64
       ]
     },
     {
@@ -56,6 +64,14 @@
           "end_line": 53,
           "label": "Render and publish"
         }
+      ],
+      "pos": [
+        40,
+        300
+      ],
+      "size": [
+        220,
+        64
       ]
     },
     {
@@ -77,6 +93,14 @@
           "end_line": 20,
           "label": "VM fleet"
         }
+      ],
+      "pos": [
+        450,
+        70
+      ],
+      "size": [
+        250,
+        64
       ]
     },
     {
@@ -98,6 +122,14 @@
           "end_line": 20,
           "label": "Backup VM (PBS)"
         }
+      ],
+      "pos": [
+        870,
+        70
+      ],
+      "size": [
+        280,
+        64
       ]
     },
     {
@@ -119,6 +151,14 @@
           "end_line": 20,
           "label": "Machine class, auto-provisioned"
         }
+      ],
+      "pos": [
+        870,
+        300
+      ],
+      "size": [
+        280,
+        64
       ]
     },
     {
@@ -146,6 +186,14 @@
           "end_line": 8,
           "label": "Day-zero manifests"
         }
+      ],
+      "pos": [
+        450,
+        300
+      ],
+      "size": [
+        250,
+        64
       ]
     },
     {
@@ -173,6 +221,14 @@
           "end_line": 43,
           "label": "Automated sync"
         }
+      ],
+      "pos": [
+        450,
+        530
+      ],
+      "size": [
+        250,
+        64
       ]
     },
     {
@@ -188,6 +244,14 @@
           "end_line": 39,
           "label": "One Application per folder"
         }
+      ],
+      "pos": [
+        870,
+        530
+      ],
+      "size": [
+        280,
+        64
       ]
     }
   ],
