@@ -315,9 +315,22 @@ collectors:
               endpoint = "0.0.0.0:4317"
           }
           output {
-              metrics = [otelcol.processor.batch.ingress.input]
+              metrics = [otelcol.processor.filter.rustfs.input]
               // Traces skip the batch below: the tempo destination brings its own chain
               traces  = [otelcol.processor.attributes.tempo.input]
+          }
+      }
+
+      // Of RustFS only what the alerts read (drive, memory, scanner, system) and the state of the store (bucket, cluster) passes
+      otelcol.processor.filter "rustfs" {
+          error_mode = "ignore"
+          metrics {
+              metric = [
+                  `resource.attributes["service.name"] == "RustFS" and not IsMatch(name, "^rustfs_(bucket|cluster|drive|memory|scanner|system)_")`,
+              ]
+          }
+          output {
+              metrics = [otelcol.processor.batch.ingress.input]
           }
       }
 
