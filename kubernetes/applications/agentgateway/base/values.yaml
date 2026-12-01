@@ -51,6 +51,9 @@ config:
   config:
     logging:
       format: json
+    # The person in every access log line (agentgateway.user), as enduser.id in the trace
+    standardAttributes:
+      user: default(apiKey.enduser_id, jwt.preferred_username)
   gateways:
     ui:
       port: 4000
