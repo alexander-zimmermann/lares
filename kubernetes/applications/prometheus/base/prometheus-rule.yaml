@@ -238,6 +238,30 @@ spec:
             summary: "CNPG WAL archiving of {{ $labels.job }} failing"
             description: "{{ $labels.pod }} has failed to archive WAL for more than 15 minutes without a single success. WAL piles up on the WAL volume until archiving works again; on a cluster with a backup, point-in-time recovery has a gap from the last archived file on."
 
+    - name: timescaledb-alerts
+      rules:
+        - alert: TimescaleDBJobFailing
+          # Three intervals without a success; the scheduler backs off a failing job, so its error count alone undercounts.
+          expr: |
+            (time() - max by (job_id, job_name) (cnpg_timescaledb_jobs_last_success_timestamp_seconds))
+              > 3 * max by (job_id, job_name) (cnpg_timescaledb_jobs_schedule_interval_seconds)
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "TimescaleDB job {{ $labels.job_name }} failing"
+            description: "{{ $labels.job_name }} on timescaledb-db has not finished without an error for {{ $value | humanizeDuration }}, more than three of its intervals. A refresh policy behind means the detection and Grafana read stale hourly aggregates; a columnstore or retention policy behind means the data volume grows. Read the error in timescaledb_information.job_history; CALL run_job(<id>) runs the job once by hand."
+
+        - alert: TimescaleDBJobMetricsAbsent
+          # The exporter drops a failing custom query silently, which would blind the rule above.
+          expr: absent(cnpg_timescaledb_jobs_last_success_timestamp_seconds)
+          for: 2h
+          labels:
+            severity: warning
+          annotations:
+            summary: "TimescaleDB job metrics absent"
+            description: "cnpg_timescaledb_jobs_last_success_timestamp_seconds has not been scraped for 2h, so TimescaleDBJobFailing is blind. Check the exporter log of the timescaledb-db primary for the timescaledb_jobs query."
+
     - name: longhorn-backup-alerts
       rules:
         - alert: LonghornBackupStale
