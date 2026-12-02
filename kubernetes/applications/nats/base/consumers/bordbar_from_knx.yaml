@@ -1,14 +1,18 @@
 # Durable consumer for the redpanda-connect bordbar_from_knx pipeline.
 #
-#   knx.4.2.61 Ein/Aus         (1.001)
-#   knx.4.2.63 Helligkeit      (1.017 button, only 1 acts)
-#   knx.4.2.64 Farbe           (1.017 button, only 1 acts)
-#   knx.4.2.65 Modus           (1.017 button, only 1 acts)
-#   knx.4.2.66 Geschwindigkeit (1.017 button, only 1 acts)
-#   knx.4.2.67 Reset           (1.015, only 1 acts)
+#   knx.0.0.111 Alles-Aus EG         (1.001, switches like Ein/Aus)
+#   knx.0.0.181 Alles-Aus Gebäude    (1.001, switches like Ein/Aus)
+#   knx.0.0.221 Alles-Aus Anwesen    (1.001, switches like Ein/Aus)
+#   knx.0.2.61  Alles-Aus Wohnzimmer (1.001, switches like Ein/Aus)
+#   knx.4.2.61  Ein/Aus              (1.001)
+#   knx.4.2.63  Helligkeit           (1.017 button, only 1 acts)
+#   knx.4.2.64  Farbe                (1.017 button, only 1 acts)
+#   knx.4.2.65  Modus                (1.017 button, only 1 acts)
+#   knx.4.2.66  Geschwindigkeit      (1.017 button, only 1 acts)
+#   knx.4.2.67  Reset                (1.015, only 1 acts)
 #
-# The Bordbar command GAs, written by Basalte. 4/2/62 and 4/2/68 are status GAs
-# driven the other way by the writer rules.
+# The Bordbar command GAs, written by Basalte, and the Alles-Aus above it.
+# 4/2/62 and 4/2/68 are status GAs driven the other way by the writer rules.
 apiVersion: jetstream.nats.io/v1beta2
 kind: Consumer
 metadata:
@@ -18,6 +22,10 @@ spec:
   streamName: KNX
   durableName: redpanda-connect-bordbar-from-knx
   filterSubjects:
+    - knx.0.0.111
+    - knx.0.0.181
+    - knx.0.0.221
+    - knx.0.2.61
     - knx.4.2.61
     - knx.4.2.63
     - knx.4.2.64
