@@ -4,6 +4,6 @@
 # from the catalog, so the next publish must go above the last one handed
 # out — the ETS export only knows which version is installed.
 Basalte Core S4: 25
-KNX-NATS-Bridge: 20
+KNX-NATS-Bridge: 21
 Node-Red: 20
 Telenot Interface KNX 400 IP: 16
