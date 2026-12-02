@@ -17,6 +17,8 @@ The workflow [`cd-diagrams.yaml`](../../.github/workflows/cd-diagrams.yaml) rend
 - `https://alexander-zimmermann.github.io/lares/<name>.html` — interactive: click a node for its explanation and the cited source lines
 - `https://alexander-zimmermann.github.io/lares/<name>-light.svg` and `<name>-dark.svg` — the pictures the READMEs embed
 
+A README on github.com cannot open a page as an overlay, so every interactive page gets a close button in its toolbar instead. It comes from [`close-button.html`](close-button.html), which the workflow adds after rendering: opened from GitHub it goes back to where the reader was, otherwise to this repository's README.
+
 Every node cites the lines it was drawn from, at the commit pinned in `meta.repository.revision`. The build fails when a cited line does not exist at that commit.
 
 ## Changing a diagram

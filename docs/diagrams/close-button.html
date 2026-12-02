@@ -1,0 +1,20 @@
+<!-- Close button, added to every rendered page by cd-diagrams.yaml -->
+<script>
+  (function () {
+    var button = document.createElement('button');
+    button.id = 'btn-close';
+    button.type = 'button';
+    button.title = 'Close';
+    button.setAttribute('aria-label', 'Close diagram');
+    button.textContent = '✕';
+    button.addEventListener('click', function () {
+      // Opened from GitHub: going back keeps the README where the reader left it
+      if (document.referrer.indexOf('https://github.com/') === 0 && history.length > 1) {
+        history.back();
+      } else {
+        location.href = 'https://github.com/alexander-zimmermann/lares#readme';
+      }
+    });
+    document.querySelector('.toolbar').appendChild(button);
+  })();
+</script>
