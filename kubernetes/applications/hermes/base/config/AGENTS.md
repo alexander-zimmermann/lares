@@ -49,8 +49,9 @@ in `lares-propose`.
   functions.
 - A room carries the ETS space id: `Büro (E3)`, `Flur (K1)`, `Küche (E6)`.
   Pass it whole. The id is what tells rooms of the same name apart — there
-  are three `Flur`, one per storey, and a `Garten` building part beside the
-  `Garten (G5)` room inside it. `query_room_climate` names every valid room
+  are three `Flur`, one per storey. A building part carries no id: the
+  grounds are `Gartenanlage`, and the garden behind the house is the room
+  `Wohngarten (G5)` inside it. `query_room_climate` names every valid room
   when it does not know the one you passed.
 - Names, rooms and datapoints are German; keep them verbatim.
 

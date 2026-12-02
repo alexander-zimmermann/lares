@@ -169,11 +169,11 @@
 0/0/203:
   dpt: '1.011'
   function: Allgemein
-  name: Allgemein.Zentral.Garten.Beleuchtung-Status
-  room: Garten
+  name: Allgemein.Zentral.Gartenanlage.Beleuchtung-Status
+  room: Gartenanlage
   space_path:
   - Anwesen
-  - Garten
+  - Gartenanlage
   writable: true
 0/0/220:
   dpt: '17.001'
@@ -1293,7 +1293,7 @@
   room: Vorgarten (G1)
   space_path:
   - Anwesen
-  - Garten
+  - Gartenanlage
   - Vorgarten (G1)
   writable: false
 0/6/20:
@@ -1303,7 +1303,7 @@
   room: Eingang (G2)
   space_path:
   - Anwesen
-  - Garten
+  - Gartenanlage
   - Eingang (G2)
   writable: true
 0/6/21:
@@ -1313,7 +1313,7 @@
   room: Eingang (G2)
   space_path:
   - Anwesen
-  - Garten
+  - Gartenanlage
   - Eingang (G2)
   writable: true
 0/6/22:
@@ -1323,7 +1323,7 @@
   room: Eingang (G2)
   space_path:
   - Anwesen
-  - Garten
+  - Gartenanlage
   - Eingang (G2)
   writable: false
 0/6/23:
@@ -1333,48 +1333,48 @@
   room: Eingang (G2)
   space_path:
   - Anwesen
-  - Garten
+  - Gartenanlage
   - Eingang (G2)
   writable: false
 0/6/40:
   dpt: '17.001'
   function: Allgemein
-  name: Allgemein.G.Garten.Szenen
-  room: Garten (G5)
+  name: Allgemein.G.Wohngarten.Szenen
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: true
 0/6/41:
   dpt: '1.001'
   function: Allgemein
-  name: Allgemein.G.Garten.Alles-Aus
-  room: Garten (G5)
+  name: Allgemein.G.Wohngarten.Alles-Aus
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: true
 0/6/42:
   dpt: '1.001'
   function: Allgemein
-  name: Allgemein.G.Garten.Alles-Aus-Trigger
-  room: Garten (G5)
+  name: Allgemein.G.Wohngarten.Alles-Aus-Trigger
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: false
 0/6/43:
   dpt: '1.011'
   function: Allgemein
-  name: Allgemein.G.Garten.Beleuchtung-Status
-  room: Garten (G5)
+  name: Allgemein.G.Wohngarten.Beleuchtung-Status
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: false
 10/0/100:
   dpt: '1.011'
@@ -3919,7 +3919,7 @@
   room: Eingang (G2)
   space_path:
   - Anwesen
-  - Garten
+  - Gartenanlage
   - Eingang (G2)
   writable: false
 14/3/42:
@@ -3929,7 +3929,7 @@
   room: Eingang (G2)
   space_path:
   - Anwesen
-  - Garten
+  - Gartenanlage
   - Eingang (G2)
   writable: false
 14/3/43:
@@ -3939,7 +3939,7 @@
   room: Eingang (G2)
   space_path:
   - Anwesen
-  - Garten
+  - Gartenanlage
   - Eingang (G2)
   writable: false
 14/3/44:
@@ -3949,7 +3949,7 @@
   room: Eingang (G2)
   space_path:
   - Anwesen
-  - Garten
+  - Gartenanlage
   - Eingang (G2)
   writable: false
 14/3/45:
@@ -3959,7 +3959,7 @@
   room: Eingang (G2)
   space_path:
   - Anwesen
-  - Garten
+  - Gartenanlage
   - Eingang (G2)
   writable: false
 14/3/46:
@@ -3969,7 +3969,7 @@
   room: Eingang (G2)
   space_path:
   - Anwesen
-  - Garten
+  - Gartenanlage
   - Eingang (G2)
   writable: false
 14/3/47:
@@ -3979,7 +3979,7 @@
   room: Eingang (G2)
   space_path:
   - Anwesen
-  - Garten
+  - Gartenanlage
   - Eingang (G2)
   writable: false
 14/3/48:
@@ -3989,7 +3989,7 @@
   room: Eingang (G2)
   space_path:
   - Anwesen
-  - Garten
+  - Gartenanlage
   - Eingang (G2)
   writable: false
 14/3/49:
@@ -3999,7 +3999,7 @@
   room: Eingang (G2)
   space_path:
   - Anwesen
-  - Garten
+  - Gartenanlage
   - Eingang (G2)
   writable: false
 14/3/5:
@@ -4020,7 +4020,7 @@
   room: Eingang (G2)
   space_path:
   - Anwesen
-  - Garten
+  - Gartenanlage
   - Eingang (G2)
   writable: false
 14/3/51:
@@ -4030,7 +4030,7 @@
   room: Eingang (G2)
   space_path:
   - Anwesen
-  - Garten
+  - Gartenanlage
   - Eingang (G2)
   writable: false
 14/3/52:
@@ -4040,7 +4040,7 @@
   room: Eingang (G2)
   space_path:
   - Anwesen
-  - Garten
+  - Gartenanlage
   - Eingang (G2)
   writable: false
 14/3/53:
@@ -4050,7 +4050,7 @@
   room: Eingang (G2)
   space_path:
   - Anwesen
-  - Garten
+  - Gartenanlage
   - Eingang (G2)
   writable: false
 14/3/54:
@@ -4060,7 +4060,7 @@
   room: Eingang (G2)
   space_path:
   - Anwesen
-  - Garten
+  - Gartenanlage
   - Eingang (G2)
   writable: false
 14/3/6:
@@ -11770,332 +11770,332 @@
 2/6/0:
   dpt: '1.001'
   function: Schalten
-  name: Schalten.G.Garten.K1-L1.Steckdose.Sperren
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K1-L1.Steckdose.Sperren
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: true
 2/6/1:
   dpt: '1.001'
   function: Schalten
-  name: Schalten.G.Garten.K1-L1.Steckdose.Ein/Aus
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K1-L1.Steckdose.Ein/Aus
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: true
 2/6/10:
   dpt: '1.001'
   function: Schalten
-  name: Schalten.G.Garten.K1-L2.Steckdose.Sperren
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K1-L2.Steckdose.Sperren
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: true
 2/6/100:
   dpt: '1.001'
   function: Schalten
-  name: Schalten.G.Garten.K3-L5.Steckdose.Sperren
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K3-L5.Steckdose.Sperren
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: true
 2/6/101:
   dpt: '1.001'
   function: Schalten
-  name: Schalten.G.Garten.K3-L5.Steckdose.Ein/Aus
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K3-L5.Steckdose.Ein/Aus
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: true
 2/6/102:
   dpt: '1.011'
   function: Schalten
-  name: Schalten.G.Garten.K3-L5.Steckdose.Ein/Aus-Status
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K3-L5.Steckdose.Ein/Aus-Status
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: false
 2/6/11:
   dpt: '1.001'
   function: Schalten
-  name: Schalten.G.Garten.K1-L2.Steckdose.Ein/Aus
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K1-L2.Steckdose.Ein/Aus
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: true
 2/6/12:
   dpt: '1.011'
   function: Schalten
-  name: Schalten.G.Garten.K1-L2.Steckdose.Ein/Aus-Status
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K1-L2.Steckdose.Ein/Aus-Status
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: false
 2/6/2:
   dpt: '1.011'
   function: Schalten
-  name: Schalten.G.Garten.K1-L1.Steckdose.Ein/Aus-Status
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K1-L1.Steckdose.Ein/Aus-Status
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: false
 2/6/20:
   dpt: '1.001'
   function: Schalten
-  name: Schalten.G.Garten.K1-L3.Steckdose.Sperren
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K1-L3.Steckdose.Sperren
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: true
 2/6/21:
   dpt: '1.001'
   function: Schalten
-  name: Schalten.G.Garten.K1-L3.Steckdose.Ein/Aus
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K1-L3.Steckdose.Ein/Aus
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: true
 2/6/22:
   dpt: '1.011'
   function: Schalten
-  name: Schalten.G.Garten.K1-L3.Steckdose.Ein/Aus-Status
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K1-L3.Steckdose.Ein/Aus-Status
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: false
 2/6/30:
   dpt: '1.001'
   function: Schalten
-  name: Schalten.G.Garten.K2-L1.Steckdose.Sperren
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K2-L1.Steckdose.Sperren
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: true
 2/6/31:
   dpt: '1.001'
   function: Schalten
-  name: Schalten.G.Garten.K2-L1.Steckdose.Ein/Aus
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K2-L1.Steckdose.Ein/Aus
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: true
 2/6/32:
   dpt: '1.011'
   function: Schalten
-  name: Schalten.G.Garten.K2-L1.Steckdose.Ein/Aus-Status
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K2-L1.Steckdose.Ein/Aus-Status
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: false
 2/6/40:
   dpt: '1.001'
   function: Schalten
-  name: Schalten.G.Garten.K2-L2.Steckdose.Sperren
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K2-L2.Steckdose.Sperren
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: true
 2/6/41:
   dpt: '1.001'
   function: Schalten
-  name: Schalten.G.Garten.K2-L2.Steckdose.Ein/Aus
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K2-L2.Steckdose.Ein/Aus
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: true
 2/6/42:
   dpt: '1.011'
   function: Schalten
-  name: Schalten.G.Garten.K2-L2.Steckdose.Ein/Aus-Status
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K2-L2.Steckdose.Ein/Aus-Status
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: false
 2/6/50:
   dpt: '1.001'
   function: Schalten
-  name: Schalten.G.Garten.K2-L3.Steckdose.Sperren
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K2-L3.Steckdose.Sperren
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: true
 2/6/51:
   dpt: '1.001'
   function: Schalten
-  name: Schalten.G.Garten.K2-L3.Steckdose.Ein/Aus
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K2-L3.Steckdose.Ein/Aus
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: true
 2/6/52:
   dpt: '1.011'
   function: Schalten
-  name: Schalten.G.Garten.K2-L3.Steckdose.Ein/Aus-Status
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K2-L3.Steckdose.Ein/Aus-Status
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: false
 2/6/60:
   dpt: '1.001'
   function: Schalten
-  name: Schalten.G.Garten.K3-L1.Steckdose.Sperren
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K3-L1.Steckdose.Sperren
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: true
 2/6/61:
   dpt: '1.001'
   function: Schalten
-  name: Schalten.G.Garten.K3-L1.Steckdose.Ein/Aus
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K3-L1.Steckdose.Ein/Aus
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: true
 2/6/62:
   dpt: '1.011'
   function: Schalten
-  name: Schalten.G.Garten.K3-L1.Steckdose.Ein/Aus-Status
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K3-L1.Steckdose.Ein/Aus-Status
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: false
 2/6/70:
   dpt: '1.001'
   function: Schalten
-  name: Schalten.G.Garten.K3-L2.Steckdose.Sperren
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K3-L2.Steckdose.Sperren
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: true
 2/6/71:
   dpt: '1.001'
   function: Schalten
-  name: Schalten.G.Garten.K3-L2.Steckdose.Ein/Aus
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K3-L2.Steckdose.Ein/Aus
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: true
 2/6/72:
   dpt: '1.011'
   function: Schalten
-  name: Schalten.G.Garten.K3-L2.Steckdose.Ein/Aus-Status
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K3-L2.Steckdose.Ein/Aus-Status
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: false
 2/6/80:
   dpt: '1.001'
   function: Schalten
-  name: Schalten.G.Garten.K3-L3.Steckdose.Sperren
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K3-L3.Steckdose.Sperren
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: true
 2/6/81:
   dpt: '1.001'
   function: Schalten
-  name: Schalten.G.Garten.K3-L3.Steckdose.Ein/Aus
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K3-L3.Steckdose.Ein/Aus
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: true
 2/6/82:
   dpt: '1.011'
   function: Schalten
-  name: Schalten.G.Garten.K3-L3.Steckdose.Ein/Aus-Status
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K3-L3.Steckdose.Ein/Aus-Status
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: false
 2/6/90:
   dpt: '1.001'
   function: Schalten
-  name: Schalten.G.Garten.K3-L4.Steckdose.Sperren
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K3-L4.Steckdose.Sperren
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: true
 2/6/91:
   dpt: '1.001'
   function: Schalten
-  name: Schalten.G.Garten.K3-L4.Steckdose.Ein/Aus
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K3-L4.Steckdose.Ein/Aus
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: true
 2/6/92:
   dpt: '1.011'
   function: Schalten
-  name: Schalten.G.Garten.K3-L4.Steckdose.Ein/Aus-Status
-  room: Garten (G5)
+  name: Schalten.G.Wohngarten.K3-L4.Steckdose.Ein/Aus-Status
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: false
 3/0/0:
   dpt: '1.001'
@@ -12247,11 +12247,11 @@
 3/0/200:
   dpt: '1.001'
   function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.Garten.Ein/Aus
-  room: Garten
+  name: Beleuchtung.Gebäude.Zentral.Gartenanlage.Ein/Aus
+  room: Gartenanlage
   space_path:
   - Anwesen
-  - Garten
+  - Gartenanlage
   writable: true
 3/0/22:
   dpt: '1.001'
@@ -12427,18 +12427,18 @@
   room: Eingang (G2)
   space_path:
   - Anwesen
-  - Garten
+  - Gartenanlage
   - Eingang (G2)
   writable: true
 3/0/52:
   dpt: '1.001'
   function: Beleuchtung
-  name: Beleuchtung.Gebäude.Zentral.G.Garten.Ein/Aus
-  room: Garten (G5)
+  name: Beleuchtung.Gebäude.Zentral.G.Wohngarten.Ein/Aus
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: true
 3/0/6:
   dpt: '1.001'
@@ -16737,7 +16737,7 @@
   room: Eingang (G2)
   space_path:
   - Anwesen
-  - Garten
+  - Gartenanlage
   - Eingang (G2)
   writable: true
 3/6/21:
@@ -16747,7 +16747,7 @@
   room: Eingang (G2)
   space_path:
   - Anwesen
-  - Garten
+  - Gartenanlage
   - Eingang (G2)
   writable: true
 3/6/22:
@@ -16757,7 +16757,7 @@
   room: Eingang (G2)
   space_path:
   - Anwesen
-  - Garten
+  - Gartenanlage
   - Eingang (G2)
   writable: false
 3/6/23:
@@ -16767,7 +16767,7 @@
   room: Eingang (G2)
   space_path:
   - Anwesen
-  - Garten
+  - Gartenanlage
   - Eingang (G2)
   writable: true
 3/6/24:
@@ -16777,7 +16777,7 @@
   room: Eingang (G2)
   space_path:
   - Anwesen
-  - Garten
+  - Gartenanlage
   - Eingang (G2)
   writable: true
 3/6/25:
@@ -16787,68 +16787,68 @@
   room: Eingang (G2)
   space_path:
   - Anwesen
-  - Garten
+  - Gartenanlage
   - Eingang (G2)
   writable: false
 3/6/30:
   dpt: '1.003'
   function: Beleuchtung
-  name: Beleuchtung.Gebäude.G.Garten.Hochbeet.Poller.Sperren
-  room: Garten (G5)
+  name: Beleuchtung.Gebäude.G.Wohngarten.Hochbeet.Poller.Sperren
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: true
 3/6/31:
   dpt: '1.001'
   function: Beleuchtung
-  name: Beleuchtung.Gebäude.G.Garten.Hochbeet.Poller.Ein/Aus
-  room: Garten (G5)
+  name: Beleuchtung.Gebäude.G.Wohngarten.Hochbeet.Poller.Ein/Aus
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: true
 3/6/32:
   dpt: '1.011'
   function: Beleuchtung
-  name: Beleuchtung.Gebäude.G.Garten.Hochbeet.Poller.Ein/Aus-Status
-  room: Garten (G5)
+  name: Beleuchtung.Gebäude.G.Wohngarten.Hochbeet.Poller.Ein/Aus-Status
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: false
 3/6/33:
   dpt: '3.007'
   function: Beleuchtung
-  name: Beleuchtung.Gebäude.G.Garten.Hochbeet.Poller.Dimmen-Relativ
-  room: Garten (G5)
+  name: Beleuchtung.Gebäude.G.Wohngarten.Hochbeet.Poller.Dimmen-Relativ
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: true
 3/6/34:
   dpt: '5.001'
   function: Beleuchtung
-  name: Beleuchtung.Gebäude.G.Garten.Hochbeet.Poller.Dimmen-Absolut
-  room: Garten (G5)
+  name: Beleuchtung.Gebäude.G.Wohngarten.Hochbeet.Poller.Dimmen-Absolut
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: true
 3/6/35:
   dpt: '5.001'
   function: Beleuchtung
-  name: Beleuchtung.Gebäude.G.Garten.Hochbeet.Poller.Dimmen-Status
-  room: Garten (G5)
+  name: Beleuchtung.Gebäude.G.Wohngarten.Hochbeet.Poller.Dimmen-Status
+  room: Wohngarten (G5)
   space_path:
   - Anwesen
-  - Garten
-  - Garten (G5)
+  - Gartenanlage
+  - Wohngarten (G5)
   writable: false
 4/0/250:
   dpt: '5.010'
