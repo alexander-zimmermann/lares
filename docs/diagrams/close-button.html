@@ -1,12 +1,22 @@
 <!-- Close button, added to every rendered page by cd-diagrams.yaml -->
+<style>
+  /* Same capsule as Archify draws around its Code Analysis button */
+  #btn-close { padding-inline: 0.75rem; color: var(--text); }
+  #btn-close::before {
+    inset: 0.25rem 0;
+    border: 1px solid color-mix(in srgb, var(--panel-border) 85%, transparent);
+    border-radius: 0.6875rem;
+    background: color-mix(in srgb, var(--panel) 78%, transparent);
+  }
+  #btn-close:hover::before { background: color-mix(in srgb, var(--text) 6%, var(--panel)); }
+</style>
 <script>
   (function () {
     var button = document.createElement('button');
     button.id = 'btn-close';
     button.type = 'button';
-    button.title = 'Close';
-    button.setAttribute('aria-label', 'Close diagram');
-    button.textContent = '✕';
+    button.title = 'Close diagram';
+    button.innerHTML = '<span aria-hidden="true">&#10005;</span>Close';
     button.addEventListener('click', function () {
       // Opened from GitHub: going back keeps the README where the reader left it
       if (document.referrer.indexOf('https://github.com/') === 0 && history.length > 1) {
