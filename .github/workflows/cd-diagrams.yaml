@@ -52,6 +52,9 @@ jobs:
             echo "::group::$name ($type)"
             archify validate "$type" "$src" --repo-root .
             archify render "$type" "$src" "_site/$name.html" --repo-root .
+            # Archify has no close button; ours hangs on its toolbar, so the toolbar must exist
+            grep -q 'class="toolbar"' "_site/$name.html" || { echo "::error::$name.html has no toolbar for the close button"; exit 1; }
+            sed -i '/<\/body>/e cat docs/diagrams/close-button.html' "_site/$name.html"
             archify export-svg "$type" "$src" "_site/$name" --theme both --repo-root .
             echo "::endgroup::"
           done
