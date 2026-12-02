@@ -156,7 +156,7 @@
   space_path:
   - Anwesen
   - Gebäude
-  writable: false
+  writable: true
 0/0/183:
   dpt: '1.011'
   function: Allgemein
