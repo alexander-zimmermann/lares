@@ -13,6 +13,8 @@ spec:
   type: rw
 
   pgbouncer:
+    # Holds the writers while ALTER EXTENSION timescaledb UPDATE runs (#3159); removed right after
+    paused: true
     poolMode: transaction
     parameters:
       max_client_conn: "200"
