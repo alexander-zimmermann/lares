@@ -1422,6 +1422,14 @@
   space_path:
   - Anwesen
   writable: false
+10/0/253:
+  dpt: '5.010'
+  function: Diagnose
+  name: Sicherheit.Zentral.Diagnose.Konsistenz-Anomalie
+  room: Anwesen
+  space_path:
+  - Anwesen
+  writable: false
 10/1/1:
   dpt: '1.019'
   function: Sicherheit

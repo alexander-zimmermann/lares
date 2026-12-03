@@ -551,6 +551,24 @@ faults:
       # One house-wide severity address in the central Diagnose block.
       ga: "0/0/253"
 
+  - name: window_status_consistency
+    sentence: "Ein Fenster-/Türstatus einer Etage widerspricht seit mindestens
+      2 h den Kontakten darunter: er meldet offen, während alle zu sind, oder
+      zu, während einer offen ist — Basalte hat eine Änderung verpasst."
+    unit: "× der erlaubten Dauer"
+    kind: consistency
+    parameters:
+      # Back-test 2025-12-03 → 2026-12-02: 3 episodes, each a real miss during the ETS rebuilds of May/June (#3157).
+      min_hours: 2
+    roles:
+      # Basalte's KG/EG/OG statuses; space_path pairs each with the contacts beneath it.
+      summary: "Sicherheit.Zentral.%.Fenster/Tür.Offen-Status"
+      # The dot keeps Stellung-Geöffnet-Status out; Basalte's floor blocks do not read it.
+      members: "Sicherheit.%.Geöffnet-Status"
+    target:
+      # One house-wide severity address in the central Diagnose block.
+      ga: "10/0/253"
+
   # External faults: Basalte detects, writes the severity to the fault
   # address and delivers push/e-mail itself; the engine reads the writes
   # back from its per-fault cursor and records episodes — a fault's first
