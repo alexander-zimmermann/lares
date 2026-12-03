@@ -2,8 +2,8 @@
 # energy balance (lares-diagnostics-engine cronjobs).
 
 mappings:
-  # SolarEdge PV (15/4: A=0..10 site-level, B=20..24 Wechselrichter 1, C=50..56
-  # Batterie, D=40..44 Wechselrichter 2; E=60..65 Bilanz via
+  # SolarEdge PV (15/4: A=0..10 site-level, B=20..24 Wechselrichter-West,
+  # C=50..56 Batterie, D=40..44 Wechselrichter-Ost; E=60..65 Bilanz via
   # lares-diagnostics-engine energy.pv.* below, F=70..73 Prognose, 10 via Basalte).
   #
   # The site-level grid/consumer powers (15/4/0 Netz-Leistung, 2 Netzbezug,
@@ -16,27 +16,27 @@ mappings:
     ga: "15/4/20"
     dpt: "14.056"
     payload_path: "$.pv_production"
-    description: "Versorgungstechnik.Photovoltaik.Wechselrichter-1.Leistung"
+    description: "Versorgungstechnik.Photovoltaik.Wechselrichter-West.Leistung"
     min_delta: 25 # W
     min_delta_pct: 2
   - subject: "solaredge-1.modbus.inverter"
     ga: "15/4/22"
     dpt: "9.001"
     payload_path: "$.temperature"
-    description: "Versorgungstechnik.Photovoltaik.Wechselrichter-1.Temperatur"
+    description: "Versorgungstechnik.Photovoltaik.Wechselrichter-West.Temperatur"
     min_delta: 0.5 # °C
   - subject: "solaredge-2.powerflow"
     ga: "15/4/40"
     dpt: "14.056"
     payload_path: "$.pv_production"
-    description: "Versorgungstechnik.Photovoltaik.Wechselrichter-2.Leistung"
+    description: "Versorgungstechnik.Photovoltaik.Wechselrichter-Ost.Leistung"
     min_delta: 25 # W
     min_delta_pct: 2
   - subject: "solaredge-2.modbus.inverter"
     ga: "15/4/42"
     dpt: "9.001"
     payload_path: "$.temperature"
-    description: "Versorgungstechnik.Photovoltaik.Wechselrichter-2.Temperatur"
+    description: "Versorgungstechnik.Photovoltaik.Wechselrichter-Ost.Temperatur"
     min_delta: 0.5 # °C
   # Batterie (15/4/51..55) — dormant until the battery is online; until then the
   # solaredge-1.powerflow battery.* / consumer.used_battery_production fields are
