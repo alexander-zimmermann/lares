@@ -5424,7 +5424,7 @@
 15/4/20:
   dpt: '14.056'
   function: Versorgungstechnik
-  name: Versorgungstechnik.Photovoltaik.Wechselrichter-1.Leistung
+  name: Versorgungstechnik.Photovoltaik.Wechselrichter-West.Leistung
   room: Technikraum (K3)
   space_path:
   - Anwesen
@@ -5435,7 +5435,7 @@
 15/4/21:
   dpt: '5.010'
   function: Versorgungstechnik
-  name: Versorgungstechnik.Photovoltaik.Wechselrichter-1.Leistung-Anomalie
+  name: Versorgungstechnik.Photovoltaik.Wechselrichter-West.Leistung-Anomalie
   room: Technikraum (K3)
   space_path:
   - Anwesen
@@ -5446,7 +5446,7 @@
 15/4/22:
   dpt: '9.001'
   function: Versorgungstechnik
-  name: Versorgungstechnik.Photovoltaik.Wechselrichter-1.Temperatur
+  name: Versorgungstechnik.Photovoltaik.Wechselrichter-West.Temperatur
   room: Technikraum (K3)
   space_path:
   - Anwesen
@@ -5457,7 +5457,7 @@
 15/4/23:
   dpt: '5.010'
   function: Versorgungstechnik
-  name: Versorgungstechnik.Photovoltaik.Wechselrichter-1.Temperatur-Anomalie
+  name: Versorgungstechnik.Photovoltaik.Wechselrichter-West.Temperatur-Anomalie
   room: Technikraum (K3)
   space_path:
   - Anwesen
@@ -5490,7 +5490,7 @@
 15/4/40:
   dpt: '14.056'
   function: Versorgungstechnik
-  name: Versorgungstechnik.Photovoltaik.Wechselrichter-2.Leistung
+  name: Versorgungstechnik.Photovoltaik.Wechselrichter-Ost.Leistung
   room: Technikraum (K3)
   space_path:
   - Anwesen
@@ -5501,7 +5501,7 @@
 15/4/41:
   dpt: '5.010'
   function: Versorgungstechnik
-  name: Versorgungstechnik.Photovoltaik.Wechselrichter-2.Leistung-Anomalie
+  name: Versorgungstechnik.Photovoltaik.Wechselrichter-Ost.Leistung-Anomalie
   room: Technikraum (K3)
   space_path:
   - Anwesen
@@ -5512,7 +5512,7 @@
 15/4/42:
   dpt: '9.001'
   function: Versorgungstechnik
-  name: Versorgungstechnik.Photovoltaik.Wechselrichter-2.Temperatur
+  name: Versorgungstechnik.Photovoltaik.Wechselrichter-Ost.Temperatur
   room: Technikraum (K3)
   space_path:
   - Anwesen
@@ -5523,7 +5523,7 @@
 15/4/43:
   dpt: '5.010'
   function: Versorgungstechnik
-  name: Versorgungstechnik.Photovoltaik.Wechselrichter-2.Temperatur-Anomalie
+  name: Versorgungstechnik.Photovoltaik.Wechselrichter-Ost.Temperatur-Anomalie
   room: Technikraum (K3)
   space_path:
   - Anwesen
