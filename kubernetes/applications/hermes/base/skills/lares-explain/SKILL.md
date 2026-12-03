@@ -28,7 +28,7 @@ room or a plant, where steps 2 and 3 fall away (see step 1).
    means the fault was measured on one group address, and steps 2 and 3
    apply. A `channel` of `null` means it was measured on a room or on a
    plant — `fbh_cold` names a room (`eg-buero`), `pv_underperformance` a
-   roof plane (`west`, `ost`) and `heat_recovery_decay` a plant. Then skip steps 2 and 3 and take two
+   roof plane (`west`, `east`) and `heat_recovery_decay` a plant. Then skip steps 2 and 3 and take two
    queries from the per-fault list below instead. Never pass that subject
    to a tool as a `room`: it is the engine's own slug, the catalog spells
    the room differently (`eg-buero` is `Büro (E3)`). `query_room_climate`

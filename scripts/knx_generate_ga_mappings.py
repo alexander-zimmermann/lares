@@ -13,12 +13,14 @@ that describes it, installed at the tag the app manifest deploys:
   descriptor, `knx.yaml`, that says per published field the datapoint name,
   the DPT and the writer behaviour. device × field → the address named
   `<ga_name>.<datapoint>`.
-* `diagnostics` — input: the fault list. The per-device and per-room faults
-  declare a name template, `target.name`, with `{entity}` standing for the
-  entity as the fault's device or room map names it; entity × fault → the
-  address the template renders to. The subject entity is what the engine
-  publishes: the device's channel address, the room's key, slugged with the
-  engine's own function.
+* `diagnostics` — input: the fault list; its planes are read from the
+  site file beside it, `site.yaml`. The
+  per-device, per-room and per-plane faults declare a name template,
+  `target.name`, with `{entity}` standing for the entity as the fault's
+  device or room map names it, or for the plane's catalog name; entity ×
+  fault → the address the template renders to. The subject entity is what
+  the engine publishes: the device's channel address, the room's key, the
+  plane's key, slugged with the engine's own function.
 * `channels` — input: the fault list. The per-main-group faults (one
   address in every main group's Zentral block, named by the suffix in
   TARGET_NAME) and the faults delivering to one declared house-wide
@@ -78,7 +80,7 @@ HEADERS = {
     "dyson": "Dyson Luftreiniger → KNX (dyson-nats-bridge), status feedback per purifier.",
     "diagnostics": (
         "Fault severities → KNX (lares-diagnostics-engine) for the faults whose subject "
-        "carries an entity: one rule per device or room, on the address the fault's "
+        "carries an entity: one rule per device, room or plane, on the address the fault's "
         "name template renders to, plus the faults publishing on their reference's label."
     ),
     "channels": (
@@ -303,6 +305,7 @@ def carries_entity(fault: Any) -> bool:
     return (
         fault.target.per_device
         or fault.target.per_room
+        or fault.target.per_plane
         or fault.name in SUBJECT_CARRIES_REFERENCE
     )
 
@@ -415,18 +418,23 @@ def device_channel(fault: Any, key: str, catalog: Catalog) -> str:
     return hits[0]
 
 
-def per_entity_rules(fault: Any, catalog: Catalog) -> list[Rule]:
-    """One rule per entity of a per-device or per-room fault: the address
-    its name template renders to for that entity. The entities are the keys
-    of the fault's map — its rooms, or for a device fault its declared
-    limits (runtime) or references (drift), whichever it carries."""
+def per_entity_rules(fault: Any, catalog: Catalog, site: Any) -> list[Rule]:
+    """One rule per entity of a per-device, per-room or per-plane fault: the
+    address its name template renders to for that entity. The entities are
+    the keys of the fault's map — its rooms, or for a device fault its
+    declared limits (runtime) or references (drift), whichever it carries —
+    or the site's planes, whose addresses carry the plane's catalog name
+    while the subject carries its key."""
     target = fault.target
     if target.name is None:
         raise SystemExit(
             f"fault {fault.name} delivers {target.form.replace('_', ' ')}, "
             "but declares no target.name template"
         )
-    if target.per_room:
+    key_by_catalog_name = {plane.catalog_name: plane.key for plane in site.planes}
+    if target.per_plane:
+        keys = list(key_by_catalog_name)
+    elif target.per_room:
         keys = [room.match for room in fault.rooms]
     else:
         keys = [limit.match for limit in fault.devices] or [
@@ -445,7 +453,12 @@ def per_entity_rules(fault: Any, catalog: Catalog) -> list[Rule]:
                 f"fault {fault.name}: {name!r} (entity {key!r}) is not in the catalog — "
                 "either it was renamed in ETS or it was never created"
             )
-        entity = device_channel(fault, key, catalog) if target.per_device else key
+        if target.per_device:
+            entity = device_channel(fault, key, catalog)
+        elif target.per_plane:
+            entity = key_by_catalog_name[key]
+        else:
+            entity = key
         rules.append(severity_rule(fault, catalog, catalog.by_name[name], entity))
     print(
         f"{fault.name}: {len(rules)} rules, one per {target.form.removeprefix('per_')}"
@@ -454,13 +467,17 @@ def per_entity_rules(fault: Any, catalog: Catalog) -> list[Rule]:
 
 
 def diagnostics_rules(faults_path: Path, catalog: Catalog) -> list[Rule]:
-    """The faults whose subject carries an entity."""
+    """The faults whose subject carries an entity; the planes come from the
+    site file beside the fault list."""
+    from lares_diagnostics_engine.site import Site
+
+    site = Site.load(faults_path.with_name("site.yaml"))
     rules: list[Rule] = []
     for fault in targeted_faults(faults_path):
         if not carries_entity(fault):
             continue
-        if fault.target.per_device or fault.target.per_room:
-            rules += per_entity_rules(fault, catalog)
+        if fault.target.per_device or fault.target.per_room or fault.target.per_plane:
+            rules += per_entity_rules(fault, catalog, site)
         else:
             if len(fault.references) != 1:
                 raise SystemExit(

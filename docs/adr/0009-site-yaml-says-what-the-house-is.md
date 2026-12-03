@@ -49,9 +49,13 @@ Two reasons carry this:
   `diagnostics:validate-site`); a fault that needs the house, a plane's
   references or the kWp that bounds a day's yield, is cross-checked against
   the site wherever both are loaded.
-- **Plane keys are the site's.** `West` and `Ost` travel unchanged into
-  the references, the database copies, the payloads and the writer rules;
-  the generator reads them from `site.yaml` for the per-plane target form.
+- **Plane keys are the site's.** A plane is keyed by its name on the code
+  side (`West`, `East`), and the key travels unchanged into the
+  references, the database copies, the subjects and the payloads. Where
+  the house's addresses call the plane otherwise, it declares
+  `catalog_name` (`Ost`); the generator reads both from `site.yaml` and
+  renders the per-plane name template with the catalog name, the subject
+  with the key.
 - **Which channel measures a room is a fact about the house.** The room →
   sensor map `fbh_cold` reads belongs to the site; the gap beside each
   room stays the fault's.

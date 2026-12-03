@@ -216,7 +216,7 @@ Two pre-commit hooks write files from a declaration. Edit the declaration, never
   - Reads `lares-agent-trigger/base/config/use-cases.yaml` and `persons.yaml`, and `hermes/base/config/settings.yaml`
   - Writes Hermes's `config/config.yaml`, `profiles/` and `env-template.yaml`, the gateway's `config/routes.values.yaml`, Authentik's `blueprints/persons.yaml` and Open WebUI's `config/connections.values.yaml`
 - **`knx:create-ga-mappings`**: `scripts/knx_generate_ga_mappings.py`
-  - Reads `knx-nats-bridge/base/config/ga-catalog.yaml`, the device bridges' configs and the engine's `faults.yaml`
+  - Reads `knx-nats-bridge/base/config/ga-catalog.yaml`, the device bridges' configs and the engine's `faults.yaml` with the `site.yaml` beside it
   - Writes `knx-nats-bridge/base/ga-mappings/*.yaml`
 
 Each of the three layer directories has its own detailed README:

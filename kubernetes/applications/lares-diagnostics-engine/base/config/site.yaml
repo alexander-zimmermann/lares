@@ -10,17 +10,21 @@ location:
 timezone: Europe/Berlin
 
 pv:
-  # Keyed by the plane's name as the anomaly addresses carry it. Azimuth in
-  # the Open-Meteo convention, the one forecast.solar uses too: 0 south,
-  # negative east, positive west. Which inverter feeds which plane was read
-  # off the hourly curves of 2026-09-15 (inverter 2 peaks 09–11 UTC,
-  # inverter 1 around 15 UTC) and confirmed by the owner. The daily-yield
-  # fault bounds a counter's rise per hour by the plane's kWp.
-  # `ac_limit_kw` is the most the plane's inverter delivers: the hourly
-  # maxima of April to September 2026 stop at 3.69 and 4.02 kW.
+  # Keyed by the plane's name on the code side; `catalog_name` is the
+  # house's word for it, how its addresses name it, where that differs.
+  # Azimuth in the Open-Meteo convention, the one forecast.solar uses too:
+  # 0 south, negative east, positive west. Which inverter feeds which plane
+  # was read off the hourly curves of 2026-09-15 (inverter 2 peaks 09–11
+  # UTC, inverter 1 around 15 UTC) and confirmed by the owner;
+  # `inverter_serial` is that inverter as the SolarEdge portal names it,
+  # which ties a module to its plane. The daily-yield fault bounds a
+  # counter's rise per hour by the plane's kWp. `ac_limit_kw` is the most
+  # the plane's inverter delivers: the hourly maxima of April to September
+  # 2026 stop at 3.69 and 4.02 kW.
   planes:
     West:
       inverter_id: 1
+      inverter_serial: "74198EA5-C0"
       tilt: 17
       azimuth: 129
       kwp: 6.435
@@ -31,8 +35,10 @@ pv:
         - azimuth_from: 55
           azimuth_to: 120
           elevation: 15
-    Ost:
+    East:
+      catalog_name: Ost
       inverter_id: 2
+      inverter_serial: "7503031A-95"
       tilt: 17
       azimuth: -51
       kwp: 6.175

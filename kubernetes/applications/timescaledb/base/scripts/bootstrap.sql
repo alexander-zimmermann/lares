@@ -810,11 +810,10 @@ SELECT add_retention_policy('satellite_radiation', INTERVAL '3 years');
 -- into the database so a panel can join on it. The engine rewrites both at
 -- the start of every detect-faults run and deletes what is no longer
 -- declared; the files in Git stay the truth, never these rows.
--- `pv_planes` is one row per plane of the site; `inverter_serial`
--- stays NULL until the site declares it. `fault_references` is one row per
--- declared reference of a fault: `subject` is the reference's key (a
--- device, a plane), `name` its innermost field (`healthy_ma`, or `jan` …
--- a plane's `performance_ratio`).
+-- `pv_planes` is one row per plane of the site, under the plane's key.
+-- `fault_references` is one row per declared reference of a fault:
+-- `subject` is the reference's key (a device, a plane), `name` its
+-- innermost field (`healthy_ma`, or `jan` … a plane's `performance_ratio`).
 -- Written by lares_diagnostics_engine_rw, read by the read-only roles.
 -- =========================================================
 CREATE TABLE IF NOT EXISTS pv_planes (
