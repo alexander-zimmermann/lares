@@ -264,3 +264,10 @@ mappings:
     description: "Versorgungstechnik.Photovoltaik.Erzeugung-Leistung-Anomalie"
     min_delta: 0
     seed_on_start: true
+  - subject: "fault.window_status_consistency"
+    ga: "10/0/253"
+    dpt: "5.010"
+    payload_path: "$.severity_level"
+    description: "Sicherheit.Zentral.Diagnose.Konsistenz-Anomalie"
+    min_delta: 0
+    seed_on_start: true
