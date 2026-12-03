@@ -136,14 +136,15 @@ tasks:
       The pre-commit hook knx:create-ga-mappings. Write every generated
       GA-mapping file whole, each with its package installed at the deployed
       tag: miele/midea/dyson.yaml from descriptor × address block,
-      diagnostics.yaml and channels.yaml from the fault list's name templates.
+      diagnostics.yaml and channels.yaml from the fault list's name templates
+      (per plane: rendered with each plane's catalog name from the site file).
       Every rule resolves against the catalog by name; a DPT mismatch fails,
       an unnamed field is listed. Then load every file in ga-mappings/ with
       the bridge's loader at its deployed tag — schema, DPTs, the reader-loop
       guard, one writer per address across files — and check every target
       against the catalog. A commit whose generated files this changed stops
       once: add them and commit again.
-      Reads: the catalog, the sidecar configs, faults.yaml, ga-mappings/.
+      Reads: the catalog, the sidecar configs, faults.yaml, site.yaml, ga-mappings/.
       Writes: the generated files in ga-mappings/.
       Needs network (git tags) and a uv that knows Python 3.15.
     vars:

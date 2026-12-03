@@ -527,7 +527,7 @@ faults:
       # Never trailing — a decayed plane would become the normal (ADR 0010).
       West:
         performance_ratio: 0.73
-      Ost:
+      East:
         performance_ratio: 0.73
     target:
       # The writer rule carries fault.pv_underperformance to the PV
