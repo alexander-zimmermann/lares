@@ -10,13 +10,13 @@ mappings:
     ga: "4/2/62"
     dpt: "1.011"
     payload_path: "$.power"
-    description: "Beleuchtung.EG.Wohnzimmer.Bordbar.Ein/Aus-Status"
+    description: "Beleuchtung.Einrichtung.EG.Wohnzimmer.Bordbar.Ein/Aus-Status"
     min_delta: 0 # bool state: write only on change
     seed_on_start: true
   - subject: "bordbar.availability"
     ga: "4/2/68"
     dpt: "1.011"
     payload_path: "$.online"
-    description: "Beleuchtung.EG.Wohnzimmer.Bordbar.Verbindung-Status"
+    description: "Beleuchtung.Einrichtung.EG.Wohnzimmer.Bordbar.Verbindung-Status"
     min_delta: 0 # bool state: write only on change
     seed_on_start: true

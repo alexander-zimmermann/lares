@@ -142,8 +142,9 @@ tasks:
       an unnamed field is listed. Then load every file in ga-mappings/ with
       the bridge's loader at its deployed tag — schema, DPTs, the reader-loop
       guard, one writer per address across files — and check every target
-      against the catalog. A commit whose generated files this changed stops
-      once: add them and commit again.
+      against the catalog, and every description against the catalog name.
+      A commit whose generated files this changed stops once: add them and
+      commit again.
       Reads: the catalog, the sidecar configs, faults.yaml, site.yaml, ga-mappings/.
       Writes: the generated files in ga-mappings/.
       Needs network (git tags) and a uv that knows Python 3.15.
@@ -193,8 +194,11 @@ tasks:
         rules = WriterRules.load(Path(sys.argv[1]), reader_subject_prefix='knx');
         catalog = yaml.safe_load(Path(sys.argv[2]).read_text());
         dangling = sorted({r.ga for r in rules} - set(catalog));
+        drifted = sorted({f'{r.ga}: {r.description} ≠ {catalog[r.ga]['name']}' for r in rules
+        if r.description and r.ga in catalog and r.description != catalog[r.ga]['name']});
         sys.exit(f'dangling rule targets, GA not in catalog: {dangling}') if dangling else
-        print(f'OK: {len(rules)} rules on {len(rules.subjects())} subjects, all GAs in catalog (bridge v{{.KNX_BRIDGE_TAG}})')"
+        sys.exit('description differs from the catalog name:\n' + '\n'.join(drifted)) if drifted else
+        print(f'OK: {len(rules)} rules on {len(rules.subjects())} subjects, all GAs in catalog, every description its catalog name (bridge v{{.KNX_BRIDGE_TAG}})')"
         "{{.KNX_GA_MAPPINGS_DIR}}" "{{.KNX_CATALOG_PATH}}"
 
   validate-ga-catalog:
