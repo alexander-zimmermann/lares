@@ -291,8 +291,8 @@ mappings:
     payload_path: "$.knx_value"
     description: "Sicherheitstechnik.VÜA.Terrasse.Esszimmer.Geräusch.Einbruch"
 
-  # UniFi Protect -- "Abwesend" arm-profile confirmation (read back from /nvrs by
-  # the unifi_arm_alarm stream). Mirrors the EMA status GAs so Basalte can show a
+  # UniFi Protect -- "Abwesend" arm-profile confirmation (read back by the
+  # unifi_arm_alarm stream). Mirrors the EMA status GAs so Basalte can show a
   # notification once UniFi has actually reached the armed/disarmed state.
   # seed_on_start keeps the read responder warm across restarts; min_delta 0
   # writes only on change.

@@ -51,7 +51,7 @@ env:
       secretKeyRef:
         name: rustfs-redpanda-connect-credentials
         key: RUSTFS_SECRET_KEY
-  # UniFi Protect local API key + target arm-profile ID for the unifi_arm_alarm stream
+  # UniFi Protect local API key + external arm-profile ID (Abwesend) for the unifi_arm_alarm stream
   - name: UNIFI_PROTECT_API_KEY
     valueFrom:
       secretKeyRef:

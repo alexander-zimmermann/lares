@@ -1,22 +1,23 @@
-# EMA arm state -> UniFi Protect "Abwesend" profile, confirmed back onto KNX.
+# EMA arm state -> UniFi "Abwesend" arm profile, confirmed back onto KNX.
 #
-#   knx.14.1.26 Extern-Scharf-Status: 1 => enable  (Abwesend)
-#   knx.14.1.21 Unscharf-Status:      1 => disable
+#   knx.14.1.26 Extern-Scharf-Status: 1 => arm     (Abwesend)
+#   knx.14.1.21 Unscharf-Status:      1 => disarm
 #
 # Triggers on the EMA STATUS GAs (not the command GAs): disarm via keypad/scene
 # never emits the 14/1/20 command — only the status GAs change. The panel
 # re-broadcasts them every ~5 min, so the sync is self-healing: every heartbeat
-# re-asserts the intended UniFi state and refreshes the confirmation + metric.
+# re-checks the UniFi state and refreshes the confirmation + metric.
 # Do NOT invert one GA: 14/1/26=0 is ambiguous with Intern-Scharf.
 #
+# The profile belongs to the UniFi OS alarm manager (Global Automations); the
+# Protect integration API reaches it under /external/arm-profiles.
+#
 # Flow (sequential, so ordering is guaranteed without a race):
-#   1. POST enable/disable. Best-effort: a 400 ("already in target state") is
-#      harmless, a 400 "global alarm manager is enabled" is flagged (Protect
-#      came up in Global mode, where this API cannot arm), and a genuine UDM
-#      outage also fails the read-back below, which rejects the message for
-#      JetStream redelivery.
-#   2. GET /nvrs and read armMode — the source of truth for what UniFi actually
-#      did. Compare to the intended action -> unifi_arm_sync_ok gauge.
+#   1. GET the profile and read its state — the source of truth. A failure
+#      (UDM outage) rejects the message for JetStream redelivery.
+#   2. POST arm/disarm only when that state differs from the intent; the
+#      response carries the new state. A failed POST leaves the old state,
+#      which the gauge reports as drift.
 #   3. Publish both status polarities to NATS; the knx-nats-bridge writer rules
 #      map them to 14/3/200 (Scharf) and 14/3/201 (Unscharf) -> Basalte.
 input:
@@ -45,74 +46,60 @@ pipeline:
         } else {
           deleted()
         }
-        meta protect_action = if $subj == "knx.14.1.26" { "enable" } else { "disable" }
-        # Set by the POST result below; stays 0 when the POST itself failed.
-        meta protect_global = "0"
+        meta protect_action = if $subj == "knx.14.1.26" { "arm" } else { "disarm" }
 
-    # 1. POST the arm-profile enable/disable (side-effect only; response is
-    #    discarded — the read-back is authoritative). 204 = applied, 400 =
-    #    "already in target state"; both are success, so the ~5 min heartbeat
-    #    re-POSTing the steady state stays silent instead of logging a 400 every
-    #    cycle. A genuine 5xx/network error still sets the error flag, which the
-    #    catch clears so the read-back below can determine the real state.
-    #    Protect's Global alarm-manager mode also answers 400 (the integration
-    #    API cannot arm there); its body names it, so that case is flagged into
-    #    protect_global for the unifi_arm_global_mode gauge and a WARN line.
-    #    The read-back still reports it as drift.
+    # 1. Read the profile state. On failure the branch sets the error flag, the
+    #    POST below is skipped and the output rejects the message.
     - branch:
         request_map: 'root = ""'
         processors:
           - http:
-              url: 'https://udm-pro.zimmermann.eu.com/proxy/protect/integration/v1/arm-profiles/${! meta("protect_action") }?id=${UNIFI_PROTECT_ARM_PROFILE_ID}'
-              verb: POST
-              headers:
-                X-API-Key: "${UNIFI_PROTECT_API_KEY}"
-                Accept: "application/json"
-              retries: 0
-              successful_on: [200, 204, 400]
-          # Only the Global-mode verdict leaves the branch; the response itself is dropped.
-          - mapping: 'root.global = content().string().lowercase().contains("global alarm manager")'
-        result_map: 'meta protect_global = if this.global { "1" } else { "0" }'
-    - catch:
-        - mapping: 'root = this'
-    - switch:
-        - check: meta("protect_global") == "1"
-          processors:
-            - log:
-                level: WARN
-                message: 'arm-profiles/${! meta("protect_action") } refused: Protect alarm manager is in Global mode, set it back to Local'
-
-    # 2. Read back the real NVR arm state. On failure the branch sets the error
-    #    flag, the result_map is skipped, and the message is rejected below for
-    #    JetStream redelivery (this is the retry path for a genuine UDM outage).
-    - branch:
-        request_map: 'root = ""'
-        processors:
-          - http:
-              url: 'https://udm-pro.zimmermann.eu.com/proxy/protect/integration/v1/nvrs'
+              url: 'https://udm-pro.zimmermann.eu.com/proxy/protect/integration/v1/external/arm-profiles/${UNIFI_PROTECT_ARM_PROFILE_ID}'
               verb: GET
               headers:
                 X-API-Key: "${UNIFI_PROTECT_API_KEY}"
                 Accept: "application/json"
               retries: 2
-        result_map: |
-          let nvr = if this.type() == "array" { this.index(0) } else { this }
-          let mode = $nvr.armMode
-          let armed = $mode.armProfileId == "${UNIFI_PROTECT_ARM_PROFILE_ID}" &&
-                      $mode.status.or("") != "disabled" &&
-                      $mode.armedAt.or(null) != null
-          meta observed_status = $mode.status.or("unknown")
-          meta knx_scharf   = if $armed { "1" } else { "0" }
-          meta knx_unscharf = if $armed { "0" } else { "1" }
-          meta sync_ok = if $armed == (meta("protect_action").or("") == "enable") { "1" } else { "0" }
+        result_map: 'meta protect_state = this.state.or("unknown")'
+
+    # 2. Arm/disarm only on a mismatch, so the heartbeat never re-arms a profile
+    #    that is already arming or armed (which could restart its exit delay).
+    - switch:
+        - check: |
+            !errored() &&
+            ["arming", "armed", "breaching", "breached"].contains(meta("protect_state")) != (meta("protect_action") == "arm")
+          processors:
+            - branch:
+                request_map: 'root = ""'
+                processors:
+                  - http:
+                      url: 'https://udm-pro.zimmermann.eu.com/proxy/protect/integration/v1/external/arm-profiles/${UNIFI_PROTECT_ARM_PROFILE_ID}/actions/${! meta("protect_action") }'
+                      verb: POST
+                      headers:
+                        X-API-Key: "${UNIFI_PROTECT_API_KEY}"
+                        Accept: "application/json"
+                      retries: 0
+                result_map: 'meta protect_state = this.state.or("unknown")'
+            # Keep the read state so the drift gauge fires; the next heartbeat retries.
+            - catch:
+                - log:
+                    level: WARN
+                    message: 'external arm-profile ${! meta("protect_action") } failed: ${! error() }'
+
+    # 3. Exit delay (arming) and an ongoing alarm (breaching/breached) count as armed.
+    - mutation: |
+        let armed = ["arming", "armed", "breaching", "breached"].contains(meta("protect_state").or(""))
+        meta knx_scharf   = if $armed { "1" } else { "0" }
+        meta knx_unscharf = if $armed { "0" } else { "1" }
+        meta sync_ok = if $armed == (meta("protect_action") == "arm") { "1" } else { "0" }
 
 output:
   switch:
     cases:
-      # Read-back failed (UDM unreachable) -> nack for JetStream redelivery.
+      # State read failed (UDM unreachable) -> nack for JetStream redelivery.
       - check: errored()
         output:
-          reject: 'unifi /nvrs read-back failed: ${! error() }'
+          reject: 'unifi external arm-profile read failed: ${! error() }'
       # Confirmed: publish both polarities and emit the drift gauge.
       - output:
           broker:
@@ -148,8 +135,3 @@ output:
                 type: gauge
                 name: unifi_arm_sync_ok
                 value: ${! meta("sync_ok") }
-            # 1 while the last POST was refused because Protect runs the Global alarm manager.
-            - metric:
-                type: gauge
-                name: unifi_arm_global_mode
-                value: ${! meta("protect_global") }

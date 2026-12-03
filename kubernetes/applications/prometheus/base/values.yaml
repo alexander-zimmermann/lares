@@ -189,11 +189,6 @@ alertmanager:
         target_matchers:
           - severity =~ "warning|info"
         equal: ["instance"]
-      # Global mode is the cause of arm drift; the symptom need not siren a second time
-      - source_matchers:
-          - alertname = "UnifiArmGlobalMode"
-        target_matchers:
-          - alertname = "UnifiArmStateDrift"
 
   # Pushover: the summary as title and each alert's description as text, not the default dump
   templateFiles:
