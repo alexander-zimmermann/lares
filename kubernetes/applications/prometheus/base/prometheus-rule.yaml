@@ -588,7 +588,7 @@ spec:
             severity: warning
           annotations:
             summary: "Authentik blueprint {{ $labels.blueprint }} failing"
-            description: "Blueprint {{ $labels.blueprint }} has been in status error for 2 hours. Its apply is rolled back, so Authentik runs what the last successful apply left and nothing new from the file. System → Blueprints shows the log; discovery retries every hour and the alert clears once the apply succeeds."
+            description: "Blueprint {{ $labels.blueprint }} has been in status error for 2 hours. Its apply is rolled back, so Authentik runs what the last successful apply left and nothing new from the file. System → Blueprints shows the log. Hourly discovery re-applies only a file that changed since the last successful apply; when one already succeeded with this file, as when two applies race after an Authentik upgrade, the error stays until Apply is pressed once. The alert clears once an apply succeeds."
 
         - alert: AuthentikBlueprintMetricsAbsent
           # The exporter drops a failing custom query silently, which would blind the rule above.
