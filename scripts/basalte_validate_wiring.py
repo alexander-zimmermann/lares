@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from basalte_export import parse
+from basalte_export import bindings, parse
 
 _BLOCK_FIELD = 100
 
@@ -99,8 +99,6 @@ def _node_name(model: dict) -> str:
     if "triggerValue" in model:
         value = model["triggerValue"]
         return f"{label} {str(value).lower() if isinstance(value, bool) else value}"
-    if "knxAddress" in model:
-        return f"{label} {model['knxAddress']}"
     return label
 
 
@@ -110,17 +108,18 @@ def _port(kind: str, name: str) -> str:
     return f"in {name}" if name.isdigit() else _PORT_LABEL.get(name, name)
 
 
-def _block_label(name: str, models: list[dict]) -> str:
+def _block_label(name: str, models: list[dict], addresses: list[str]) -> str:
     # Many blocks share a name ("Türe auf" ×4); what they link out to or
     # write is what tells them apart on the canvas.
-    for key in ("linkName", "knxAddress"):
-        tags = sorted({str(m[key]) for m in models if key in m})
-        if tags:
-            return f"{name} [{', '.join(tags[:2])}]"
-    return name
+    # The addresses come from the bindings: the graph's knxAddress keeps the first one wired.
+    links = sorted({str(m["linkName"]) for m in models if "linkName" in m})
+    tags = links or sorted(set(addresses))
+    return f"{name} [{', '.join(tags[:2])}]" if tags else name
 
 
-def check_block(name: str, graph: dict, known_links: set[str]) -> list[Finding]:
+def check_block(
+    name: str, graph: dict, addresses: list[str], known_links: set[str]
+) -> list[Finding]:
     """Every node in one block that can never fire."""
     models = [node["model"] for node in graph["nodes"]]
     by_uuid = {m["uuid"].strip("{}"): m for m in models}
@@ -132,7 +131,7 @@ def check_block(name: str, graph: dict, known_links: set[str]) -> list[Finding]:
             wired_in[target].add(edge["in_key"])
         feeds.add(source)
 
-    label = _block_label(name, models)
+    label = _block_label(name, models, addresses)
     findings: list[Finding] = []
     for uuid, model in by_uuid.items():
         kind = model["name"].split("::")[-1]
@@ -171,7 +170,7 @@ def check_block(name: str, graph: dict, known_links: set[str]) -> list[Finding]:
 
 
 def check_export(export: Path) -> tuple[int, list[Finding]]:
-    blocks: list[tuple[str, dict]] = []
+    blocks: list[tuple[str, dict, list[str]]] = []
     for field, kind, value in parse(export.read_bytes()):
         if field != _BLOCK_FIELD or kind != "msg":
             continue
@@ -179,14 +178,26 @@ def check_export(export: Path) -> tuple[int, list[Finding]]:
         if not graphs:
             continue
         names = [n for n in _field(value, 2) if isinstance(n, str)]
-        blocks.append((names[0] if names else "(unnamed)", json.loads(graphs[0])))
+        found: list[tuple[str, str]] = []
+        bindings(value, found)
+        blocks.append(
+            (
+                names[0] if names else "(unnamed)",
+                json.loads(graphs[0]),
+                [address for address, _name in found],
+            )
+        )
     known_links = {
         str(node["model"]["linkUuid"]).strip("{}")
-        for _name, graph in blocks
+        for _name, graph, _addresses in blocks
         for node in graph["nodes"]
         if node["model"]["name"].endswith("linkoutput") and "linkUuid" in node["model"]
     }
-    findings = [f for name, graph in blocks for f in check_block(name, graph, known_links)]
+    findings = [
+        f
+        for name, graph, addresses in blocks
+        for f in check_block(name, graph, addresses, known_links)
+    ]
     return len(blocks), findings
 
 
