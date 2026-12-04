@@ -281,6 +281,12 @@ config:
             - mcp.tool.name == "unifi_get_top_clients"
             - mcp.tool.name == "unifi_get_gateway_stats"
             - mcp.tool.name == "unifi_get_ips_events"
+            - mcp.tool.name == "unifi_list_firewall_policies"
+            - mcp.tool.name == "unifi_get_firewall_policy_details"
+            - mcp.tool.name == "unifi_get_firewall_policy_order"
+            - mcp.tool.name == "unifi_list_firewall_zones"
+            - mcp.tool.name == "unifi_list_firewall_groups"
+            - mcp.tool.name == "unifi_get_firewall_group_details"
         backendAuth:
           key:
             value:
