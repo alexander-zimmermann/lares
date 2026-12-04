@@ -146,7 +146,7 @@ tool_servers:
     tools: [search, execute, docs, whoami]
 
   # Reads the UniFi network: clients and the access point each is on, devices,
-  # events, networks, traffic. UniFi's own server (unifi-mcp), as the local View
+  # events, networks, traffic, firewall policies. UniFi's own server (unifi-mcp), as the local View
   # Only user lares-agent-reader, refusing every write; the gateway attaches the
   # key it admits. The server registers exactly these (UNIFI_ENABLED_TOOLS).
   - name: unifi-network
@@ -159,7 +159,8 @@ tool_servers:
     timeout_seconds: 60
     access: read
     # Every tool definition sits in the prompt, so only what a question about
-    # who is on the network, what dropped off and how much went where needs.
+    # who is on the network, what dropped off, how much went where and which
+    # firewall policy sits between two zones needs.
     tools:
       - unifi_list_clients
       - unifi_get_client_details
@@ -178,6 +179,12 @@ tool_servers:
       - unifi_get_top_clients
       - unifi_get_gateway_stats
       - unifi_get_ips_events
+      - unifi_list_firewall_policies
+      - unifi_get_firewall_policy_details
+      - unifi_get_firewall_policy_order
+      - unifi_list_firewall_zones
+      - unifi_list_firewall_groups
+      - unifi_get_firewall_group_details
 
   # Reads UniFi Protect: camera state, events and smart detections, the other
   # Protect devices, the NVR's health. No snapshot, stream, thumbnail or clip.

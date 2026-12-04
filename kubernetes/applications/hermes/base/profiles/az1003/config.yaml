@@ -249,6 +249,12 @@ mcp_servers:
         - unifi_get_top_clients
         - unifi_get_gateway_stats
         - unifi_get_ips_events
+        - unifi_list_firewall_policies
+        - unifi_get_firewall_policy_details
+        - unifi_get_firewall_policy_order
+        - unifi_list_firewall_zones
+        - unifi_list_firewall_groups
+        - unifi_get_firewall_group_details
       resources: false
       prompts: false
   unifi-protect:
