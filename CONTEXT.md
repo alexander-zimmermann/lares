@@ -62,9 +62,11 @@ Terms this repo uses with a specific meaning. Use these words, not synonyms.
   sidecar container. Avoid: side-car, split repo.
 - **Sidecar bridge** (avoid: device bridge) — a sidecar that translates one
   device family's native protocol into NATS subjects and back: the KNX,
-  Dyson, Miele, Midea, Bordbar and Ruuvi bridges. Unqualified, "the bridge" always
-  means the KNX-NATS bridge, which is also a generated device.
-  `lares-mcp-bridge` is not one: it fronts the archive for MCP, no device.
+  Dyson, Miele, Midea, Bordbar and Ruuvi bridges. A bridge translates
+  between two worlds and keeps no policy of its own. Unqualified, "the
+  bridge" always means the KNX-NATS bridge, which is also a generated
+  device. `lares-mcp-bridge` is not one: it fronts the archive for MCP, no
+  device; it keeps no policy either.
 - **Stream** — a JetStream stream: the retained subject space of one source
   (`KNX`, `DYSON`, `WARP`, …), declared as a `Stream` CRD. Never a
   redpanda-connect stream; that is a pipeline.
@@ -165,7 +167,7 @@ Terms this repo uses with a specific meaning. Use these words, not synonyms.
   shares their names; it has no tool list, no budget and no row in the
   ledger.
 - **Tool server** (avoid: MCP server, toolset) — what a use case's tool
-  list names: an endpoint behind a route of its own on the gateway,
+  list names: an endpoint behind a route of its own on the agent gateway,
   either the MCP bridge, under one route per server it serves, or a
   vendor's own server that only reads: GitHub's, with the token of a
   GitHub App that may only read; Grafana's, the cluster's metrics, logs,
@@ -173,13 +175,17 @@ Terms this repo uses with a specific meaning. Use these words, not synonyms.
   one, the edge with an API token that holds read permissions only;
   UniFi's two, Network and Protect, as a local View Only user.
   Each says where it may be
-  granted: a read server to any run, a writing one only to the scheduled
-  runs that name it, a request server (what a person asks for in
-  conversation: a write request approved elsewhere, a run started now) only
-  to the chat, a memory server only to the use cases that keep a memory —
+  granted: a read server to any run; a writing one only to the use cases,
+  persons and connectors that name it, never on a list the harness hands
+  to every run on a surface; a request server (what a person asks for in
+  conversation: a write request a person approves, a run started now) only
+  to the chat; a memory server only to the use cases that keep a memory —
   and, where the harness hands one list to all event runs or all cron jobs,
-  only while every use case on that list keeps one.
-- **Gateway** — the one door between every caller, the harness and a
+  only while every use case on that list keeps one. A write tool sits on a
+  route of its own, never beside read tools; a server whose writes nobody
+  can judge is granted with a read credential only.
+- **Agent gateway** (avoid: gateway on its own) — agentgateway, the one
+  door every tool call passes, between every caller, the harness and a
   person's connector, and every tool server
   ([ADR 0006](docs/adr/0006-every-tool-server-is-an-http-endpoint-behind-one-gateway.md)).
   It signs in each caller, serves each route's tool list, names the
@@ -188,10 +194,20 @@ Terms this repo uses with a specific meaning. Use these words, not synonyms.
   never "the gateway"; Hermes's own identifiers (`hermes gateway run`,
   `gateway.*`, `hermes_gateway_up`) keep their names. The Cilium egress
   gateway is always called by that full name.
+- **Route** — a door of the agent gateway to one tool server: who may
+  pass and which tools it shows. A route is not a tool.
+- **Policy gateway** (avoid: gate, policy service) — what the agent
+  gateway asks before every tool call: it decides allow or deny with a
+  reason and records the decision. Open Policy Agent, its rules Rego
+  files in this repository
+  ([ADR 0012](docs/adr/0012-the-policy-gateway-is-open-policy-agent-and-its-rules-are-rego.md)).
+  It only decides; it neither approves nor executes.
+- **Hidden list** — the group addresses the policy gateway hides from a
+  model, whoever drives it; tool servers filter reads by it.
 - **Connector** (avoid: integration) — a person's own MCP client,
   such as the claude.ai connector, signed in through Authentik on a public
-  route of the gateway. Declared in the use-case file with its path and
-  tool list; a person holds it by name.
+  route of the agent gateway. Declared in the use-case file with its path
+  and tool list; a person holds it by name.
 - **Trigger** — what turns an event, a schedule or a message into a run,
   and the service that does it (`lares-agent-trigger`). Three kinds, one
   per use case: an episode event off the bus, a cron expression the
@@ -218,6 +234,26 @@ Terms this repo uses with a specific meaning. Use these words, not synonyms.
   checked before anything leaves, and one that does not hold is a refusal.
   An event run, a cron run and a run fed by hand are delivered alike; a
   chat is answered in its own conversation.
+- **Write** (avoid: action, side effect, agent write) — a change outside
+  the conversation whose content a model chose, whoever drives it: an
+  agent, or a person in chat or through a connector. Either a call of a
+  write tool, which the policy gateway decides and a person approves where
+  a device acts or the change cannot be taken back, or a delivery of a
+  run's output
+  ([ADR 0011](docs/adr/0011-a-model-writes-through-a-tool-call-the-policy-gateway-decides-or-as-a-delivery.md)).
+  Starting a run is none.
+- **Approval** — a person's yes to one write request before it runs.
+  Silence is a denial.
+- **Record** — what is kept of one write: who asked, what the policy
+  gateway decided, and what the write did. It is kept as long as logs
+  are. Not the ledger, which holds runs.
+- **Shadow mode** — a write route runs everything except the write
+  itself. The person is asked, the policy gateway decides and the record
+  is written, but nothing reaches the device.
+- **Previous value** — the state an address showed before a write, read
+  from its status address. A pulse or a scene has none.
+- **Write command** — the message from the KNX write tool to the KNX-NATS
+  bridge that puts one value on one group address.
 - **Ledger** — the `agent_runs` table: one row per run of every kind,
   whatever started it. The one place verdicts, counts and costs are read
   from; its unique key on use case and subject is also what keeps one

@@ -1,13 +1,15 @@
 # GitHub reads go through GitHub's own server; GitHub writes are deliveries of the trigger
 
 The agent platform reads GitHub through GitHub's own tool server, a
-service of its own behind the gateway
+service of its own behind the agent gateway
 ([ADR 0006](0006-every-tool-server-is-an-http-endpoint-behind-one-gateway.md)).
 It reads with an installation token of an App that may only read: the
 External Secrets Operator mints the token from the App's key, narrowed
-to reading, and the gateway attaches it to every call. Every
+to reading, and the agent gateway attaches it to every call. Every
 GitHub write — a pull request, an issue, a comment — is a delivery of the
-trigger: a run ends with one fenced block per thing it wants opened, and
+trigger (the delivery way of
+[ADR 0011](0011-a-model-writes-through-a-tool-call-the-policy-gateway-decides-or-as-a-delivery.md)):
+a run ends with one fenced block per thing it wants opened, and
 the trigger opens it as a second App, the write App, whose key lives in
 the trigger's pod and nowhere else. The owner's correction of a repo
 skill, which every profile reads from a read-only mount, is delivered the
@@ -31,7 +33,7 @@ Two reasons carry this:
 - **Reading and writing are two identities.** The harness reads issues,
   pull requests and files that anyone can write into; whatever such a text
   talks the model into, the harness holds no GitHub token, and the one
-  the gateway attaches only reads. The write App's
+  the agent gateway attaches only reads. The write App's
   pull requests appear as `lares-agent-writer[bot]` with the
   label `agent/proposal`, and the trigger reads their outcome back into the
   ledger, so the merged share of Propose is a count, not a guess.
@@ -40,9 +42,8 @@ Two reasons carry this:
 
 - **A write instance of GitHub's own server, granted to the use cases
   that open pull requests**: the model would open the pull request itself,
-  so the check before it would be the model's. The harness's Jobs API gives
-  a cron job no tool list of its own, so the write would reach every cron
-  job, steered by every text the model reads.
+  so the check before it would be the model's. Nobody can judge the content
+  of a file it pushes, neither GitHub's server nor the policy gateway.
 - **One App for reading and writing, its read tokens narrowed by the
   minter**: the External Secrets Operator narrows each token it mints,
   but the key that mints the read token would mint write tokens too, and

@@ -24,7 +24,7 @@ value. A clone carries the whole Secret, so where another application
 needs a few keys of one that holds many, it seals those keys itself: Open
 WebUI's `open-webui-hermes-keys` holds each person's API server key, the
 only keys of `hermes-credentials` it reads. Inside a shared namespace a part reads its sibling's Secret
-directly: the gateway sets each profile's gateway key from
+directly: the agent gateway takes the key it admits each profile with from
 `hermes-credentials`, the Secret the harness composes its `.env` files
 from, because the harness reads a profile's keys from that file alone.
 
