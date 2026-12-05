@@ -11,6 +11,7 @@ input:
       user: redpanda-connect
       password: ${NATS_PASSWORD}
     stream: KNX
+    # The durable consumer's own filter; what it sees is the stream's `knx.*.*.*`.
     subject: knx.>
     durable: redpanda-connect-knx
     deliver: all
