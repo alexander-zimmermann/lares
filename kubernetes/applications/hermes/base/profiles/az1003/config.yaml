@@ -145,7 +145,7 @@ hooks:
       timeout: 10
 mcp_servers:
   lares-read:
-    url: http://agentgateway.agents.svc.cluster.local:8080/mcp/lares-read
+    url: http://agentgateway.agents.svc.cluster.local:8080/harness/lares-read
     headers:
       Authorization: Bearer ${env:GATEWAY_KEY}
     timeout: 60
@@ -167,7 +167,7 @@ mcp_servers:
       resources: false
       prompts: false
   lares-runs:
-    url: http://agentgateway.agents.svc.cluster.local:8080/mcp/lares-runs
+    url: http://agentgateway.agents.svc.cluster.local:8080/harness/lares-runs
     headers:
       Authorization: Bearer ${env:GATEWAY_KEY}
     timeout: 30
@@ -177,7 +177,7 @@ mcp_servers:
       resources: false
       prompts: false
   github:
-    url: http://agentgateway.agents.svc.cluster.local:8080/mcp/github
+    url: http://agentgateway.agents.svc.cluster.local:8080/harness/github
     headers:
       Authorization: Bearer ${env:GATEWAY_KEY}
     timeout: 60
@@ -191,7 +191,7 @@ mcp_servers:
       resources: false
       prompts: false
   grafana:
-    url: http://agentgateway.agents.svc.cluster.local:8080/mcp/grafana
+    url: http://agentgateway.agents.svc.cluster.local:8080/harness/grafana
     headers:
       Authorization: Bearer ${env:GATEWAY_KEY}
     timeout: 60
@@ -213,7 +213,7 @@ mcp_servers:
       resources: false
       prompts: false
   cloudflare:
-    url: http://agentgateway.agents.svc.cluster.local:8080/mcp/cloudflare
+    url: http://agentgateway.agents.svc.cluster.local:8080/harness/cloudflare
     headers:
       Authorization: Bearer ${env:GATEWAY_KEY}
     timeout: 60
@@ -226,7 +226,7 @@ mcp_servers:
       resources: false
       prompts: false
   unifi-network:
-    url: http://agentgateway.agents.svc.cluster.local:8080/mcp/unifi-network
+    url: http://agentgateway.agents.svc.cluster.local:8080/harness/unifi-network
     headers:
       Authorization: Bearer ${env:GATEWAY_KEY}
     timeout: 60
@@ -258,7 +258,7 @@ mcp_servers:
       resources: false
       prompts: false
   unifi-protect:
-    url: http://agentgateway.agents.svc.cluster.local:8080/mcp/unifi-protect
+    url: http://agentgateway.agents.svc.cluster.local:8080/harness/unifi-protect
     headers:
       Authorization: Bearer ${env:GATEWAY_KEY}
     timeout: 60

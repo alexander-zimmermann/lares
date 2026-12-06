@@ -133,7 +133,7 @@ hooks:
       timeout: 10
 mcp_servers:
   lares-read:
-    url: http://agentgateway.agents.svc.cluster.local:8080/mcp/lares-read
+    url: http://agentgateway.agents.svc.cluster.local:8080/harness/lares-read
     headers:
       Authorization: Bearer ${env:GATEWAY_KEY}
     timeout: 60
