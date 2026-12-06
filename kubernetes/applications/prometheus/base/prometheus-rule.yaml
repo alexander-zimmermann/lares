@@ -1103,6 +1103,16 @@ spec:
             summary: "Agent trigger down"
             description: "Prometheus has not scraped lares-agent-trigger for 5m. No episode starts a run, and no chat or cron turn gets its row in agent_runs."
 
+        - alert: AgentPolicyGatewayNotReady
+          # A ready endpoint behind its Service is a series; none covers an unready pod and a missing app alike
+          expr: absent(kube_endpointslice_endpoints{namespace="lares-policy-gateway", ready!="false"})
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Policy gateway not ready"
+            description: "lares-policy-gateway has had no ready pod for 5m. A route of the agent gateway that asks it before a tool call refuses the call it gets no answer for: on those routes every tool call of every person, agent and connector is refused until it is back. Check the pod in lares-policy-gateway: an Open Policy Agent that cannot load its rules does not start."
+
         - alert: AgentTriggerCapped
           # The counter appears with its first refusal, which increase() misses
           expr: |

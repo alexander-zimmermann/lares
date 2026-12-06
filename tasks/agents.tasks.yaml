@@ -19,6 +19,10 @@ version: "3"
 #                                  account and groups
 #   OPEN_WEBUI_CONNECTIONS_PATH  — rendered: Open WebUI's chart values that connect it to
 #                                  every person's profile
+#   POLICY_GATEWAY_DIR           — the policy gateway's base directory: the rules with their
+#                                  tests in policy/, the input schema in schemas/
+#   POLICY_GATEWAY_VALUES_PATH   — the policy gateway's values file; its image is the
+#                                  Open Policy Agent the rules are checked with
 
 tasks:
   create-harness-config:
@@ -62,6 +66,25 @@ tasks:
         --profiles "{{.HERMES_PROFILES_PATH}}"
         --authentik-persons "{{.AUTHENTIK_PERSONS_PATH}}"
         --open-webui-connections "{{.OPEN_WEBUI_CONNECTIONS_PATH}}"
+
+  validate-policy:
+    summary: |
+      The pre-commit hook agents:validate-policy. Check the policy gateway's
+      rules with Open Policy Agent itself, from the image the app deploys:
+      `opa check --strict` compiles every rule and holds each that decides a
+      tool call against the input schema (schemas/input.json: what the agent
+      gateway asks), so a rule that reads a field the agent gateway does not
+      send fails; `opa test` runs the tests beside the rules
+      (policy/*_test.rego).
+      Reads: policy/, schemas/, the policy gateway's values.yaml (image and tag).
+      Needs a running Docker: OrbStack, which task initialize installs.
+    vars:
+      OPA_IMAGE:
+        sh: yq '.deployment.image | .repository + ":" + .tag' "{{.POLICY_GATEWAY_VALUES_PATH}}"
+      OPA: docker run --rm --volume "{{.POLICY_GATEWAY_DIR}}:/lares:ro" --workdir /lares {{.OPA_IMAGE}}
+    cmds:
+      - "{{.OPA}} check --strict --schema schemas policy"
+      - "{{.OPA}} test policy"
 
   check-codex-login:
     desc: "check a profile's Codex login against its source's account rule, after `auth add` [handle]"
