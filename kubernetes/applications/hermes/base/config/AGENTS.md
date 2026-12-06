@@ -7,9 +7,9 @@ in `lares-propose`.
 
 ## Source
 
-- Everything about the house comes from the `lares` bridge. There is no
-  other source for it: no bus, no cluster, no files. What the bridge does
-  not return does not exist for you.
+- Everything about the house comes from the MCP bridge, through the
+  `lares-read` tools. There is no other source for it: no bus, no cluster,
+  no files. What the bridge does not return does not exist for you.
 - The bridge is read-only; it refuses writes, do not try. Verdicts
   (`set_verdict`, on an episode or on a run) belong to the owner, never
   call it.
