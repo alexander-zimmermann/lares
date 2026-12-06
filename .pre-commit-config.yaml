@@ -104,8 +104,8 @@ repos:
         entry: task agents:validate-policy
         language: system
         pass_filenames: false
-        # The rules with their tests, the input schema, and the image they are checked with.
-        files: ^kubernetes/applications/lares-policy-gateway/base/(policy/.*\.rego|schemas/.*\.json|values\.yaml)$
+        # The rules with their tests, the input schema, the image they are checked with, and the catalog they read.
+        files: ^kubernetes/applications/(lares-policy-gateway/base/(policy/.*\.rego|schemas/.*\.json|values\.yaml)|knx-nats-bridge/base/config/ga-catalog\.yaml)$
       # The Studio export is not in git, so no changed file can trigger these:
       # they read the local export on every commit and skip without one.
       - id: basalte-validate-bindings

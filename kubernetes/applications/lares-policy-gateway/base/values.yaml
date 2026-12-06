@@ -28,6 +28,8 @@ deployment:
     # A ConfigMap volume holds each file a second time under ..data
     - --ignore=.*
     - /policy
+    # The GA catalog, unchanged, as data.ga_catalog
+    - ga_catalog:/catalog/ga-catalog.yaml
 
   volumes:
     policy:
@@ -36,6 +38,10 @@ deployment:
     config:
       configMap:
         name: lares-policy-gateway-config
+    # Kyverno's clone of knx-nats-bridge's catalog; Reloader rolls the pod when it changes
+    catalog:
+      configMap:
+        name: knx-nats-bridge-ga-catalog
 
   volumeMounts:
     policy:
@@ -44,13 +50,16 @@ deployment:
     config:
       mountPath: /etc/lares-policy-gateway
       readOnly: true
+    catalog:
+      mountPath: /catalog
+      readOnly: true
 
   ports:
     # Envoy's external authorization, for the agent gateway
     - containerPort: 9191
       name: grpc
       protocol: TCP
-    # The REST API: health and metrics
+    # The REST API: health, metrics and the hidden list
     - containerPort: 8181
       name: http
       protocol: TCP

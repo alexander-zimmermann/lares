@@ -38,7 +38,7 @@ kubernetes/
 │   ├── ingress-controller/     # Traefik + middleware chains (pre/post-auth)
 │   ├── metrics-server/
 │   ├── prometheus-crds/
-│   ├── reloader/               # Rolls workloads when a Secret they read changes
+│   ├── reloader/               # Rolls workloads when a Secret or ConfigMap they read changes
 │   ├── sealed-secrets-controller/
 │   └── talos-ccm/
 │
@@ -67,7 +67,7 @@ kubernetes/
 </a>
 </p>
 
-Secrets are encrypted with [Sealed Secrets](https://github.com/bitnami-labs/sealed-secrets) — the master key lives in `components/sealed-secrets-controller/base/master-key.yaml` and is **not** in git (it's seeded once per cluster via `task k8s:init`). Every `secret.yaml` in the tree has a matching `sealed-secret.yaml` that Argo applies; the controller decrypts it in-cluster. When a Secret changes, [Reloader](https://github.com/stakater/Reloader) rolls each workload that reads it and carries `reloader.stakater.com/auto: "true"`: every `application`-chart app by default, third-party charts that read their Secrets only at start by opt-in. A ConfigMap change rolls its workload through the kustomize content-hash name.
+Secrets are encrypted with [Sealed Secrets](https://github.com/bitnami-labs/sealed-secrets) — the master key lives in `components/sealed-secrets-controller/base/master-key.yaml` and is **not** in git (it's seeded once per cluster via `task k8s:init`). Every `secret.yaml` in the tree has a matching `sealed-secret.yaml` that Argo applies; the controller decrypts it in-cluster. When a Secret changes, [Reloader](https://github.com/stakater/Reloader) rolls each workload that reads it and carries `reloader.stakater.com/auto: "true"`: every `application`-chart app by default, third-party charts that read their Secrets only at start by opt-in. A ConfigMap change rolls its workload through the kustomize content-hash name; a ConfigMap with a fixed name, as every one Kyverno clones to another namespace has, rolls its readers through Reloader as well.
 
 ### Key material
 
@@ -130,7 +130,7 @@ All components grouped by what they do. Icons via [homarr-labs/dashboard-icons](
 |   <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/kyverno.png" height="18" />    | [Kyverno](https://kyverno.io/)                                   | Policy engine (secret replication, admission)                                   |
 |                                                                                                        | [Sealed Secrets](https://github.com/bitnami-labs/sealed-secrets) | Git-safe, cluster-decryptable secrets                                           |
 |                                                                                                        | [External Secrets](https://external-secrets.io/)                 | Mints short-lived Secrets from generators (GitHub App installation tokens)      |
-|   <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/reloader.png" height="18" />   | [Reloader](https://github.com/stakater/Reloader)                 | Rolls workloads when a Secret they read changes                                 |
+|   <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/reloader.png" height="18" />   | [Reloader](https://github.com/stakater/Reloader)                 | Rolls workloads when a Secret or ConfigMap they read changes                    |
 
 ### GitOps & Automation
 
