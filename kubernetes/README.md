@@ -103,7 +103,7 @@ From the repo root (uses [go-task](https://taskfile.dev)):
 
 ## Adding a new app
 
-1. `mkdir -p kubernetes/applications/<name>/base` and drop your manifests in.
+1. `mkdir -p kubernetes/applications/<name>/base` and drop your manifests in. The workload comes from the maker's Helm chart if one is built for this use and actively maintained, otherwise from the generic `application` chart ([ADR 0013](../docs/adr/0013-an-application-runs-on-its-makers-chart-or-on-the-application-chart.md)).
 2. Create `base/kustomization.yaml` with `namespace: <name>` and list the resources.
 3. Create `overlays/{dev,prod}/kustomization.yaml` that reference `../../base` and apply env-specific patches (hostnames, replicas).
 4. Commit, push. The `applications` ApplicationSet picks it up within one sync interval.
