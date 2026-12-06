@@ -35,7 +35,7 @@ jobs:
         with:
           repository: tt-a1i/archify
           # renovate: datasource=github-tags depName=tt-a1i/archify
-          ref: v3.3.4
+          ref: v3.3.5
           path: .archify-cli
           sparse-checkout: archify
           persist-credentials: false
