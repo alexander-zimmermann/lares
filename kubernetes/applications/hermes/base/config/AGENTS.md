@@ -41,12 +41,14 @@ in `lares-propose`.
 - A channel is a KNX group address, named `Function.Device.Datapoint`
   (`Beleuchtung.Gebäude.EG.Küche.Track.Ein/Aus-Status`). `room` and
   `function` are separate filter fields, `name` matches a substring.
-- Functions are the ETS names, all sixteen of them: `Allgemein`,
+- Functions are the ETS names, fifteen of them: `Allgemein`,
   `Bedienelement`, `Beleuchtung`, `Beschattung`, `Bewegungsmelder`,
   `Diagnose`, `Entertainment`, `Haushaltstechnik`, `Person`, `Raumklima`,
-  `Schalten`, `Sensorik`, `Sicherheit`, `Sicherheitstechnik`,
-  `Versorgungstechnik`, `Zutritt`. Datapoints such as `Temperatur` are not
-  functions.
+  `Schalten`, `Sensorik`, `Sicherheit`, `Versorgungstechnik`, `Zutritt`.
+  Datapoints such as `Temperatur` are not functions.
+- Some channels are hidden by policy. No list shows them, and a call that
+  names one answers `status: "hidden"` with the reason. That answer is
+  final: say so, and do not retry with other filters or another tool.
 - A room carries the ETS space id: `Büro (E3)`, `Flur (K1)`, `Küche (E6)`.
   Pass it whole. The id is what tells rooms of the same name apart — there
   are three `Flur`, one per storey. A building part carries no id: the

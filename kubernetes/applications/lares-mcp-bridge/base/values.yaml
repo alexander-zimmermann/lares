@@ -40,6 +40,9 @@ deployment:
     # The key the gateway calls with; Kyverno clones its Secret into agents
     MCP_GATEWAY_KEY_FILE:
       value: /etc/lares-mcp-bridge/gateway-key
+    # The policy gateway's REST API, where the MCP bridge reads the hidden list it filters every KNX read by
+    MCP_POLICY_GATEWAY_URL:
+      value: http://lares-policy-gateway.lares-policy-gateway.svc.cluster.local:8181
     MCP_NATS_SERVERS:
       value: nats://nats.nats.svc:4222
     # NATS nkey seed mounted as a file from the synced Secret (Kyverno clones from `nats` namespace)
