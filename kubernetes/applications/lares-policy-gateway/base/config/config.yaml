@@ -5,7 +5,7 @@ plugins:
     addr: ":9191"
     path: lares/policy/decision
 
-# Every decision is a line on the console, which reaches Loki
+# Every decision on a tool call is a line on the console, which reaches Loki
 decision_logs:
   console: true
 

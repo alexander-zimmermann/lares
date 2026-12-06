@@ -23,6 +23,7 @@ version: "3"
 #                                  tests in policy/, the input schema in schemas/
 #   POLICY_GATEWAY_VALUES_PATH   — the policy gateway's values file; its image is the
 #                                  Open Policy Agent the rules are checked with
+#   KNX_CATALOG_PATH             — the GA catalog, which the rules read as data
 
 tasks:
   create-harness-config:
@@ -75,16 +76,25 @@ tasks:
       tool call against the input schema (schemas/input.json: what the agent
       gateway asks), so a rule that reads a field the agent gateway does not
       send fails; `opa test` runs the tests beside the rules
-      (policy/*_test.rego).
-      Reads: policy/, schemas/, the policy gateway's values.yaml (image and tag).
+      (policy/*_test.rego) against the GA catalog, loaded under the data path
+      the app loads it under.
+      Reads: policy/, schemas/, the policy gateway's values.yaml (image, tag and
+      the catalog's argument), ga-catalog.yaml.
       Needs a running Docker: OrbStack, which task initialize installs.
     vars:
       OPA_IMAGE:
         sh: yq '.deployment.image | .repository + ":" + .tag' "{{.POLICY_GATEWAY_VALUES_PATH}}"
-      OPA: docker run --rm --volume "{{.POLICY_GATEWAY_DIR}}:/lares:ro" --workdir /lares {{.OPA_IMAGE}}
+      # The app's own argument for the catalog: the data path, then the file
+      OPA_CATALOG_ARG:
+        sh: yq '.deployment.args[] | select(test(":/catalog/"))' "{{.POLICY_GATEWAY_VALUES_PATH}}"
+      OPA: >-
+        docker run --rm
+        --volume "{{.POLICY_GATEWAY_DIR}}:/lares:ro"
+        --volume "{{.KNX_CATALOG_PATH}}:/catalog/ga-catalog.yaml:ro"
+        --workdir /lares {{.OPA_IMAGE}}
     cmds:
       - "{{.OPA}} check --strict --schema schemas policy"
-      - "{{.OPA}} test policy"
+      - "{{.OPA}} test policy {{.OPA_CATALOG_ARG}}"
 
   check-codex-login:
     desc: "check a profile's Codex login against its source's account rule, after `auth add` [handle]"

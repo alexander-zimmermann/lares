@@ -29,7 +29,8 @@ spec:
       expression: |
         [
           {"from": "lares-diagnostics-engine", "configmap": "lares-diagnostics-engine-config", "to": "agents"},
-          {"from": "lares-diagnostics-engine", "configmap": "lares-diagnostics-engine-config", "to": "lares-mcp-bridge"}
+          {"from": "lares-diagnostics-engine", "configmap": "lares-diagnostics-engine-config", "to": "lares-mcp-bridge"},
+          {"from": "knx-nats-bridge",          "configmap": "knx-nats-bridge-ga-catalog",      "to": "lares-policy-gateway"}
         ]
     - name: wanted
       expression: >-
