@@ -85,7 +85,7 @@ persons:
   - name: az1003
     discord: admin
     tools: [lares-read, lares-runs, github, grafana, cloudflare, unifi-network, unifi-protect]
-    connectors: [claude-ai]
+    connectors: [claude-ai-lares-read, claude-ai-lares-runs, claude-ai-lares-memory, claude-ai-lares-write]
     model: owner-subscription
     keep_answers: true
     enabled: true

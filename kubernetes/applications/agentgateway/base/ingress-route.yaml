@@ -13,9 +13,9 @@ spec:
   entryPoints:
     - websecure
   routes:
-    # The connectors only: claude-ai's path in use-cases.yaml and the OAuth metadata beside it
+    # The connectors only: their paths in use-cases.yaml and the OAuth metadata beside each
     - kind: Rule
-      match: Host(`PLACEHOLDER`) && (Path(`/mcp`) || PathPrefix(`/.well-known/oauth-protected-resource/mcp`) || PathPrefix(`/.well-known/oauth-authorization-server/mcp`))
+      match: Host(`PLACEHOLDER`) && (PathPrefix(`/connector/`) || PathPrefix(`/.well-known/oauth-protected-resource/connector/`) || PathPrefix(`/.well-known/oauth-authorization-server/connector/`))
       priority: 10
       middlewares:
         - name: chain-standard
