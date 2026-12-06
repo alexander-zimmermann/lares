@@ -4,6 +4,7 @@
     "irongeek.vscode-env",
     "redhat.vscode-yaml",
     "opentofu.vscode-opentofu",
+    "tsandall.opa",
     "ms-kubernetes-tools.vscode-kubernetes-tools"
   ]
 }
