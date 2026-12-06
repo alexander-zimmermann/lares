@@ -9,7 +9,7 @@
       "url": "https://github.com/alexander-zimmermann/lares",
       "provider": "github",
       "link_mode": "web",
-      "revision": "252042fd76e3508f7baf11291f273fd1b37cb7ef"
+      "revision": "eb1403a646c546dc2bfec998e41352dd194466aa"
     }
   },
   "layout": {
@@ -30,8 +30,8 @@
         },
         {
           "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
-          "line": 328,
-          "end_line": 346,
+          "line": 370,
+          "end_line": 388,
           "label": "Use case messenger"
         }
       ],
@@ -48,18 +48,18 @@
       "id": "claude",
       "type": "external",
       "label": "Claude.ai",
-      "sublabel": "connector, owner only",
+      "sublabel": "four connectors, owner only",
       "sources": [
         {
           "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
-          "line": 223,
-          "end_line": 270,
-          "label": "claude-ai connector"
+          "line": 234,
+          "end_line": 312,
+          "label": "The four connectors"
         },
         {
           "path": "kubernetes/applications/agentgateway/base/config/routes.values.yaml",
-          "line": 601,
-          "end_line": 604,
+          "line": 594,
+          "end_line": 597,
           "label": "az1003 only"
         }
       ],
@@ -76,7 +76,7 @@
       "id": "edge",
       "type": "cloud",
       "label": "Cloudflare → Traefik",
-      "sublabel": "public: /mcp only",
+      "sublabel": "public: /connector/ only",
       "sources": [
         {
           "path": "kubernetes/applications/agentgateway/base/ingress-route.yaml",
@@ -222,8 +222,8 @@
         {
           "path": "kubernetes/applications/agentgateway/base/config/routes.values.yaml",
           "line": 490,
-          "end_line": 604,
-          "label": "claude-ai route"
+          "end_line": 597,
+          "label": "claude-ai-lares-read route"
         },
         {
           "path": "docs/adr/0006-every-tool-server-is-an-http-endpoint-behind-one-gateway.md",
@@ -279,13 +279,13 @@
       "id": "bridge",
       "type": "backend",
       "label": "lares-mcp-bridge",
-      "sublabel": "lares-read · lares-runs · lares-memory",
+      "sublabel": "read · runs · memory · write",
       "sources": [
         {
           "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
           "line": 51,
-          "end_line": 94,
-          "label": "The bridge's three routes"
+          "end_line": 105,
+          "label": "The bridge's four tool servers"
         },
         {
           "path": "kubernetes/applications/lares-mcp-bridge/base/values.yaml",
@@ -317,8 +317,8 @@
         },
         {
           "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
-          "line": 96,
-          "end_line": 108,
+          "line": 107,
+          "end_line": 119,
           "label": "Tool server github"
         }
       ],
@@ -345,8 +345,8 @@
         },
         {
           "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
-          "line": 110,
-          "end_line": 137,
+          "line": 121,
+          "end_line": 148,
           "label": "Tool server grafana"
         }
       ],
@@ -373,8 +373,8 @@
         },
         {
           "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
-          "line": 154,
-          "end_line": 221,
+          "line": 165,
+          "end_line": 232,
           "label": "Tool servers unifi-*"
         }
       ],
@@ -395,8 +395,8 @@
       "sources": [
         {
           "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
-          "line": 139,
-          "end_line": 152,
+          "line": 150,
+          "end_line": 163,
           "label": "Tool server cloudflare"
         }
       ],
@@ -487,7 +487,7 @@
       "id": "connector-https",
       "from": "claude",
       "to": "edge",
-      "label": "HTTPS /mcp",
+      "label": "HTTPS /connector/…",
       "variant": "emphasis"
     },
     {
@@ -501,7 +501,7 @@
       "id": "edge-to-gateway",
       "from": "edge",
       "to": "gateway",
-      "label": "/mcp"
+      "label": "/connector/…"
     },
     {
       "id": "token-check",
@@ -623,7 +623,7 @@
         "Every tool call is asked of the policy gateway first: a read passes, any other tool needs its rule, no answer means refused",
         "GitHub: only the trigger as the Writer app, after a fixed check of every block",
         "Ledger agent_runs and agent_memory: only the trigger",
-        "Verdict and wiki page: the bridge with its own role, reachable only through the Claude.ai connector",
+        "Verdict and wiki page: the bridge with its own role, reachable only through the connector claude-ai-lares-write",
         "start_run: only the owner, in chat"
       ]
     },
@@ -632,7 +632,7 @@
       "title": "Who opens which route",
       "items": [
         "Machine profile: lares-read, lares-memory, github",
-        "Owner: every route except lares-memory, plus the connector",
+        "Owner: every route except lares-memory, plus the four connectors",
         "Other household members: lares-read only"
       ]
     },

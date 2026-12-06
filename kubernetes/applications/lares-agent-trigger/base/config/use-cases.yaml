@@ -47,7 +47,7 @@ policy_gateway:
 # the agent gateway, which serves its `tools` only, attaches its credential and
 # names the caller to the server: the route, and the person behind the key.
 # Hermes holds its profile's key for the agent gateway, never a server's. The
-# MCP bridge under three routes, and the vendors' own servers.
+# MCP bridge under four names, and the vendors' own servers.
 tool_servers:
   # Reads the house: series, episodes, runs, catalog, wiki, backups.
   - name: lares-read
@@ -92,6 +92,17 @@ tool_servers:
     timeout_seconds: 30
     access: memory
     tools: [get_memory, append_memory]
+
+  # An episode's verdict and a wiki page. No person names it, so Hermes gets no
+  # route to it: a verdict is the owner's own act, and reaches the MCP bridge
+  # through the connector claude-ai-lares-write.
+  - name: lares-write
+    kind: http
+    url: http://lares-mcp-bridge.lares-mcp-bridge.svc.cluster.local:8080/mcp
+    credential: {secret: lares-mcp-bridge-gateway-key, key: key, header: Authorization}
+    timeout_seconds: 60
+    access: write
+    tools: [set_verdict, update_wiki_page]
 
   # Reads GitHub: issues, pull requests, files, commits. GitHub's own server,
   # read-only; the agent gateway attaches the installation token of the
@@ -222,19 +233,21 @@ tool_servers:
 
 # A person's own MCP client, signed in through Authentik on the agent gateway's
 # public address (agentgateway/base/ingress-route.yaml); persons.yaml says who holds one.
+# claude.ai reaches the MCP bridge through four connectors, one per tool
+# server of the bridge, so no write tool sits beside read tools (ADR 0011).
+# The agent gateway tells the policy gateway each tool's kind with the call,
+# and expands AUTHENTIK_URL, set per cluster; every connector signs in with
+# the client of the claude-ai application.
 connectors:
-  # The claude.ai connector: the MCP bridge's tools, each under its kind,
-  # which the agent gateway tells the policy gateway with the call. It expands
-  # AUTHENTIK_URL, set per cluster; the client is the claude-ai application's.
-  - name: claude-ai
-    path: /mcp
+  # What lares-read serves, and the tail of a NATS subject.
+  - name: claude-ai-lares-read
+    path: /connector/lares-read
     issuer: ${AUTHENTIK_URL}/application/o/claude-ai/
     client_id: claude-ai
     url: http://lares-mcp-bridge.lares-mcp-bridge.svc.cluster.local:8080/mcp
     credential: {secret: lares-mcp-bridge-gateway-key, key: key, header: Authorization}
     timeout_seconds: 60
     tools:
-      # What lares-read serves today, each by its name, and the tail of a NATS subject.
       read:
         - list_data_sources
         - list_episodes
@@ -264,9 +277,38 @@ connectors:
         - search_wiki
         - backtest_fault
         - subscribe_nats
+
+  # What lares-runs serves.
+  - name: claude-ai-lares-runs
+    path: /connector/lares-runs
+    issuer: ${AUTHENTIK_URL}/application/o/claude-ai/
+    client_id: claude-ai
+    url: http://lares-mcp-bridge.lares-mcp-bridge.svc.cluster.local:8080/mcp
+    credential: {secret: lares-mcp-bridge-gateway-key, key: key, header: Authorization}
+    timeout_seconds: 30
+    tools:
       request: [start_run]
+
+  # What lares-memory serves.
+  - name: claude-ai-lares-memory
+    path: /connector/lares-memory
+    issuer: ${AUTHENTIK_URL}/application/o/claude-ai/
+    client_id: claude-ai
+    url: http://lares-mcp-bridge.lares-mcp-bridge.svc.cluster.local:8080/mcp
+    credential: {secret: lares-mcp-bridge-gateway-key, key: key, header: Authorization}
+    timeout_seconds: 30
+    tools:
       memory: [get_memory, append_memory]
-      # An episode's verdict and a wiki page; no tool that reaches a device.
+
+  # What lares-write declares; no tool that reaches a device.
+  - name: claude-ai-lares-write
+    path: /connector/lares-write
+    issuer: ${AUTHENTIK_URL}/application/o/claude-ai/
+    client_id: claude-ai
+    url: http://lares-mcp-bridge.lares-mcp-bridge.svc.cluster.local:8080/mcp
+    credential: {secret: lares-mcp-bridge-gateway-key, key: key, header: Authorization}
+    timeout_seconds: 60
+    tools:
       write: [set_verdict, update_wiki_page]
 
 # Speech to text for every profile and Open WebUI: one route of the agent gateway
