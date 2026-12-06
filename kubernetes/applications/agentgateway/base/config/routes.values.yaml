@@ -20,7 +20,7 @@ config:
     - name: lares-read
       matches:
         - path:
-            exact: /mcp/lares-read
+            exact: /harness/lares-read
       policies:
         apiKey:
           mode: strict
@@ -92,7 +92,7 @@ config:
     - name: lares-runs
       matches:
         - path:
-            exact: /mcp/lares-runs
+            exact: /harness/lares-runs
       policies:
         apiKey:
           mode: strict
@@ -142,7 +142,7 @@ config:
     - name: lares-memory
       matches:
         - path:
-            exact: /mcp/lares-memory
+            exact: /harness/lares-memory
       policies:
         apiKey:
           mode: strict
@@ -191,7 +191,7 @@ config:
     - name: github
       matches:
         - path:
-            exact: /mcp/github
+            exact: /harness/github
       policies:
         apiKey:
           mode: strict
@@ -246,7 +246,7 @@ config:
     - name: grafana
       matches:
         - path:
-            exact: /mcp/grafana
+            exact: /harness/grafana
       policies:
         apiKey:
           mode: strict
@@ -308,7 +308,7 @@ config:
     - name: cloudflare
       matches:
         - path:
-            exact: /mcp/cloudflare
+            exact: /harness/cloudflare
       policies:
         apiKey:
           mode: strict
@@ -356,7 +356,7 @@ config:
     - name: unifi-network
       matches:
         - path:
-            exact: /mcp/unifi-network
+            exact: /harness/unifi-network
       policies:
         apiKey:
           mode: strict
@@ -428,7 +428,7 @@ config:
     - name: unifi-protect
       matches:
         - path:
-            exact: /mcp/unifi-protect
+            exact: /harness/unifi-protect
       policies:
         apiKey:
           mode: strict

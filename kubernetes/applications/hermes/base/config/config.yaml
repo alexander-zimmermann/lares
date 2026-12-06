@@ -172,7 +172,7 @@ hooks:
       timeout: 10
 mcp_servers:
   lares-read:
-    url: http://agentgateway.agents.svc.cluster.local:8080/mcp/lares-read
+    url: http://agentgateway.agents.svc.cluster.local:8080/harness/lares-read
     headers:
       Authorization: Bearer ${env:GATEWAY_KEY}
     timeout: 60
@@ -194,7 +194,7 @@ mcp_servers:
       resources: false
       prompts: false
   lares-memory:
-    url: http://agentgateway.agents.svc.cluster.local:8080/mcp/lares-memory
+    url: http://agentgateway.agents.svc.cluster.local:8080/harness/lares-memory
     headers:
       Authorization: Bearer ${env:GATEWAY_KEY}
     timeout: 30
@@ -205,7 +205,7 @@ mcp_servers:
       resources: false
       prompts: false
   github:
-    url: http://agentgateway.agents.svc.cluster.local:8080/mcp/github
+    url: http://agentgateway.agents.svc.cluster.local:8080/harness/github
     headers:
       Authorization: Bearer ${env:GATEWAY_KEY}
     timeout: 60
