@@ -10,6 +10,7 @@ resources:
   - ./rbac.yaml
   - ./ingress-route.yaml
 
+# Not the maker's chart (twin/gatus): it is not actively maintained (ADR 0013)
 helmCharts:
   - name: application
     repo: oci://ghcr.io/stakater/charts

@@ -5,6 +5,7 @@ namespace: lares-policy-gateway
 resources:
   - ./namespace.yaml
 
+# Not the maker's chart (opa-kube-mgmt): it is built for admission control with a sidecar (ADR 0013)
 helmCharts:
   - name: application
     repo: oci://ghcr.io/stakater/charts
