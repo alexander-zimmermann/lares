@@ -5,15 +5,15 @@
 # The schema and the loader live in lares-agent-trigger, which mounts this file
 # and reads it directly. `task agents:create-harness-config` renders from it,
 # with the trigger's generator at the deployed tag, the Hermes configuration,
-# the cron job set, the template of Hermes's .env and the gateway's routes;
-# pre-commit fails on a stale one.
+# the cron job set, the template of Hermes's .env and the agent gateway's
+# routes; pre-commit fails on a stale one.
 #
 # Every variable named here (`secret_env`, `key_env`) is sealed once, in
 # hermes-credentials, under its name in lower case and dashed, a person's own
-# value under the handle and that name; the gateway reads every profile's key
-# there. A server's credential is sealed where the server lives and cloned
-# into agents by Kyverno (ADR 0007); pre-commit fails on a template or a
-# reference naming a key that is not sealed.
+# value under the handle and that name; the agent gateway reads every
+# profile's key there. A server's credential is sealed where the server lives
+# and cloned into agents by Kyverno (ADR 0007); pre-commit fails on a template
+# or a reference naming a key that is not sealed.
 # The trigger mounts the cron job set too and brings Hermes's jobs in line with
 # it at every start.
 #
@@ -37,14 +37,20 @@ gateway:
   # One key per profile, which opens the routes of the servers it holds.
   key_env: GATEWAY_KEY
 
+# Whom the agent gateway asks before every tool call, on every route: Open
+# Policy Agent (lares-policy-gateway). A read passes, any other tool by its
+# own rule, and a call that gets no answer is refused.
+policy_gateway:
+  address: lares-policy-gateway.lares-policy-gateway.svc.cluster.local:9191
+
 # What `tools` may name. Each is an HTTP endpoint behind a route of its own on
-# the gateway, which serves its `tools` only, attaches its credential and names
-# the caller to the server: the route, and the person behind the key. Hermes
-# holds its profile's gateway key, never a server's. The bridge under three
-# routes, and the vendors' own servers.
+# the agent gateway, which serves its `tools` only, attaches its credential and
+# names the caller to the server: the route, and the person behind the key.
+# Hermes holds its profile's key for the agent gateway, never a server's. The
+# MCP bridge under three routes, and the vendors' own servers.
 tool_servers:
   # Reads the house: series, episodes, runs, catalog, wiki, backups.
-  - name: lares
+  - name: lares-read
     kind: http
     url: http://lares-mcp-bridge.lares-mcp-bridge.svc.cluster.local:8080/mcp
     credential: {secret: lares-mcp-bridge-gateway-key, key: key, header: Authorization}
@@ -88,8 +94,8 @@ tool_servers:
     tools: [get_memory, append_memory]
 
   # Reads GitHub: issues, pull requests, files, commits. GitHub's own server,
-  # read-only; the gateway attaches the installation token of the read-only App
-  # lares-agent-reader, renewed every 30 minutes (github-mcp-server).
+  # read-only; the agent gateway attaches the installation token of the
+  # read-only App lares-agent-reader, renewed every 30 minutes (github-mcp-server).
   - name: github
     kind: http
     url: http://github-mcp-server.agents.svc.cluster.local:8082/mcp
@@ -103,7 +109,7 @@ tool_servers:
 
   # Reads the cluster: metrics, logs, traces, alert rules, dashboards. Grafana's
   # own server (grafana-mcp), without its write and raw-API tools, as the Viewer
-  # service account lares-agent-reader; the gateway attaches the key it admits.
+  # service account lares-agent-reader; the agent gateway attaches the key it admits.
   - name: grafana
     kind: http
     url: http://grafana-mcp.grafana.svc.cluster.local:8000/mcp
@@ -133,7 +139,7 @@ tool_servers:
   # Reads the Cloudflare edge in front of every public host: analytics, DNS,
   # WAF and Access rules. Cloudflare's hosted server; `execute` runs whatever
   # the model writes against the API, so the token's read permissions are the
-  # only limit. The gateway attaches the account token lares-agent-reader.
+  # only limit. The agent gateway attaches the account token lares-agent-reader.
   - name: cloudflare
     kind: http
     url: https://mcp.cloudflare.com/mcp
@@ -147,8 +153,8 @@ tool_servers:
 
   # Reads the UniFi network: clients and the access point each is on, devices,
   # events, networks, traffic, firewall policies. UniFi's own server (unifi-mcp), as the local View
-  # Only user lares-agent-reader, refusing every write; the gateway attaches the
-  # key it admits. The server registers exactly these (UNIFI_ENABLED_TOOLS).
+  # Only user lares-agent-reader, refusing every write; the agent gateway attaches
+  # the key it admits. The server registers exactly these (UNIFI_ENABLED_TOOLS).
   - name: unifi-network
     kind: http
     url: http://unifi-network-mcp.unifi-mcp.svc.cluster.local:3000/mcp
@@ -214,10 +220,11 @@ tool_servers:
       - protect_get_firmware_status
       - protect_list_viewers
 
-# A person's own MCP client, signed in through Authentik on the gateway's public
-# address (agentgateway/base/ingress-route.yaml); persons.yaml says who holds one.
+# A person's own MCP client, signed in through Authentik on the agent gateway's
+# public address (agentgateway/base/ingress-route.yaml); persons.yaml says who holds one.
 connectors:
-  # The claude.ai connector: every tool of the bridge. The gateway expands
+  # The claude.ai connector: the MCP bridge's tools, each under its kind,
+  # which the agent gateway tells the policy gateway with the call. It expands
   # AUTHENTIK_URL, set per cluster; the client is the claude-ai application's.
   - name: claude-ai
     path: /mcp
@@ -226,10 +233,44 @@ connectors:
     url: http://lares-mcp-bridge.lares-mcp-bridge.svc.cluster.local:8080/mcp
     credential: {secret: lares-mcp-bridge-gateway-key, key: key, header: Authorization}
     timeout_seconds: 60
-    tools: ["*"]
+    tools:
+      # What lares-read serves today, each by its name, and the tail of a NATS subject.
+      read:
+        - list_data_sources
+        - list_episodes
+        - list_pbs_datastores
+        - list_pbs_snapshots
+        - list_pbs_tasks
+        - list_runs
+        - list_s3_buckets
+        - list_s3_objects
+        - list_wiki_pages
+        - get_schema
+        - get_forecast
+        - get_pv_forecast
+        - get_weather_forecast
+        - get_episode
+        - get_current_state
+        - get_current_knx
+        - get_wiki_page
+        - query_energy_flow
+        - query_heating_cycles
+        - query_knx_events
+        - query_presence
+        - query_room_climate
+        - query_timeseries
+        - query_unifi_events
+        - correlate_events
+        - search_wiki
+        - backtest_fault
+        - subscribe_nats
+      request: [start_run]
+      memory: [get_memory, append_memory]
+      # An episode's verdict and a wiki page; no tool that reaches a device.
+      write: [set_verdict, update_wiki_page]
 
-# Speech to text for every profile and Open WebUI: one route of the gateway to
-# OpenAI's transcriptions, under the key of the capped OpenAI project `speech`.
+# Speech to text for every profile and Open WebUI: one route of the agent gateway
+# to OpenAI's transcriptions, under the key of the capped OpenAI project `speech`.
 # Each caller's span names the person or the client behind its key.
 speech:
   url: https://api.openai.com
@@ -270,9 +311,9 @@ use_cases:
         appeared: 2
         escalated: 2
     skill: lares-explain
-    # The read server only. An API run never sees `lares-control`: a device
-    # write is a request through the gate, never a tool an event run holds.
-    tools: [lares]
+    # The read server only: an event run holds no write tool, which goes to
+    # the persons who name its server.
+    tools: [lares-read]
     # The trigger delivers, never the model: the ledger row, a message on the
     # home channel, a mail through smtprelay.
     output: [stored, discord, mail]
@@ -292,7 +333,7 @@ use_cases:
     # one per answered message. No skill: the message is the assignment.
     trigger:
       kind: message
-    tools: [lares, lares-runs, github, grafana, cloudflare, unifi-network, unifi-protect]
+    tools: [lares-read, lares-runs, github, grafana, cloudflare, unifi-network, unifi-protect]
     output: [discord, web_chat]
     # Nothing here is enforced for a chat. runs_per_day counts per person: their
     # 201st message in a day is answered, and AgentMessengerBudget fires.
@@ -315,7 +356,7 @@ use_cases:
     skill: lares-propose
     # The house and the back-test, its memory, and GitHub for the fault list
     # and its closed pull requests; the trigger opens the new ones.
-    tools: [lares, lares-memory, github]
+    tools: [lares-read, lares-memory, github]
     output: [github_pr]
     # About twenty reads a run; ten minutes is the harness's own run budget,
     # which tells every run to wrap up at eight. Three a day leave room on a
@@ -340,7 +381,7 @@ use_cases:
       kind: event
       source: alert
     skill: lares-explain-window
-    tools: [lares, grafana, cloudflare]
+    tools: [lares-read, grafana, cloudflare]
     output: [stored, github_issue]
     budget:
       tool_calls: 60
@@ -361,7 +402,7 @@ use_cases:
       kind: schedule
       cron: "0 4 * * 0"
     skill: lares-catalog-hygiene
-    tools: [lares, github]
+    tools: [lares-read, github]
     output: [github_pr]
     budget:
       tool_calls: 60
@@ -379,7 +420,7 @@ use_cases:
       kind: event
       source: new_device
     skill: lares-new-device
-    tools: [lares, github]
+    tools: [lares-read, github]
     output: [github_pr]
     budget:
       tool_calls: 60
@@ -412,7 +453,7 @@ use_cases:
       Answers questions in the Claude chat through the MCP bridge's connector.
     trigger:
       kind: message
-    tools: [lares]
+    tools: [lares-read]
     # The answer stays in the Claude conversation; no target here reaches it.
     output: [stored]
     budget:
@@ -433,7 +474,7 @@ use_cases:
       kind: event
       source: ets_export
     skill: lares-ets-diff
-    tools: [lares, github]
+    tools: [lares-read, github]
     output: [github_issue]
     budget:
       tool_calls: 40
@@ -451,7 +492,7 @@ use_cases:
       kind: schedule
       cron: "0 5 * * 6"
     skill: lares-basalte-prose
-    tools: [lares]
+    tools: [lares-read]
     output: [wiki_page]
     budget:
       tool_calls: 60
@@ -469,7 +510,7 @@ use_cases:
       kind: schedule
       cron: "0 5 * * 0"
     skill: lares-wiki-drift
-    tools: [lares, github]
+    tools: [lares-read, github]
     output: [wiki_page, github_pr]
     budget:
       tool_calls: 60
@@ -487,7 +528,7 @@ use_cases:
       kind: schedule
       cron: "0 6 * * 1"
     skill: lares-data-quality
-    tools: [lares]
+    tools: [lares-read]
     output: [github_issue]
     budget:
       tool_calls: 60
@@ -505,7 +546,7 @@ use_cases:
       kind: schedule
       cron: "0 6 1 * *"
     skill: lares-maintenance-plan
-    tools: [lares]
+    tools: [lares-read]
     output: [wiki_page]
     budget:
       tool_calls: 60
@@ -522,7 +563,7 @@ use_cases:
       kind: schedule
       cron: "0 7 1 * *"
     skill: lares-energy-report
-    tools: [lares]
+    tools: [lares-read]
     output: [mail]
     budget:
       tool_calls: 40
@@ -540,7 +581,7 @@ use_cases:
       kind: schedule
       cron: "0 8 * * 1"
     skill: lares-restore-probe
-    tools: [lares]
+    tools: [lares-read]
     output: [github_issue]
     budget:
       tool_calls: 30

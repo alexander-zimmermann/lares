@@ -111,12 +111,12 @@ terminal:
   cwd: /opt/data/profiles/az1003
 
 # Rendered from persons.yaml and use-cases.yaml: az1003's tool servers on
-# Discord and the API server, the web chat's skill tools, and the hook that
-# reports every finished turn.
+# Discord and, but those that demand a card, on the API server, the web chat's
+# skill tools, and the hook that reports every finished turn.
 platform_toolsets:
   discord:
     - hermes-discord
-    - lares
+    - lares-read
     - lares-runs
     - github
     - grafana
@@ -125,7 +125,7 @@ platform_toolsets:
     - unifi-protect
   api_server:
     - skills
-    - lares
+    - lares-read
     - lares-runs
     - github
     - grafana
@@ -144,8 +144,8 @@ hooks:
       secret_env: LARES_AGENT_TRIGGER_HOOK_SECRET
       timeout: 10
 mcp_servers:
-  lares:
-    url: http://agentgateway.agents.svc.cluster.local:8080/mcp/lares
+  lares-read:
+    url: http://agentgateway.agents.svc.cluster.local:8080/mcp/lares-read
     headers:
       Authorization: Bearer ${env:GATEWAY_KEY}
     timeout: 60

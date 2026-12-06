@@ -9,7 +9,7 @@
       "url": "https://github.com/alexander-zimmermann/lares",
       "provider": "github",
       "link_mode": "web",
-      "revision": "a26e8e9ac0aa328184f6a7fc548b6e1ba070a2d0"
+      "revision": "252042fd76e3508f7baf11291f273fd1b37cb7ef"
     }
   },
   "layout": {
@@ -30,8 +30,8 @@
         },
         {
           "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
-          "line": 280,
-          "end_line": 298,
+          "line": 328,
+          "end_line": 346,
           "label": "Use case messenger"
         }
       ],
@@ -52,14 +52,14 @@
       "sources": [
         {
           "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
-          "line": 210,
-          "end_line": 222,
+          "line": 223,
+          "end_line": 270,
           "label": "claude-ai connector"
         },
         {
           "path": "kubernetes/applications/agentgateway/base/config/routes.values.yaml",
-          "line": 396,
-          "end_line": 399,
+          "line": 601,
+          "end_line": 604,
           "label": "az1003 only"
         }
       ],
@@ -137,7 +137,7 @@
         {
           "path": "docs/adr/0005-github-reads-through-the-official-server-writes-as-deliveries.md",
           "line": 1,
-          "end_line": 17,
+          "end_line": 19,
           "label": "ADR 0005"
         }
       ],
@@ -192,8 +192,8 @@
         },
         {
           "path": "kubernetes/components/cilium/base/clusterwide-network-policy.yaml",
-          "line": 190,
-          "end_line": 195,
+          "line": 200,
+          "end_line": 205,
           "label": "Allowed egress"
         }
       ],
@@ -211,18 +211,18 @@
       "type": "security",
       "label": "agentgateway",
       "sublabel": "one route per tool server",
-      "tag": "key per route",
+      "tag": "key per profile",
       "sources": [
         {
           "path": "kubernetes/applications/agentgateway/base/config/routes.values.yaml",
           "line": 19,
-          "end_line": 74,
-          "label": "lares route"
+          "end_line": 91,
+          "label": "lares-read route"
         },
         {
           "path": "kubernetes/applications/agentgateway/base/config/routes.values.yaml",
-          "line": 348,
-          "end_line": 399,
+          "line": 490,
+          "end_line": 604,
           "label": "claude-ai route"
         },
         {
@@ -242,15 +242,49 @@
       ]
     },
     {
-      "id": "bridge",
-      "type": "backend",
-      "label": "lares-mcp-bridge",
-      "sublabel": "lares · lares-runs · lares-memory",
+      "id": "policy",
+      "type": "security",
+      "label": "lares-policy-gateway",
+      "sublabel": "Open Policy Agent, rules in Rego",
       "sources": [
         {
           "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
-          "line": 45,
-          "end_line": 88,
+          "line": 40,
+          "end_line": 44,
+          "label": "Whom the agent gateway asks"
+        },
+        {
+          "path": "kubernetes/applications/lares-policy-gateway/base/policy/policy.rego",
+          "line": 25,
+          "end_line": 41,
+          "label": "A read passes, any other tool by its rule"
+        },
+        {
+          "path": "docs/adr/0012-the-policy-gateway-is-open-policy-agent-and-its-rules-are-rego.md",
+          "line": 1,
+          "end_line": 11,
+          "label": "ADR 0012"
+        }
+      ],
+      "pos": [
+        1240,
+        350
+      ],
+      "size": [
+        190,
+        70
+      ]
+    },
+    {
+      "id": "bridge",
+      "type": "backend",
+      "label": "lares-mcp-bridge",
+      "sublabel": "lares-read · lares-runs · lares-memory",
+      "sources": [
+        {
+          "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
+          "line": 51,
+          "end_line": 94,
           "label": "The bridge's three routes"
         },
         {
@@ -283,8 +317,8 @@
         },
         {
           "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
-          "line": 90,
-          "end_line": 102,
+          "line": 96,
+          "end_line": 108,
           "label": "Tool server github"
         }
       ],
@@ -311,8 +345,8 @@
         },
         {
           "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
-          "line": 104,
-          "end_line": 131,
+          "line": 110,
+          "end_line": 137,
           "label": "Tool server grafana"
         }
       ],
@@ -339,8 +373,8 @@
         },
         {
           "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
-          "line": 148,
-          "end_line": 208,
+          "line": 154,
+          "end_line": 221,
           "label": "Tool servers unifi-*"
         }
       ],
@@ -361,8 +395,8 @@
       "sources": [
         {
           "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
-          "line": 133,
-          "end_line": 146,
+          "line": 139,
+          "end_line": 152,
           "label": "Tool server cloudflare"
         }
       ],
@@ -411,8 +445,8 @@
       "sources": [
         {
           "path": "docs/adr/0005-github-reads-through-the-official-server-writes-as-deliveries.md",
-          "line": 19,
-          "end_line": 37,
+          "line": 21,
+          "end_line": 39,
           "label": "Two identities"
         }
       ],
@@ -503,6 +537,13 @@
       "variant": "security"
     },
     {
+      "id": "policy-check",
+      "from": "gateway",
+      "to": "policy",
+      "label": "asks before every tool call",
+      "variant": "security"
+    },
+    {
       "id": "to-bridge",
       "from": "gateway",
       "to": "bridge",
@@ -579,6 +620,7 @@
       "dot": "rose",
       "title": "Writing",
       "items": [
+        "Every tool call is asked of the policy gateway first: a read passes, any other tool needs its rule, no answer means refused",
         "GitHub: only the trigger as the Writer app, after a fixed check of every block",
         "Ledger agent_runs and agent_memory: only the trigger",
         "Verdict and wiki page: the bridge with its own role, reachable only through the Claude.ai connector",
@@ -589,9 +631,9 @@
       "dot": "amber",
       "title": "Who opens which route",
       "items": [
-        "Machine profile: lares, lares-memory, github",
+        "Machine profile: lares-read, lares-memory, github",
         "Owner: every route except lares-memory, plus the connector",
-        "Other household members: lares only"
+        "Other household members: lares-read only"
       ]
     },
     {

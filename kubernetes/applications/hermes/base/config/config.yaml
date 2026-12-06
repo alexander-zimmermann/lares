@@ -153,10 +153,10 @@ platform_toolsets:
     - hermes-discord
     - no_mcp
   api_server:
-    - lares
+    - lares-read
   cron:
     - hermes-cron
-    - lares
+    - lares-read
     - lares-memory
     - github
 hooks:
@@ -171,8 +171,8 @@ hooks:
       secret_env: LARES_AGENT_TRIGGER_HOOK_SECRET
       timeout: 10
 mcp_servers:
-  lares:
-    url: http://agentgateway.agents.svc.cluster.local:8080/mcp/lares
+  lares-read:
+    url: http://agentgateway.agents.svc.cluster.local:8080/mcp/lares-read
     headers:
       Authorization: Bearer ${env:GATEWAY_KEY}
     timeout: 60

@@ -17,10 +17,10 @@ config:
     default:
       port: 8080
   routes:
-    - name: lares
+    - name: lares-read
       matches:
         - path:
-            exact: /mcp/lares
+            exact: /mcp/lares-read
       policies:
         apiKey:
           mode: strict
@@ -38,6 +38,23 @@ config:
             - key: ${VZ1604_GATEWAY_KEY}
               metadata:
                 enduser_id: vz1604
+        extAuthz:
+          conditional:
+            - condition: has(mcp.tool)
+              host: lares-policy-gateway.lares-policy-gateway.svc.cluster.local:9191
+              policies:
+                http:
+                  requestTimeout: 2s
+              protocol:
+                grpc:
+                  metadata:
+                    call: '{"route": "lares-read", "kind": "read"}'
+                    person: '{"handle": apiKey.enduser_id}'
+              failureMode: deny
+              includeRequestHeaders:
+                - content-type
+              includeRequestBody:
+                maxRequestBytes: 1048576
         mcpAuthorization:
           rules:
             - mcp.tool.name.startsWith("list_")
@@ -61,7 +78,7 @@ config:
         - mcp:
             statefulMode: stateless
             targets:
-              - name: lares
+              - name: lares-read
                 mcp:
                   host: http://lares-mcp-bridge.lares-mcp-bridge.svc.cluster.local:8080/mcp
                 policies:
@@ -70,7 +87,7 @@ config:
                   transformations:
                     request:
                       set:
-                        X-Client-Id: '"lares"'
+                        X-Client-Id: '"lares-read"'
                         X-Enduser-Id: apiKey.enduser_id
     - name: lares-runs
       matches:
@@ -83,6 +100,23 @@ config:
             - key: ${AZ1003_GATEWAY_KEY}
               metadata:
                 enduser_id: az1003
+        extAuthz:
+          conditional:
+            - condition: has(mcp.tool)
+              host: lares-policy-gateway.lares-policy-gateway.svc.cluster.local:9191
+              policies:
+                http:
+                  requestTimeout: 2s
+              protocol:
+                grpc:
+                  metadata:
+                    call: '{"route": "lares-runs", "kind": "request"}'
+                    person: '{"handle": apiKey.enduser_id}'
+              failureMode: deny
+              includeRequestHeaders:
+                - content-type
+              includeRequestBody:
+                maxRequestBytes: 1048576
         mcpAuthorization:
           rules:
             - mcp.tool.name == "start_run"
@@ -114,6 +148,23 @@ config:
           mode: strict
           keys:
             - key: ${GATEWAY_KEY}
+        extAuthz:
+          conditional:
+            - condition: has(mcp.tool)
+              host: lares-policy-gateway.lares-policy-gateway.svc.cluster.local:9191
+              policies:
+                http:
+                  requestTimeout: 2s
+              protocol:
+                grpc:
+                  metadata:
+                    call: '{"route": "lares-memory", "kind": "memory"}'
+                    person: '{"handle": apiKey.enduser_id}'
+              failureMode: deny
+              includeRequestHeaders:
+                - content-type
+              includeRequestBody:
+                maxRequestBytes: 1048576
         mcpAuthorization:
           rules:
             - mcp.tool.name == "get_memory"
@@ -149,6 +200,23 @@ config:
             - key: ${AZ1003_GATEWAY_KEY}
               metadata:
                 enduser_id: az1003
+        extAuthz:
+          conditional:
+            - condition: has(mcp.tool)
+              host: lares-policy-gateway.lares-policy-gateway.svc.cluster.local:9191
+              policies:
+                http:
+                  requestTimeout: 2s
+              protocol:
+                grpc:
+                  metadata:
+                    call: '{"route": "github", "kind": "read"}'
+                    person: '{"handle": apiKey.enduser_id}'
+              failureMode: deny
+              includeRequestHeaders:
+                - content-type
+              includeRequestBody:
+                maxRequestBytes: 1048576
         mcpAuthorization:
           rules:
             - mcp.tool.name.startsWith("get_")
@@ -186,6 +254,23 @@ config:
             - key: ${AZ1003_GATEWAY_KEY}
               metadata:
                 enduser_id: az1003
+        extAuthz:
+          conditional:
+            - condition: has(mcp.tool)
+              host: lares-policy-gateway.lares-policy-gateway.svc.cluster.local:9191
+              policies:
+                http:
+                  requestTimeout: 2s
+              protocol:
+                grpc:
+                  metadata:
+                    call: '{"route": "grafana", "kind": "read"}'
+                    person: '{"handle": apiKey.enduser_id}'
+              failureMode: deny
+              includeRequestHeaders:
+                - content-type
+              includeRequestBody:
+                maxRequestBytes: 1048576
         mcpAuthorization:
           rules:
             - mcp.tool.name == "list_datasources"
@@ -231,6 +316,23 @@ config:
             - key: ${AZ1003_GATEWAY_KEY}
               metadata:
                 enduser_id: az1003
+        extAuthz:
+          conditional:
+            - condition: has(mcp.tool)
+              host: lares-policy-gateway.lares-policy-gateway.svc.cluster.local:9191
+              policies:
+                http:
+                  requestTimeout: 2s
+              protocol:
+                grpc:
+                  metadata:
+                    call: '{"route": "cloudflare", "kind": "read"}'
+                    person: '{"handle": apiKey.enduser_id}'
+              failureMode: deny
+              includeRequestHeaders:
+                - content-type
+              includeRequestBody:
+                maxRequestBytes: 1048576
         mcpAuthorization:
           rules:
             - mcp.tool.name == "search"
@@ -262,6 +364,23 @@ config:
             - key: ${AZ1003_GATEWAY_KEY}
               metadata:
                 enduser_id: az1003
+        extAuthz:
+          conditional:
+            - condition: has(mcp.tool)
+              host: lares-policy-gateway.lares-policy-gateway.svc.cluster.local:9191
+              policies:
+                http:
+                  requestTimeout: 2s
+              protocol:
+                grpc:
+                  metadata:
+                    call: '{"route": "unifi-network", "kind": "read"}'
+                    person: '{"handle": apiKey.enduser_id}'
+              failureMode: deny
+              includeRequestHeaders:
+                - content-type
+              includeRequestBody:
+                maxRequestBytes: 1048576
         mcpAuthorization:
           rules:
             - mcp.tool.name == "unifi_list_clients"
@@ -317,6 +436,23 @@ config:
             - key: ${AZ1003_GATEWAY_KEY}
               metadata:
                 enduser_id: az1003
+        extAuthz:
+          conditional:
+            - condition: has(mcp.tool)
+              host: lares-policy-gateway.lares-policy-gateway.svc.cluster.local:9191
+              policies:
+                http:
+                  requestTimeout: 2s
+              protocol:
+                grpc:
+                  metadata:
+                    call: '{"route": "unifi-protect", "kind": "read"}'
+                    person: '{"handle": apiKey.enduser_id}'
+              failureMode: deny
+              includeRequestHeaders:
+                - content-type
+              includeRequestBody:
+                maxRequestBytes: 1048576
         mcpAuthorization:
           rules:
             - mcp.tool.name == "protect_list_cameras"
@@ -377,9 +513,72 @@ config:
               - offline_access
             bearerMethodsSupported:
               - header
+        extAuthz:
+          conditional:
+            - condition: has(mcp.tool)
+              host: lares-policy-gateway.lares-policy-gateway.svc.cluster.local:9191
+              policies:
+                http:
+                  requestTimeout: 2s
+              protocol:
+                grpc:
+                  metadata:
+                    call: '{"route": "claude-ai", "kind": mcp.tool.name in ["start_run"] ? "request" :
+                      mcp.tool.name in ["get_memory", "append_memory"] ? "memory" : mcp.tool.name in ["set_verdict",
+                      "update_wiki_page"] ? "write" : (mcp.tool.name == "list_data_sources" || mcp.tool.name
+                      == "list_episodes" || mcp.tool.name == "list_pbs_datastores" || mcp.tool.name ==
+                      "list_pbs_snapshots" || mcp.tool.name == "list_pbs_tasks" || mcp.tool.name == "list_runs"
+                      || mcp.tool.name == "list_s3_buckets" || mcp.tool.name == "list_s3_objects" || mcp.tool.name
+                      == "list_wiki_pages" || mcp.tool.name == "get_schema" || mcp.tool.name == "get_forecast"
+                      || mcp.tool.name == "get_pv_forecast" || mcp.tool.name == "get_weather_forecast"
+                      || mcp.tool.name == "get_episode" || mcp.tool.name == "get_current_state" || mcp.tool.name
+                      == "get_current_knx" || mcp.tool.name == "get_wiki_page" || mcp.tool.name == "query_energy_flow"
+                      || mcp.tool.name == "query_heating_cycles" || mcp.tool.name == "query_knx_events"
+                      || mcp.tool.name == "query_presence" || mcp.tool.name == "query_room_climate" ||
+                      mcp.tool.name == "query_timeseries" || mcp.tool.name == "query_unifi_events" ||
+                      mcp.tool.name == "correlate_events" || mcp.tool.name == "search_wiki" || mcp.tool.name
+                      == "backtest_fault" || mcp.tool.name == "subscribe_nats") ? "read" : "undeclared"}'
+                    person: '{"handle": jwt.preferred_username}'
+              failureMode: deny
+              includeRequestHeaders:
+                - content-type
+              includeRequestBody:
+                maxRequestBytes: 1048576
         mcpAuthorization:
           rules:
-            - mcp.tool.name.startsWith("")
+            - mcp.tool.name == "list_data_sources"
+            - mcp.tool.name == "list_episodes"
+            - mcp.tool.name == "list_pbs_datastores"
+            - mcp.tool.name == "list_pbs_snapshots"
+            - mcp.tool.name == "list_pbs_tasks"
+            - mcp.tool.name == "list_runs"
+            - mcp.tool.name == "list_s3_buckets"
+            - mcp.tool.name == "list_s3_objects"
+            - mcp.tool.name == "list_wiki_pages"
+            - mcp.tool.name == "get_schema"
+            - mcp.tool.name == "get_forecast"
+            - mcp.tool.name == "get_pv_forecast"
+            - mcp.tool.name == "get_weather_forecast"
+            - mcp.tool.name == "get_episode"
+            - mcp.tool.name == "get_current_state"
+            - mcp.tool.name == "get_current_knx"
+            - mcp.tool.name == "get_wiki_page"
+            - mcp.tool.name == "query_energy_flow"
+            - mcp.tool.name == "query_heating_cycles"
+            - mcp.tool.name == "query_knx_events"
+            - mcp.tool.name == "query_presence"
+            - mcp.tool.name == "query_room_climate"
+            - mcp.tool.name == "query_timeseries"
+            - mcp.tool.name == "query_unifi_events"
+            - mcp.tool.name == "correlate_events"
+            - mcp.tool.name == "search_wiki"
+            - mcp.tool.name == "backtest_fault"
+            - mcp.tool.name == "subscribe_nats"
+            - mcp.tool.name == "start_run"
+            - mcp.tool.name == "get_memory"
+            - mcp.tool.name == "append_memory"
+            - mcp.tool.name == "set_verdict"
+            - mcp.tool.name == "update_wiki_page"
         backendAuth:
           key:
             value:

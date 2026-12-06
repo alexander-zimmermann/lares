@@ -9,7 +9,7 @@
       "url": "https://github.com/alexander-zimmermann/lares",
       "provider": "github",
       "link_mode": "web",
-      "revision": "a26e8e9ac0aa328184f6a7fc548b6e1ba070a2d0"
+      "revision": "252042fd76e3508f7baf11291f273fd1b37cb7ef"
     }
   },
   "participants": [
@@ -61,8 +61,8 @@
       "sources": [
         {
           "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
-          "line": 249,
-          "end_line": 278,
+          "line": 297,
+          "end_line": 326,
           "label": "Use case explain-episode"
         },
         {
@@ -101,7 +101,7 @@
           "path": "kubernetes/applications/hermes/base/config/config.yaml",
           "line": 173,
           "end_line": 195,
-          "label": "MCP server lares"
+          "label": "Tool server lares-read"
         }
       ]
     },
@@ -109,13 +109,13 @@
       "id": "gateway",
       "type": "security",
       "label": "agentgateway",
-      "sublabel": "Route /mcp/lares",
+      "sublabel": "Route lares-read",
       "sources": [
         {
           "path": "kubernetes/applications/agentgateway/base/config/routes.values.yaml",
           "line": 20,
-          "end_line": 74,
-          "label": "lares route"
+          "end_line": 91,
+          "label": "lares-read route"
         }
       ]
     },
@@ -141,8 +141,8 @@
       "sources": [
         {
           "path": "kubernetes/applications/timescaledb/base/scripts/bootstrap.sql",
-          "line": 1025,
-          "end_line": 1065,
+          "line": 1027,
+          "end_line": 1067,
           "label": "agent_runs table"
         },
         {
@@ -259,7 +259,7 @@
       "y": 586,
       "label": "tool call + bridge key",
       "variant": "security",
-      "note": "Read tools only; sets X-Client-Id, X-Enduser-Id."
+      "note": "Asks the policy gateway first; read tools only; sets X-Client-Id, X-Enduser-Id."
     },
     {
       "id": "select",
@@ -409,7 +409,7 @@
       "dot": "slate",
       "title": "Evidence",
       "items": [
-        "Linked: configuration in lares, main at a26e8e9",
+        "Linked: configuration in lares, main at 252042f",
         "Behaviour read in lares-agent-trigger 0.43.0: event_runs.py, consumer.py",
         "Publish in lares-diagnostics-engine 1.60.0: runner.py, nats_publisher.py",
         "Key check in lares-mcp-bridge 1.40.0: auth.py"
