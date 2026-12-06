@@ -1,0 +1,18 @@
+# Open Policy Agent's own settings; the rules are the files in policy/.
+plugins:
+  # Envoy's external authorization over gRPC, the protocol of the agent gateway's extAuthz
+  envoy_ext_authz_grpc:
+    addr: ":9191"
+    path: lares/policy/decision
+
+# Every decision is a line on the console, which reaches Loki
+decision_logs:
+  console: true
+
+# Continues the agent gateway's sampled traces and starts none of its own
+distributed_tracing:
+  type: grpc
+  address: alloy-alloy-receiver.alloy.svc.cluster.local:4317
+  encryption: "off"
+  service_name: lares-policy-gateway
+  sample_percentage: 0

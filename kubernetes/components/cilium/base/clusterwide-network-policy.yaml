@@ -40,6 +40,16 @@ spec:
             - port: "8080"
               protocol: TCP
 
+    # The agent gateway asking the policy gateway about a tool call
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: lares-policy-gateway
+            app.kubernetes.io/name: lares-policy-gateway
+      toPorts:
+        - ports:
+            - port: "9191"
+              protocol: TCP
+
     # hermes reaching every tool server through the gateway
     - toEndpoints:
         - matchLabels:

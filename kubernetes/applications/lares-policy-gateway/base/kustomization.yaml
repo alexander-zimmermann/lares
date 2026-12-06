@@ -1,0 +1,38 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: lares-policy-gateway
+resources:
+  - ./namespace.yaml
+
+helmCharts:
+  - name: application
+    repo: oci://ghcr.io/stakater/charts
+    releaseName: lares-policy-gateway
+    version: 9.3.2
+    valuesFile: values.yaml
+    namespace: lares-policy-gateway
+    apiVersions:
+      - monitoring.coreos.com/v1
+
+# The hash suffix rolls the pod on a changed rule or setting. The tests beside
+# the rules (*_test.rego) and the input schema stay out of the cluster.
+configMapGenerator:
+  - name: lares-policy-gateway-policy
+    files:
+      - policy/policy.rego
+      - policy/tools.rego
+      - policy/authz.rego
+      - policy/mask.rego
+  - name: lares-policy-gateway-config
+    files:
+      - config/config.yaml
+
+labels:
+  - includeSelectors: false
+    pairs:
+      lares.app: lares-policy-gateway
+
+# Wave 11 = before the agent gateway (12), which asks it.
+commonAnnotations:
+  argocd.argoproj.io/sync-wave: "11"

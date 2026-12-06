@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "What the agent gateway asks the policy gateway (lares-agent-trigger, README: What the policy gateway is asked)",
+  "type": "object",
+  "properties": {
+    "attributes": {
+      "type": "object",
+      "properties": {
+        "metadataContext": {
+          "type": "object",
+          "properties": {
+            "filterMetadata": {
+              "type": "object",
+              "properties": {
+                "call": {
+                  "type": "object",
+                  "properties": {
+                    "route": { "type": "string" },
+                    "kind": { "type": "string" }
+                  }
+                },
+                "person": {
+                  "type": "object",
+                  "properties": {
+                    "handle": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "request": {
+          "type": "object",
+          "properties": {
+            "http": {
+              "type": "object",
+              "properties": {
+                "headers": { "type": "object", "additionalProperties": { "type": "string" } },
+                "body": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "parsed_body": {
+      "type": "object",
+      "properties": {
+        "jsonrpc": { "type": "string" },
+        "id": { "type": ["number", "string", "null"] },
+        "method": { "type": "string" },
+        "params": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "arguments": { "type": "object", "additionalProperties": true }
+          }
+        }
+      }
+    }
+  }
+}

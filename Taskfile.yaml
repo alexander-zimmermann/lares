@@ -39,6 +39,9 @@ vars:
   AGENT_GATEWAY_ROUTES_VALUES_PATH: "{{.ROOT_DIR}}/kubernetes/applications/agentgateway/base/config/routes.values.yaml"
   AUTHENTIK_PERSONS_PATH: "{{.ROOT_DIR}}/kubernetes/applications/authentik/base/blueprints/persons.yaml"
   OPEN_WEBUI_CONNECTIONS_PATH: "{{.ROOT_DIR}}/kubernetes/applications/open-webui/base/config/connections.values.yaml"
+  # The policy gateway: its rules, their tests and the input schema, and the image they are checked with.
+  POLICY_GATEWAY_DIR: "{{.ROOT_DIR}}/kubernetes/applications/lares-policy-gateway/base"
+  POLICY_GATEWAY_VALUES_PATH: "{{.ROOT_DIR}}/kubernetes/applications/lares-policy-gateway/base/values.yaml"
 
 includes:
   infra:
@@ -68,12 +71,14 @@ tasks:
     desc: "initialize lares project environment"
     summary: |
       Setup project dependencies and environment.
-      - Installs Homebrew packages (k8s-cli, tofu, omnictl, uv, etc)
+      - Installs Homebrew packages (k8s-cli, tofu, omnictl, uv, OrbStack, etc)
       - Installs pre-commit as an isolated uv tool (no in-repo venv)
       - Configures pre-commit hooks
       The validate hooks install the sidecar loaders from GitHub at the
       deployed tags; uv must be recent enough to know the Python version the
       bridge requires — `brew upgrade uv` when the resolve says otherwise.
+      The hook on the policy gateway's rules runs Open Policy Agent in
+      Docker: OrbStack is installed here and has to be running.
     vars:
       FORMULAS: >-
         kubernetes-cli
@@ -93,6 +98,7 @@ tasks:
         kubeseal
         gnu-sed
         coreutils
+        orbstack
     preconditions:
       - sh: command -v brew
         msg: |

@@ -1,0 +1,99 @@
+applicationName: lares-policy-gateway
+
+deployment:
+  enabled: true
+  # Open Policy Agent with Envoy's external authorization built in
+  image:
+    repository: openpolicyagent/opa
+    tag: 1.23.0-envoy-static
+    pullPolicy: IfNotPresent
+
+  replicas: 1
+  # A new pod is ready before the old one goes: no moment without an answer
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+
+  args:
+    - run
+    - --server
+    - --addr=:8181
+    - --config-file=/etc/lares-policy-gateway/config.yaml
+    # The REST API admits what policy/authz.rego says: no policy or data write, from any pod
+    - --authorization=basic
+    # Decision lines are logged at any level; info would add two lines per probe and scrape
+    - --log-level=error
+    # A ConfigMap volume holds each file a second time under ..data
+    - --ignore=.*
+    - /policy
+
+  volumes:
+    policy:
+      configMap:
+        name: lares-policy-gateway-policy
+    config:
+      configMap:
+        name: lares-policy-gateway-config
+
+  volumeMounts:
+    policy:
+      mountPath: /policy
+      readOnly: true
+    config:
+      mountPath: /etc/lares-policy-gateway
+      readOnly: true
+
+  ports:
+    # Envoy's external authorization, for the agent gateway
+    - containerPort: 9191
+      name: grpc
+      protocol: TCP
+    # The REST API: health and metrics
+    - containerPort: 8181
+      name: http
+      protocol: TCP
+
+  livenessProbe:
+    enabled: true
+    httpGet:
+      path: /health
+      port: http
+    periodSeconds: 30
+
+  # Ready once the rules are loaded and the gRPC server and the decision log run
+  readinessProbe:
+    enabled: true
+    httpGet:
+      path: /health?plugins
+      port: http
+    periodSeconds: 5
+
+  # The image runs as 1000:1000 and writes no file
+  containerSecurityContext:
+    capabilities:
+      drop: [ALL]
+
+service:
+  enabled: true
+  type: ClusterIP
+  ports:
+    - port: 9191
+      name: grpc
+      protocol: TCP
+      targetPort: grpc
+    - port: 8181
+      name: http
+      protocol: TCP
+      targetPort: http
+
+serviceMonitor:
+  enabled: true
+  additionalLabels:
+    # Prometheus Operator label (Opt-In)
+    release: prometheus
+  endpoints:
+    - port: http
+      interval: 30s
+      path: /metrics

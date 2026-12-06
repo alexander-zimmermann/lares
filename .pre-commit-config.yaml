@@ -99,6 +99,13 @@ repos:
         # Runs on the declarations and the settings, the rendered files a hand
         # edit would change, and the tag the generator is installed at.
         files: ^kubernetes/applications/(lares-agent-trigger/base/(config/(use-cases|persons)\.yaml|values\.yaml)|hermes/base/(config/(settings|config)\.yaml|env-template\.yaml|profiles/.*)|agentgateway/base/config/routes\.values\.yaml|authentik/base/blueprints/persons\.yaml|open-webui/base/config/connections\.values\.yaml)$
+      - id: agents-validate-policy
+        name: agents:validate-policy
+        entry: task agents:validate-policy
+        language: system
+        pass_filenames: false
+        # The rules with their tests, the input schema, and the image they are checked with.
+        files: ^kubernetes/applications/lares-policy-gateway/base/(policy/.*\.rego|schemas/.*\.json|values\.yaml)$
       # The Studio export is not in git, so no changed file can trigger these:
       # they read the local export on every commit and skip without one.
       - id: basalte-validate-bindings
