@@ -779,6 +779,399 @@ config:
             authorization:
               rules:
                 - jwt.preferred_username in ["az1003"]
+    - name: claude-ai-github
+      matches:
+        - path:
+            exact: /connector/github
+        - path:
+            exact: /.well-known/oauth-protected-resource/connector/github
+        - path:
+            exact: /.well-known/oauth-authorization-server/connector/github
+        - path:
+            exact: /.well-known/oauth-authorization-server/connector/github/client-registration
+      policies:
+        mcpAuthentication:
+          issuer: ${AUTHENTIK_URL}/application/o/claude-ai/
+          audiences:
+            - claude-ai
+          provider:
+            authentik: {}
+          clientId: claude-ai
+          resourceMetadata:
+            scopesSupported:
+              - openid
+              - profile
+              - email
+              - offline_access
+            bearerMethodsSupported:
+              - header
+        extAuthz:
+          conditional:
+            - condition: has(mcp.tool)
+              host: lares-policy-gateway.lares-policy-gateway.svc.cluster.local:9191
+              policies:
+                http:
+                  requestTimeout: 2s
+              protocol:
+                grpc:
+                  metadata:
+                    call: '{"route": "claude-ai-github", "kind": "read"}'
+                    person: '{"handle": jwt.preferred_username}'
+              failureMode: deny
+              includeRequestHeaders:
+                - content-type
+              includeRequestBody:
+                maxRequestBytes: 1048576
+        mcpAuthorization:
+          rules:
+            - mcp.tool.name.startsWith("get_")
+            - mcp.tool.name.startsWith("list_")
+            - mcp.tool.name.startsWith("search_")
+            - mcp.tool.name == "issue_read"
+            - mcp.tool.name == "pull_request_read"
+        backendAuth:
+          key:
+            value:
+              file: /etc/agentgateway/credentials/github-mcp-server-token/token
+      backends:
+        - mcp:
+            statefulMode: stateless
+            targets:
+              - name: claude-ai-github
+                mcp:
+                  host: http://github-mcp-server.agents.svc.cluster.local:8082/mcp
+                policies:
+                  http:
+                    requestTimeout: 60s
+                  transformations:
+                    request:
+                      set:
+                        X-Client-Id: '"claude-ai-github"'
+                        X-Enduser-Id: jwt.preferred_username
+          policies:
+            authorization:
+              rules:
+                - jwt.preferred_username in ["az1003"]
+    - name: claude-ai-grafana
+      matches:
+        - path:
+            exact: /connector/grafana
+        - path:
+            exact: /.well-known/oauth-protected-resource/connector/grafana
+        - path:
+            exact: /.well-known/oauth-authorization-server/connector/grafana
+        - path:
+            exact: /.well-known/oauth-authorization-server/connector/grafana/client-registration
+      policies:
+        mcpAuthentication:
+          issuer: ${AUTHENTIK_URL}/application/o/claude-ai/
+          audiences:
+            - claude-ai
+          provider:
+            authentik: {}
+          clientId: claude-ai
+          resourceMetadata:
+            scopesSupported:
+              - openid
+              - profile
+              - email
+              - offline_access
+            bearerMethodsSupported:
+              - header
+        extAuthz:
+          conditional:
+            - condition: has(mcp.tool)
+              host: lares-policy-gateway.lares-policy-gateway.svc.cluster.local:9191
+              policies:
+                http:
+                  requestTimeout: 2s
+              protocol:
+                grpc:
+                  metadata:
+                    call: '{"route": "claude-ai-grafana", "kind": "read"}'
+                    person: '{"handle": jwt.preferred_username}'
+              failureMode: deny
+              includeRequestHeaders:
+                - content-type
+              includeRequestBody:
+                maxRequestBytes: 1048576
+        mcpAuthorization:
+          rules:
+            - mcp.tool.name == "list_datasources"
+            - mcp.tool.name == "query_prometheus"
+            - mcp.tool.name == "list_prometheus_metric_names"
+            - mcp.tool.name == "list_prometheus_label_values"
+            - mcp.tool.name == "query_loki_logs"
+            - mcp.tool.name == "query_loki_stats"
+            - mcp.tool.name == "list_loki_label_values"
+            - mcp.tool.name == "search_tempo_traces"
+            - mcp.tool.name == "get_tempo_trace"
+            - mcp.tool.name == "alerting_rules_read"
+            - mcp.tool.name == "alerting_silences_read"
+            - mcp.tool.name == "search_dashboards"
+            - mcp.tool.name == "get_dashboard_panel_queries"
+        backendAuth:
+          key:
+            value:
+              file: /etc/agentgateway/credentials/grafana-mcp-gateway-key/key
+      backends:
+        - mcp:
+            statefulMode: stateless
+            targets:
+              - name: claude-ai-grafana
+                mcp:
+                  host: http://grafana-mcp.grafana.svc.cluster.local:8000/mcp
+                policies:
+                  http:
+                    requestTimeout: 60s
+                  transformations:
+                    request:
+                      set:
+                        X-Client-Id: '"claude-ai-grafana"'
+                        X-Enduser-Id: jwt.preferred_username
+          policies:
+            authorization:
+              rules:
+                - jwt.preferred_username in ["az1003"]
+    - name: claude-ai-cloudflare
+      matches:
+        - path:
+            exact: /connector/cloudflare
+        - path:
+            exact: /.well-known/oauth-protected-resource/connector/cloudflare
+        - path:
+            exact: /.well-known/oauth-authorization-server/connector/cloudflare
+        - path:
+            exact: /.well-known/oauth-authorization-server/connector/cloudflare/client-registration
+      policies:
+        mcpAuthentication:
+          issuer: ${AUTHENTIK_URL}/application/o/claude-ai/
+          audiences:
+            - claude-ai
+          provider:
+            authentik: {}
+          clientId: claude-ai
+          resourceMetadata:
+            scopesSupported:
+              - openid
+              - profile
+              - email
+              - offline_access
+            bearerMethodsSupported:
+              - header
+        extAuthz:
+          conditional:
+            - condition: has(mcp.tool)
+              host: lares-policy-gateway.lares-policy-gateway.svc.cluster.local:9191
+              policies:
+                http:
+                  requestTimeout: 2s
+              protocol:
+                grpc:
+                  metadata:
+                    call: '{"route": "claude-ai-cloudflare", "kind": "read"}'
+                    person: '{"handle": jwt.preferred_username}'
+              failureMode: deny
+              includeRequestHeaders:
+                - content-type
+              includeRequestBody:
+                maxRequestBytes: 1048576
+        mcpAuthorization:
+          rules:
+            - mcp.tool.name == "search"
+            - mcp.tool.name == "execute"
+            - mcp.tool.name == "docs"
+            - mcp.tool.name == "whoami"
+        backendAuth:
+          key:
+            value:
+              file: /etc/agentgateway/credentials/agentgateway-keys/cloudflare-mcp-token
+      backends:
+        - mcp:
+            statefulMode: stateless
+            targets:
+              - name: claude-ai-cloudflare
+                mcp:
+                  host: https://mcp.cloudflare.com/mcp
+                policies:
+                  http:
+                    requestTimeout: 60s
+          policies:
+            authorization:
+              rules:
+                - jwt.preferred_username in ["az1003"]
+    - name: claude-ai-unifi-network
+      matches:
+        - path:
+            exact: /connector/unifi-network
+        - path:
+            exact: /.well-known/oauth-protected-resource/connector/unifi-network
+        - path:
+            exact: /.well-known/oauth-authorization-server/connector/unifi-network
+        - path:
+            exact: /.well-known/oauth-authorization-server/connector/unifi-network/client-registration
+      policies:
+        mcpAuthentication:
+          issuer: ${AUTHENTIK_URL}/application/o/claude-ai/
+          audiences:
+            - claude-ai
+          provider:
+            authentik: {}
+          clientId: claude-ai
+          resourceMetadata:
+            scopesSupported:
+              - openid
+              - profile
+              - email
+              - offline_access
+            bearerMethodsSupported:
+              - header
+        extAuthz:
+          conditional:
+            - condition: has(mcp.tool)
+              host: lares-policy-gateway.lares-policy-gateway.svc.cluster.local:9191
+              policies:
+                http:
+                  requestTimeout: 2s
+              protocol:
+                grpc:
+                  metadata:
+                    call: '{"route": "claude-ai-unifi-network", "kind": "read"}'
+                    person: '{"handle": jwt.preferred_username}'
+              failureMode: deny
+              includeRequestHeaders:
+                - content-type
+              includeRequestBody:
+                maxRequestBytes: 1048576
+        mcpAuthorization:
+          rules:
+            - mcp.tool.name == "unifi_list_clients"
+            - mcp.tool.name == "unifi_get_client_details"
+            - mcp.tool.name == "unifi_get_client_wifi_details"
+            - mcp.tool.name == "unifi_list_devices"
+            - mcp.tool.name == "unifi_get_device_details"
+            - mcp.tool.name == "unifi_list_events"
+            - mcp.tool.name == "unifi_get_event_types"
+            - mcp.tool.name == "unifi_list_alarms"
+            - mcp.tool.name == "unifi_list_networks"
+            - mcp.tool.name == "unifi_list_wlans"
+            - mcp.tool.name == "unifi_get_network_health"
+            - mcp.tool.name == "unifi_get_system_info"
+            - mcp.tool.name == "unifi_get_device_stats"
+            - mcp.tool.name == "unifi_get_client_stats"
+            - mcp.tool.name == "unifi_get_top_clients"
+            - mcp.tool.name == "unifi_get_gateway_stats"
+            - mcp.tool.name == "unifi_get_ips_events"
+            - mcp.tool.name == "unifi_list_firewall_policies"
+            - mcp.tool.name == "unifi_get_firewall_policy_details"
+            - mcp.tool.name == "unifi_get_firewall_policy_order"
+            - mcp.tool.name == "unifi_list_firewall_zones"
+            - mcp.tool.name == "unifi_list_firewall_groups"
+            - mcp.tool.name == "unifi_get_firewall_group_details"
+        backendAuth:
+          key:
+            value:
+              file: /etc/agentgateway/credentials/unifi-mcp-gateway-key/key
+      backends:
+        - mcp:
+            statefulMode: stateless
+            targets:
+              - name: claude-ai-unifi-network
+                mcp:
+                  host: http://unifi-network-mcp.unifi-mcp.svc.cluster.local:3000/mcp
+                policies:
+                  http:
+                    requestTimeout: 60s
+                  transformations:
+                    request:
+                      set:
+                        X-Client-Id: '"claude-ai-unifi-network"'
+                        X-Enduser-Id: jwt.preferred_username
+          policies:
+            authorization:
+              rules:
+                - jwt.preferred_username in ["az1003"]
+    - name: claude-ai-unifi-protect
+      matches:
+        - path:
+            exact: /connector/unifi-protect
+        - path:
+            exact: /.well-known/oauth-protected-resource/connector/unifi-protect
+        - path:
+            exact: /.well-known/oauth-authorization-server/connector/unifi-protect
+        - path:
+            exact: /.well-known/oauth-authorization-server/connector/unifi-protect/client-registration
+      policies:
+        mcpAuthentication:
+          issuer: ${AUTHENTIK_URL}/application/o/claude-ai/
+          audiences:
+            - claude-ai
+          provider:
+            authentik: {}
+          clientId: claude-ai
+          resourceMetadata:
+            scopesSupported:
+              - openid
+              - profile
+              - email
+              - offline_access
+            bearerMethodsSupported:
+              - header
+        extAuthz:
+          conditional:
+            - condition: has(mcp.tool)
+              host: lares-policy-gateway.lares-policy-gateway.svc.cluster.local:9191
+              policies:
+                http:
+                  requestTimeout: 2s
+              protocol:
+                grpc:
+                  metadata:
+                    call: '{"route": "claude-ai-unifi-protect", "kind": "read"}'
+                    person: '{"handle": jwt.preferred_username}'
+              failureMode: deny
+              includeRequestHeaders:
+                - content-type
+              includeRequestBody:
+                maxRequestBytes: 1048576
+        mcpAuthorization:
+          rules:
+            - mcp.tool.name == "protect_list_cameras"
+            - mcp.tool.name == "protect_get_camera"
+            - mcp.tool.name == "protect_get_camera_analytics"
+            - mcp.tool.name == "protect_list_events"
+            - mcp.tool.name == "protect_get_event"
+            - mcp.tool.name == "protect_list_smart_detections"
+            - mcp.tool.name == "protect_list_sensors"
+            - mcp.tool.name == "protect_list_lights"
+            - mcp.tool.name == "protect_list_chimes"
+            - mcp.tool.name == "protect_get_system_info"
+            - mcp.tool.name == "protect_get_health"
+            - mcp.tool.name == "protect_get_firmware_status"
+            - mcp.tool.name == "protect_list_viewers"
+        backendAuth:
+          key:
+            value:
+              file: /etc/agentgateway/credentials/unifi-mcp-gateway-key/key
+      backends:
+        - mcp:
+            statefulMode: stateless
+            targets:
+              - name: claude-ai-unifi-protect
+                mcp:
+                  host: http://unifi-protect-mcp.unifi-mcp.svc.cluster.local:3000/mcp
+                policies:
+                  http:
+                    requestTimeout: 60s
+                  transformations:
+                    request:
+                      set:
+                        X-Client-Id: '"claude-ai-unifi-protect"'
+                        X-Enduser-Id: jwt.preferred_username
+          policies:
+            authorization:
+              rules:
+                - jwt.preferred_username in ["az1003"]
     - name: speech
       matches:
         - path:

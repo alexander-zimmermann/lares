@@ -122,13 +122,13 @@ The KNX bus loops back into the data pipeline: every telegram the writer puts on
 
 ### Agent access
 
-lares-agent-trigger picks up the `episode.>` events, has the [Hermes](https://github.com/NousResearch/hermes-agent) agent explain them, and delivers the answer to Discord and mail. Hermes and the Claude.ai connector reach every tool server (the MCP bridge, GitHub, Grafana, UniFi, Cloudflare) only through agentgateway: one route per server, a key per Hermes profile, an Authentik login for the connector. The model itself Hermes calls directly. The vendor servers run on read-only accounts; the only writer to GitHub is the trigger, which opens the pull requests and issues an agent run proposes, such as the scheduled changes to the fault list.
+lares-agent-trigger picks up the `episode.>` events, has the [Hermes](https://github.com/NousResearch/hermes-agent) agent explain them, and delivers the answer to Discord and mail. Hermes and the Claude.ai connectors reach every tool server (the MCP bridge, GitHub, Grafana, UniFi, Cloudflare) only through agentgateway: one route per server, a key per Hermes profile, an Authentik login for the connectors. The model itself Hermes calls directly. The vendor servers run on read-only accounts; the only writer to GitHub is the trigger, which opens the pull requests and issues an agent run proposes, such as the scheduled changes to the fault list.
 
 <p>
 <a href="https://alexander-zimmermann.github.io/lares/agent-access.html">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://alexander-zimmermann.github.io/lares/agent-access-dark.svg" />
-    <img alt="Agent access: Hermes and the Claude.ai connector reach every tool server through agentgateway; only lares-agent-trigger writes to GitHub" src="https://alexander-zimmermann.github.io/lares/agent-access-light.svg" />
+    <img alt="Agent access: Hermes and the Claude.ai connectors reach every tool server through agentgateway; only lares-agent-trigger writes to GitHub" src="https://alexander-zimmermann.github.io/lares/agent-access-light.svg" />
   </picture>
 </a>
 </p>
