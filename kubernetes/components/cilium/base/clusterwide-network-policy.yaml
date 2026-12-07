@@ -40,7 +40,7 @@ spec:
             - port: "8080"
               protocol: TCP
 
-    # The agent gateway asking the policy gateway about a tool call
+    # The agent gateway asking the policy gateway about a tool call (9191), the MCP bridge reading its hidden list (8181)
     - toEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: lares-policy-gateway
@@ -48,6 +48,8 @@ spec:
       toPorts:
         - ports:
             - port: "9191"
+              protocol: TCP
+            - port: "8181"
               protocol: TCP
 
     # hermes reaching every tool server through the gateway
