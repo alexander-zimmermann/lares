@@ -42,6 +42,8 @@ gateway:
 # own rule, and a call that gets no answer is refused.
 policy_gateway:
   address: lares-policy-gateway.lares-policy-gateway.svc.cluster.local:9191
+  # Its REST API, where the trigger reads the hidden list: no run starts on an episode on a hidden address
+  rest_address: lares-policy-gateway.lares-policy-gateway.svc.cluster.local:8181
 
 # What `tools` may name. Each is an HTTP endpoint behind a route of its own on
 # the agent gateway, which serves its `tools` only, attaches its credential and
