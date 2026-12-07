@@ -49,7 +49,7 @@ test_a_denied_call_gets_a_tool_result_under_its_id if {
 }
 
 test_an_unknown_kind_is_denied if {
-	refused(policy.decision) == "unknown kind undeclared" with input as tool_call("undeclared", "start_run", {})
+	refused(policy.decision) == "unknown kind delete" with input as tool_call("delete", "start_run", {})
 }
 
 # One test per tool that is no read today, each on the kind its route declares.
@@ -93,7 +93,7 @@ test_a_refusal_beats_the_allow_of_a_read if {
 }
 
 test_an_unknown_kind_answers_before_the_tools_refusal if {
-	refused(policy.decision) == "unknown kind undeclared" with input as tool_call("undeclared", "open_door", {})
+	refused(policy.decision) == "unknown kind delete" with input as tool_call("delete", "open_door", {})
 		with data.lares.policy.tools as door_rule
 }
 
