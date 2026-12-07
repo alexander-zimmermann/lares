@@ -73,16 +73,27 @@ test_update_wiki_page_is_allowed if {
 	policy.decision == {"allowed": true} with input as tool_call("write", "update_wiki_page", {"path": "haus/kwl", "content": "# KWL"})
 }
 
-# A tool's rule that allows and denies one call, as a rule with stages does.
-door_rule := {"open_door": {"allow": true, "deny": {"the garage door stays shut"}}}
+# A tool's rule that refuses a call, as a rule with stages does.
+door_rule := {"open_door": {"refusal": {"refused": "the garage door stays shut", "stage": "door"}}}
 
-test_a_deny_beats_the_tools_allow if {
+test_a_tools_refusal_is_what_the_client_reads if {
+	decision := policy.decision with input as tool_call("request", "open_door", {})
+		with data.lares.policy.tools as door_rule
+	json.unmarshal(decision.body).result.structuredContent == {"refused": "the garage door stays shut", "stage": "door"}
+}
+
+test_a_refusal_beats_the_tools_allow if {
 	refused(policy.decision) == "the garage door stays shut" with input as tool_call("request", "open_door", {})
+		with data.lares.policy.tools as {"open_door": {"allow": true, "refusal": {"refused": "the garage door stays shut"}}}
+}
+
+test_a_refusal_beats_the_allow_of_a_read if {
+	refused(policy.decision) == "the garage door stays shut" with input as tool_call("read", "open_door", {})
 		with data.lares.policy.tools as door_rule
 }
 
-test_a_deny_beats_the_allow_of_a_read if {
-	refused(policy.decision) == "the garage door stays shut" with input as tool_call("read", "open_door", {})
+test_an_unknown_kind_answers_before_the_tools_refusal if {
+	refused(policy.decision) == "unknown kind undeclared" with input as tool_call("undeclared", "open_door", {})
 		with data.lares.policy.tools as door_rule
 }
 

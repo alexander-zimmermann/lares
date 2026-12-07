@@ -28,9 +28,6 @@ kinds_with_rules := {"write", "request", "memory"}
 # The rule of the called tool: a tool is decided under its name, whatever route serves it
 tool_rule := data.lares.policy.tools[tool]
 
-# What the rule of the called tool denies the call for
-denials contains denial if some denial in tool_rule.deny
-
 # A read passes without a rule
 allow if kind == "read"
 
@@ -42,18 +39,18 @@ allow if {
 
 default allowed := false
 
-# A deny beats every allow
+# A refusal beats every allow
 allowed if {
 	allow
-	count(denials) == 0
+	not tool_rule.refusal
 }
 
-reason := sprintf("unknown kind %s", [kind]) if {
+refusal := {"refused": sprintf("unknown kind %s", [kind])} if {
 	kind != "read"
 	not kind in kinds_with_rules
-} else := concat("; ", sort(denials)) if {
-	count(denials) > 0
-} else := sprintf("no rule allows %s", [tool])
+} else := tool_rule.refusal if {
+	tool_rule.refusal
+} else := {"refused": sprintf("no rule allows %s", [tool])}
 
 decision := {"allowed": true} if allowed
 
@@ -66,8 +63,8 @@ decision := {
 		"jsonrpc": "2.0",
 		"id": id,
 		"result": {
-			"content": [{"type": "text", "text": json.marshal({"refused": reason})}],
-			"structuredContent": {"refused": reason},
+			"content": [{"type": "text", "text": json.marshal(refusal)}],
+			"structuredContent": refusal,
 		},
 	}),
 } if {

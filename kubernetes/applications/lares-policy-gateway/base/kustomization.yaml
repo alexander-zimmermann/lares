@@ -24,6 +24,8 @@ configMapGenerator:
       - policy/policy.rego
       - policy/tools.rego
       - policy/hidden.rego
+      - policy/knx.rego
+      - policy/knx_writes.rego
       - policy/authz.rego
       - policy/mask.rego
       - policy/drop.rego
