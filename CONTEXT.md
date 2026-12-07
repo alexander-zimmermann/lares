@@ -206,8 +206,8 @@ Terms this repo uses with a specific meaning. Use these words, not synonyms.
   model, whoever drives it; tool servers filter reads by it.
 - **Connector** (avoid: integration) — a person's own MCP client,
   such as the claude.ai connector, signed in through Authentik on a public
-  route of the agent gateway. Declared in the use-case file with its path
-  and tool list; a person holds it by name.
+  route of the agent gateway. Declared in the use-case file by the tool
+  server it serves; a person holds it by name.
 - **Trigger** — what turns an event, a schedule or a message into a run,
   and the service that does it (`lares-agent-trigger`). Three kinds, one
   per use case: an episode event off the bus, a cron expression the
