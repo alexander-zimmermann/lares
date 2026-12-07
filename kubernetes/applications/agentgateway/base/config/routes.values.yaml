@@ -70,6 +70,7 @@ config:
             - mcp.tool.name == "correlate_events"
             - mcp.tool.name == "search_wiki"
             - mcp.tool.name == "backtest_fault"
+            - mcp.tool.name == "subscribe_nats"
         backendAuth:
           key:
             value:
@@ -523,19 +524,7 @@ config:
               protocol:
                 grpc:
                   metadata:
-                    call: '{"route": "claude-ai-lares-read", "kind": (mcp.tool.name == "list_data_sources"
-                      || mcp.tool.name == "list_episodes" || mcp.tool.name == "list_pbs_datastores" ||
-                      mcp.tool.name == "list_pbs_snapshots" || mcp.tool.name == "list_pbs_tasks" || mcp.tool.name
-                      == "list_runs" || mcp.tool.name == "list_s3_buckets" || mcp.tool.name == "list_s3_objects"
-                      || mcp.tool.name == "list_wiki_pages" || mcp.tool.name == "get_schema" || mcp.tool.name
-                      == "get_forecast" || mcp.tool.name == "get_pv_forecast" || mcp.tool.name == "get_weather_forecast"
-                      || mcp.tool.name == "get_episode" || mcp.tool.name == "get_current_state" || mcp.tool.name
-                      == "get_current_knx" || mcp.tool.name == "get_wiki_page" || mcp.tool.name == "query_energy_flow"
-                      || mcp.tool.name == "query_heating_cycles" || mcp.tool.name == "query_knx_events"
-                      || mcp.tool.name == "query_presence" || mcp.tool.name == "query_room_climate" ||
-                      mcp.tool.name == "query_timeseries" || mcp.tool.name == "query_unifi_events" ||
-                      mcp.tool.name == "correlate_events" || mcp.tool.name == "search_wiki" || mcp.tool.name
-                      == "backtest_fault" || mcp.tool.name == "subscribe_nats") ? "read" : "undeclared"}'
+                    call: '{"route": "claude-ai-lares-read", "kind": "read"}'
                     person: '{"handle": jwt.preferred_username}'
               failureMode: deny
               includeRequestHeaders:
@@ -544,15 +533,7 @@ config:
                 maxRequestBytes: 1048576
         mcpAuthorization:
           rules:
-            - mcp.tool.name == "list_data_sources"
-            - mcp.tool.name == "list_episodes"
-            - mcp.tool.name == "list_pbs_datastores"
-            - mcp.tool.name == "list_pbs_snapshots"
-            - mcp.tool.name == "list_pbs_tasks"
-            - mcp.tool.name == "list_runs"
-            - mcp.tool.name == "list_s3_buckets"
-            - mcp.tool.name == "list_s3_objects"
-            - mcp.tool.name == "list_wiki_pages"
+            - mcp.tool.name.startsWith("list_")
             - mcp.tool.name == "get_schema"
             - mcp.tool.name == "get_forecast"
             - mcp.tool.name == "get_pv_forecast"
@@ -561,13 +542,7 @@ config:
             - mcp.tool.name == "get_current_state"
             - mcp.tool.name == "get_current_knx"
             - mcp.tool.name == "get_wiki_page"
-            - mcp.tool.name == "query_energy_flow"
-            - mcp.tool.name == "query_heating_cycles"
-            - mcp.tool.name == "query_knx_events"
-            - mcp.tool.name == "query_presence"
-            - mcp.tool.name == "query_room_climate"
-            - mcp.tool.name == "query_timeseries"
-            - mcp.tool.name == "query_unifi_events"
+            - mcp.tool.name.startsWith("query_")
             - mcp.tool.name == "correlate_events"
             - mcp.tool.name == "search_wiki"
             - mcp.tool.name == "backtest_fault"
@@ -631,8 +606,7 @@ config:
               protocol:
                 grpc:
                   metadata:
-                    call: '{"route": "claude-ai-lares-runs", "kind": mcp.tool.name in ["start_run"] ?
-                      "request" : "undeclared"}'
+                    call: '{"route": "claude-ai-lares-runs", "kind": "request"}'
                     person: '{"handle": jwt.preferred_username}'
               failureMode: deny
               includeRequestHeaders:
@@ -701,8 +675,7 @@ config:
               protocol:
                 grpc:
                   metadata:
-                    call: '{"route": "claude-ai-lares-memory", "kind": mcp.tool.name in ["get_memory",
-                      "append_memory"] ? "memory" : "undeclared"}'
+                    call: '{"route": "claude-ai-lares-memory", "kind": "memory"}'
                     person: '{"handle": jwt.preferred_username}'
               failureMode: deny
               includeRequestHeaders:
@@ -772,8 +745,7 @@ config:
               protocol:
                 grpc:
                   metadata:
-                    call: '{"route": "claude-ai-lares-write", "kind": mcp.tool.name in ["set_verdict",
-                      "update_wiki_page"] ? "write" : "undeclared"}'
+                    call: '{"route": "claude-ai-lares-write", "kind": "write"}'
                     person: '{"handle": jwt.preferred_username}'
               failureMode: deny
               includeRequestHeaders:

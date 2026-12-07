@@ -58,8 +58,8 @@ tool_servers:
     credential: {secret: lares-mcp-bridge-gateway-key, key: key, header: Authorization}
     timeout_seconds: 60
     access: read
-    # The verdict, memory, run and NATS-subscribe tools stay out; the get_ tools
-    # by name, get_memory being the memory server's.
+    # The verdict, memory and run tools stay out; the get_ tools by name,
+    # get_memory being the memory server's.
     tools:
       - list_*
       - get_schema
@@ -74,6 +74,8 @@ tool_servers:
       - correlate_events
       - search_wiki
       - backtest_fault
+      # Listens on one NATS subject for up to 30 seconds
+      - subscribe_nats
 
   # Starts a use case now through the trigger: a run on an episode, or a
   # schedule's job. The chat only, so no event or cron run starts further runs.
@@ -235,83 +237,34 @@ tool_servers:
 
 # A person's own MCP client, signed in through Authentik on the agent gateway's
 # public address (agentgateway/base/ingress-route.yaml); persons.yaml says who holds one.
-# claude.ai reaches the MCP bridge through four connectors, one per tool
-# server of the bridge, so no write tool sits beside read tools (ADR 0011).
-# The agent gateway tells the policy gateway each tool's kind with the call,
-# and expands AUTHENTIK_URL, set per cluster; every connector signs in with
-# the client of the claude-ai application.
+# A connector names its tool server and serves what that server's route
+# serves, at /connector/<server>: the same tools, of the same kind, decided by
+# the same rules of the policy gateway. claude.ai reaches the MCP bridge
+# through four of them, one per tool server of the bridge, so no write tool
+# sits beside read tools (ADR 0011). The agent gateway expands AUTHENTIK_URL,
+# set per cluster; every connector signs in with the client of the claude-ai
+# application.
 connectors:
-  # What lares-read serves, and the tail of a NATS subject.
   - name: claude-ai-lares-read
-    path: /connector/lares-read
+    server: lares-read
     issuer: ${AUTHENTIK_URL}/application/o/claude-ai/
     client_id: claude-ai
-    url: http://lares-mcp-bridge.lares-mcp-bridge.svc.cluster.local:8080/mcp
-    credential: {secret: lares-mcp-bridge-gateway-key, key: key, header: Authorization}
-    timeout_seconds: 60
-    tools:
-      read:
-        - list_data_sources
-        - list_episodes
-        - list_pbs_datastores
-        - list_pbs_snapshots
-        - list_pbs_tasks
-        - list_runs
-        - list_s3_buckets
-        - list_s3_objects
-        - list_wiki_pages
-        - get_schema
-        - get_forecast
-        - get_pv_forecast
-        - get_weather_forecast
-        - get_episode
-        - get_current_state
-        - get_current_knx
-        - get_wiki_page
-        - query_energy_flow
-        - query_heating_cycles
-        - query_knx_events
-        - query_presence
-        - query_room_climate
-        - query_timeseries
-        - query_unifi_events
-        - correlate_events
-        - search_wiki
-        - backtest_fault
-        - subscribe_nats
 
-  # What lares-runs serves.
   - name: claude-ai-lares-runs
-    path: /connector/lares-runs
+    server: lares-runs
     issuer: ${AUTHENTIK_URL}/application/o/claude-ai/
     client_id: claude-ai
-    url: http://lares-mcp-bridge.lares-mcp-bridge.svc.cluster.local:8080/mcp
-    credential: {secret: lares-mcp-bridge-gateway-key, key: key, header: Authorization}
-    timeout_seconds: 30
-    tools:
-      request: [start_run]
 
-  # What lares-memory serves.
   - name: claude-ai-lares-memory
-    path: /connector/lares-memory
+    server: lares-memory
     issuer: ${AUTHENTIK_URL}/application/o/claude-ai/
     client_id: claude-ai
-    url: http://lares-mcp-bridge.lares-mcp-bridge.svc.cluster.local:8080/mcp
-    credential: {secret: lares-mcp-bridge-gateway-key, key: key, header: Authorization}
-    timeout_seconds: 30
-    tools:
-      memory: [get_memory, append_memory]
 
-  # What lares-write declares; no tool that reaches a device.
+  # The one door to lares-write, which Hermes has no route to.
   - name: claude-ai-lares-write
-    path: /connector/lares-write
+    server: lares-write
     issuer: ${AUTHENTIK_URL}/application/o/claude-ai/
     client_id: claude-ai
-    url: http://lares-mcp-bridge.lares-mcp-bridge.svc.cluster.local:8080/mcp
-    credential: {secret: lares-mcp-bridge-gateway-key, key: key, header: Authorization}
-    timeout_seconds: 60
-    tools:
-      write: [set_verdict, update_wiki_page]
 
 # Speech to text for every profile and Open WebUI: one route of the agent gateway
 # to OpenAI's transcriptions, under the key of the capped OpenAI project `speech`.
