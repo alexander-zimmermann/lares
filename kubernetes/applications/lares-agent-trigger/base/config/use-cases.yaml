@@ -49,7 +49,7 @@ policy_gateway:
 # the agent gateway, which serves its `tools` only, attaches its credential and
 # names the caller to the server: the route, and the person behind the key.
 # Hermes holds its profile's key for the agent gateway, never a server's. The
-# MCP bridge under four names, and the vendors' own servers.
+# MCP bridge under five names, and the vendors' own servers.
 tool_servers:
   # Reads the house: series, episodes, runs, catalog, wiki, backups.
   - name: lares-read
@@ -107,6 +107,24 @@ tool_servers:
     timeout_seconds: 60
     access: write
     tools: [set_verdict, update_wiki_page]
+
+  # Asks for a write onto the KNX bus, by the catalog name. The policy gateway
+  # decides every call, and the person who asked approves it on a card in
+  # Discord, one card a call. In shadow mode: the MCP bridge sends nothing
+  # until MCP_WRITE_KNX_MODE says `execute`.
+  # The card is Hermes's and comes before the policy gateway's decision. ADR 0011
+  # puts the approval into the policy, which waits for a gateway that holds a call (#2688).
+  - name: lares-knx-write
+    kind: http
+    url: http://lares-mcp-bridge.lares-mcp-bridge.svc.cluster.local:8080/mcp
+    credential: {secret: lares-mcp-bridge-gateway-key, key: key, header: Authorization}
+    timeout_seconds: 30
+    access: write
+    trust: untrusted
+    # Three calls an hour on one name. The agent gateway takes one limit a route (agentgateway/agentgateway#4725)
+    rate_limits:
+      - {calls: 3, hours: 1, argument: name}
+    tools: [write_knx]
 
   # Reads GitHub: issues, pull requests, files, commits. GitHub's own server,
   # read-only; the agent gateway attaches the installation token of the
