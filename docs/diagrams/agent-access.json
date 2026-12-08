@@ -9,7 +9,7 @@
       "url": "https://github.com/alexander-zimmermann/lares",
       "provider": "github",
       "link_mode": "web",
-      "revision": "fa24a8d1d448f60971b703f2054267fac3461e57"
+      "revision": "a7f44955515262cb98078e1876e193cbd1bd381a"
     }
   },
   "layout": {
@@ -30,8 +30,8 @@
         },
         {
           "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
-          "line": 350,
-          "end_line": 368,
+          "line": 368,
+          "end_line": 386,
           "label": "Use case messenger"
         }
       ],
@@ -52,14 +52,14 @@
       "sources": [
         {
           "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
-          "line": 238,
-          "end_line": 292,
+          "line": 256,
+          "end_line": 310,
           "label": "The connectors"
         },
         {
           "path": "kubernetes/applications/agentgateway/base/config/routes.values.yaml",
-          "line": 569,
-          "end_line": 572,
+          "line": 635,
+          "end_line": 638,
           "label": "az1003 only"
         }
       ],
@@ -221,8 +221,8 @@
         },
         {
           "path": "kubernetes/applications/agentgateway/base/config/routes.values.yaml",
-          "line": 491,
-          "end_line": 572,
+          "line": 557,
+          "end_line": 638,
           "label": "claude-ai-lares-read route"
         },
         {
@@ -279,13 +279,13 @@
       "id": "bridge",
       "type": "backend",
       "label": "lares-mcp-bridge",
-      "sublabel": "read · runs · memory · write",
+      "sublabel": "read · runs · memory · write · KNX write",
       "sources": [
         {
           "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
           "line": 53,
-          "end_line": 109,
-          "label": "The bridge's four tool servers"
+          "end_line": 127,
+          "label": "The bridge's five tool servers"
         },
         {
           "path": "kubernetes/applications/lares-mcp-bridge/base/values.yaml",
@@ -317,8 +317,8 @@
         },
         {
           "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
-          "line": 111,
-          "end_line": 123,
+          "line": 129,
+          "end_line": 141,
           "label": "Tool server github"
         }
       ],
@@ -345,8 +345,8 @@
         },
         {
           "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
-          "line": 125,
-          "end_line": 152,
+          "line": 143,
+          "end_line": 170,
           "label": "Tool server grafana"
         }
       ],
@@ -373,8 +373,8 @@
         },
         {
           "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
-          "line": 169,
-          "end_line": 236,
+          "line": 187,
+          "end_line": 254,
           "label": "Tool servers unifi-*"
         }
       ],
@@ -395,8 +395,8 @@
       "sources": [
         {
           "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
-          "line": 154,
-          "end_line": 167,
+          "line": 172,
+          "end_line": 185,
           "label": "Tool server cloudflare"
         }
       ],
@@ -624,7 +624,8 @@
         "GitHub: only the trigger as the Writer app, after a fixed check of every block",
         "Ledger agent_runs and agent_memory: only the trigger",
         "Verdict and wiki page: the bridge with its own role, reachable only through the connector claude-ai-lares-write",
-        "start_run: only the owner, in chat"
+        "start_run: only the owner, in chat",
+        "KNX write: every person, in Discord only, each call approved on a card; in shadow mode nothing reaches the bus"
       ]
     },
     {
@@ -632,8 +633,8 @@
       "title": "Who opens which route",
       "items": [
         "Machine profile: lares-read, lares-memory, github",
-        "Owner: every route except lares-memory, plus a connector for every tool server",
-        "Other household members: lares-read only"
+        "Owner: every route except lares-memory, plus a connector for every tool server but lares-knx-write",
+        "Other household members: lares-read and lares-knx-write"
       ]
     },
     {
