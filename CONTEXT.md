@@ -178,12 +178,12 @@ Terms this repo uses with a specific meaning. Use these words, not synonyms.
   granted: a read server to any run; a writing one only to the use cases,
   persons and connectors that name it, never on a list the harness hands
   to every run on a surface; a request server (what a person asks for in
-  conversation: a write request a person approves, a run started now) only
-  to the chat; a memory server only to the use cases that keep a memory —
-  and, where the harness hands one list to all event runs or all cron jobs,
-  only while every use case on that list keeps one. A write tool sits on a
-  route of its own, never beside read tools; a server whose writes nobody
-  can judge is granted with a read credential only.
+  conversation: a run started now) only to the chat; a memory server only
+  to the use cases that keep a memory — and, where the harness hands one
+  list to all event runs or all cron jobs, only while every use case on
+  that list keeps one. A write tool sits on a route of its own, never
+  beside read tools; a server whose writes nobody can judge is granted
+  with a read credential only.
 - **Agent gateway** (avoid: gateway on its own) — agentgateway, the one
   door every tool call passes, between every caller, the harness and a
   person's connector, and every tool server

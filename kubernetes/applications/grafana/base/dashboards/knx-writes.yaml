@@ -1,0 +1,771 @@
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+
+metadata:
+  name: knx-writes
+  namespace: grafana
+
+spec:
+  folder: "Smart Home"
+  instanceSelector:
+    matchLabels:
+      lares.app: grafana
+  json: |
+    {
+      "annotations": {
+        "list": [
+          {
+            "builtIn": 1,
+            "datasource": {
+              "type": "datasource",
+              "uid": "grafana"
+            },
+            "enable": true,
+            "hide": true,
+            "iconColor": "rgba(0, 211, 255, 1)",
+            "name": "Annotations & Alerts",
+            "type": "dashboard"
+          }
+        ]
+      },
+      "description": "Was aus jeder Anfrage wurde, über write_knx einen Wert auf den KNX-Bus zu schreiben: die Entscheidung des Policy-Gateways und das Ergebnis des Werkzeugs, gelesen aus ihren Logzeilen in Loki (14 Tage). Beide Zeilen eines Aufrufs tragen dieselbe Trace-ID. Eine Anfrage, die die Person auf der Karte in Discord ablehnt, verlässt Hermes nicht und steht hier nicht.",
+      "editable": true,
+      "fiscalYearStartMonth": 0,
+      "graphTooltip": 1,
+      "links": [],
+      "panels": [
+        {
+          "id": 1,
+          "type": "barchart",
+          "title": "Ergebnisse je Tag",
+          "description": "Ergebniszeilen von write_knx je Tag. shadow: erlaubt, im Schattenbetrieb nicht ausgeführt. confirmed: ausgeführt und vom Bus bestätigt. unconfirmed: angenommen, ohne Telegramm binnen 10 s. rejected: von der KNX-NATS-Bridge abgelehnt. no_responders, timeout: die Bridge hat nicht geantwortet. error: unterwegs abgebrochen. Gezählt werden die Zeilen selbst, höchstens 5000 im gewählten Zeitraum; ein Tag ohne Aufruf hat keinen Balken.",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 0
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "loki"
+              },
+              "editorMode": "code",
+              "expr": "{namespace=\"lares-mcp-bridge\"} |= \"write_knx_outcome\" | json event, outcome | event=\"write_knx_outcome\" | keep outcome",
+              "maxLines": 5000,
+              "queryType": "range",
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "fillOpacity": 80,
+                "lineWidth": 0
+              },
+              "decimals": 0,
+              "min": 0,
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "options": {
+            "barWidth": 0.6,
+            "legend": {
+              "calcs": [
+                "sum"
+              ],
+              "displayMode": "table",
+              "placement": "right",
+              "showLegend": true
+            },
+            "orientation": "vertical",
+            "stacking": "normal",
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "xField": "Time\\outcome",
+            "xTickLabelRotation": 0
+          },
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "format": "json",
+                "keepTime": false,
+                "replace": false,
+                "source": "labels"
+              }
+            },
+            {
+              "id": "formatTime",
+              "options": {
+                "outputFormat": "YYYY-MM-DD",
+                "timeField": "Time",
+                "useTimezone": true
+              }
+            },
+            {
+              "id": "groupBy",
+              "options": {
+                "fields": {
+                  "Time": {
+                    "aggregations": [],
+                    "operation": "groupby"
+                  },
+                  "outcome": {
+                    "aggregations": [],
+                    "operation": "groupby"
+                  },
+                  "id": {
+                    "aggregations": [
+                      "count"
+                    ],
+                    "operation": "aggregate"
+                  }
+                }
+              }
+            },
+            {
+              "id": "groupingToMatrix",
+              "options": {
+                "columnField": "outcome",
+                "emptyValue": "zero",
+                "rowField": "Time",
+                "valueField": "id (count)"
+              }
+            },
+            {
+              "id": "sortBy",
+              "options": {
+                "fields": {},
+                "sort": [
+                  {
+                    "field": "Time\\outcome"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "type": "bargauge",
+          "title": "Ablehnungen je Stufe",
+          "description": "Aufrufe von write_knx, die das Policy-Gateway im gewählten Zeitraum abgelehnt hat, nach der Stufe, die abgelehnt hat: person (kein Mensch hinter dem Schlüssel), catalog (Name unbekannt), hidden (versteckte Adresse), writable (im Katalog nicht schreibbar), datapoint_type (Wert passt nicht zum Datenpunkttyp), rule (Hausregel), hours (Uhrzeit). Den Wortlaut zeigt die Tabelle der Entscheidungen.",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 0
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "loki"
+              },
+              "editorMode": "code",
+              "expr": "sum by (stage) (count_over_time({namespace=\"lares-policy-gateway\"} |= \"Decision Log\" |= \"write_knx\" | json tool=\"input.parsed_body.params.name\", allowed=\"result.allowed\", body=\"result.body\" | tool=\"write_knx\" | allowed=\"false\" | line_format \"{{.body}}\" | json stage=\"result.structuredContent.stage\", status=\"result.structuredContent.status\" | label_format stage=`{{ if eq .status \"hidden\" }}hidden{{ else }}{{ .stage }}{{ end }}` [$__range]))",
+              "legendFormat": "{{stage}}",
+              "queryType": "instant",
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "fixedColor": "orange",
+                "mode": "fixed"
+              },
+              "decimals": 0,
+              "min": 0,
+              "noValue": "keine",
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "options": {
+            "displayMode": "basic",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": true
+            },
+            "showUnfilled": false,
+            "valueMode": "color"
+          }
+        },
+        {
+          "id": 3,
+          "type": "table",
+          "title": "Ergebnisse von write_knx",
+          "description": "Eine Zeile je Aufruf, den das Policy-Gateway erlaubt und die Person freigegeben hat: was geschrieben werden sollte, der Vorwert aus der Status-Adresse und das Ergebnis. Im Schattenbetrieb ist das Ergebnis shadow, und nichts erreicht den Bus. Ein Klick auf die Trace-ID zeigt nur diesen Aufruf oder öffnet ihn in Tempo (48 Stunden lang).",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 24,
+            "x": 0,
+            "y": 8
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "loki"
+              },
+              "editorMode": "code",
+              "expr": "{namespace=\"lares-mcp-bridge\"} |= \"write_knx_outcome\" |= \"$trace_id\" | json | event=\"write_knx_outcome\" | label_format trace=trace_id | keep enduser_id, name, ga, dpt, value, previous_value, previous_at, outcome, reason, trace",
+              "maxLines": 1000,
+              "queryType": "range",
+              "refId": "A"
+            }
+          ],
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "format": "json",
+                "keepTime": false,
+                "replace": false,
+                "source": "labels"
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Line": true,
+                  "id": true,
+                  "labelTypes": true,
+                  "labels": true,
+                  "trace_id": true,
+                  "tsNs": true
+                },
+                "indexByName": {
+                  "Time": 0,
+                  "enduser_id": 1,
+                  "name": 2,
+                  "ga": 3,
+                  "dpt": 4,
+                  "value": 5,
+                  "previous_value": 6,
+                  "previous_at": 7,
+                  "outcome": 8,
+                  "reason": 9,
+                  "trace": 10
+                },
+                "renameByName": {
+                  "Time": "Zeit",
+                  "dpt": "Typ",
+                  "enduser_id": "Person",
+                  "ga": "Adresse",
+                  "name": "Name",
+                  "outcome": "Ergebnis",
+                  "previous_at": "Vorwert von",
+                  "previous_value": "Vorwert",
+                  "reason": "Grund",
+                  "trace": "Trace",
+                  "value": "Wert"
+                }
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "align": "auto",
+                "cellOptions": {
+                  "type": "auto"
+                },
+                "filterable": true
+              },
+              "noValue": "–"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Zeit"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 170
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Ergebnis"
+                },
+                "properties": [
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text"
+                    }
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "shadow": {
+                            "color": "blue",
+                            "index": 0
+                          },
+                          "confirmed": {
+                            "color": "green",
+                            "index": 1
+                          },
+                          "unconfirmed": {
+                            "color": "orange",
+                            "index": 2
+                          },
+                          "rejected": {
+                            "color": "red",
+                            "index": 3
+                          },
+                          "no_responders": {
+                            "color": "red",
+                            "index": 4
+                          },
+                          "timeout": {
+                            "color": "red",
+                            "index": 5
+                          },
+                          "error": {
+                            "color": "red",
+                            "index": 6
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 120
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Trace"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Nur diesen Aufruf zeigen",
+                        "url": "/d/knx-writes?var-trace_id=${__value.raw}&${__url_time_range}"
+                      },
+                      {
+                        "title": "Trace in Tempo",
+                        "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22t%22%3A%7B%22datasource%22%3A%22tempo%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22tempo%22%2C%22uid%22%3A%22tempo%22%7D%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22${__value.raw}%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-2d%22%2C%22to%22%3A%22now%22%7D%7D%7D"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 290
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Person"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 90
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Name"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 430
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Adresse"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 90
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Typ"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 80
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Wert"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 80
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Vorwert"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 100
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Vorwert von"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 190
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "cellHeight": "sm",
+            "footer": {
+              "countRows": false,
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true,
+            "sortBy": [
+              {
+                "desc": true,
+                "displayName": "Zeit"
+              }
+            ]
+          }
+        },
+        {
+          "id": 4,
+          "type": "table",
+          "title": "Entscheidungen des Policy-Gateways",
+          "description": "Eine Zeile je Aufruf von write_knx, den das Agent-Gateway dem Policy-Gateway vorgelegt hat, erlaubt oder abgelehnt, mit der Stufe und dem Grund, den das Modell zu lesen bekam. Ein erlaubter Aufruf ohne Ergebniszeile kam bei der MCP-Bridge nicht an: meist, weil das Limit von drei Aufrufen je Stunde und Name erreicht war. Ein Klick auf die Trace-ID zeigt nur diesen Aufruf oder öffnet ihn in Tempo (48 Stunden lang).",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 24,
+            "x": 0,
+            "y": 18
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "loki"
+              },
+              "editorMode": "code",
+              "expr": "{namespace=\"lares-policy-gateway\"} |= \"Decision Log\" |= \"write_knx\" |= \"$trace_id\" | json tool=\"input.parsed_body.params.name\", person=\"input.attributes.metadataContext.filterMetadata.person.handle\", name=\"input.parsed_body.params.arguments.name\", value=\"input.parsed_body.params.arguments.value\", allowed=\"result.allowed\", body=\"result.body\", trace=\"trace_id\" | tool=\"write_knx\" | line_format `{{ if .body }}{{ .body }}{{ else }}{}{{ end }}` | json stage=\"result.structuredContent.stage\", refused=\"result.structuredContent.refused\", status=\"result.structuredContent.status\", hidden_reason=\"result.structuredContent.reason\" | label_format stage=`{{ if eq .status \"hidden\" }}hidden{{ else }}{{ .stage }}{{ end }}`, reason=`{{ if eq .status \"hidden\" }}{{ .hidden_reason }}{{ else }}{{ .refused }}{{ end }}` | keep person, name, value, allowed, stage, reason, trace",
+              "maxLines": 1000,
+              "queryType": "range",
+              "refId": "A"
+            }
+          ],
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "format": "json",
+                "keepTime": false,
+                "replace": false,
+                "source": "labels"
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Line": true,
+                  "id": true,
+                  "labelTypes": true,
+                  "labels": true,
+                  "trace_id": true,
+                  "tsNs": true
+                },
+                "indexByName": {
+                  "Time": 0,
+                  "person": 1,
+                  "name": 2,
+                  "value": 3,
+                  "allowed": 4,
+                  "stage": 5,
+                  "reason": 6,
+                  "trace": 7
+                },
+                "renameByName": {
+                  "Time": "Zeit",
+                  "allowed": "Entscheidung",
+                  "name": "Name",
+                  "person": "Person",
+                  "reason": "Grund",
+                  "stage": "Stufe",
+                  "trace": "Trace",
+                  "value": "Wert"
+                }
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "align": "auto",
+                "cellOptions": {
+                  "type": "auto"
+                },
+                "filterable": true
+              },
+              "noValue": "–"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Zeit"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 170
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Entscheidung"
+                },
+                "properties": [
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text"
+                    }
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "true": {
+                            "color": "green",
+                            "index": 0,
+                            "text": "erlaubt"
+                          },
+                          "false": {
+                            "color": "red",
+                            "index": 1,
+                            "text": "abgelehnt"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 130
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Trace"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Nur diesen Aufruf zeigen",
+                        "url": "/d/knx-writes?var-trace_id=${__value.raw}&${__url_time_range}"
+                      },
+                      {
+                        "title": "Trace in Tempo",
+                        "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22t%22%3A%7B%22datasource%22%3A%22tempo%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22tempo%22%2C%22uid%22%3A%22tempo%22%7D%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22${__value.raw}%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-2d%22%2C%22to%22%3A%22now%22%7D%7D%7D"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 290
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Person"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 90
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Name"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 430
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Wert"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 80
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Stufe"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 140
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "cellHeight": "sm",
+            "footer": {
+              "countRows": false,
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true,
+            "sortBy": [
+              {
+                "desc": true,
+                "displayName": "Zeit"
+              }
+            ]
+          }
+        }
+      ],
+      "preload": false,
+      "refresh": "",
+      "schemaVersion": 41,
+      "tags": [
+        "loki",
+        "knx"
+      ],
+      "templating": {
+        "list": [
+          {
+            "name": "trace_id",
+            "label": "Trace",
+            "description": "Leer zeigt alle Aufrufe, eine Trace-ID nur die Zeilen dieses einen.",
+            "type": "textbox",
+            "query": "",
+            "current": {
+              "text": "",
+              "value": ""
+            },
+            "options": [
+              {
+                "selected": true,
+                "text": "",
+                "value": ""
+              }
+            ],
+            "hide": 0
+          }
+        ]
+      },
+      "time": {
+        "from": "now-7d",
+        "to": "now"
+      },
+      "timepicker": {},
+      "timezone": "",
+      "title": "KNX-Schreibzugriffe",
+      "uid": "knx-writes",
+      "weekStart": "monday"
+    }

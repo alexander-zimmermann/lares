@@ -18,7 +18,7 @@ call(metadata, arguments) := {
 	},
 }
 
-route := {"route": "lares-knx-write", "kind": "request"}
+route := {"route": "lares-knx-write", "kind": "write"}
 
 write(name, value) := call({"call": route, "person": {"handle": "az1003"}}, {"name": name, "value": value})
 

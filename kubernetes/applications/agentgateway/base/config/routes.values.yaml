@@ -189,6 +189,72 @@ config:
                       set:
                         X-Client-Id: '"lares-memory"'
                         X-Enduser-Id: apiKey.enduser_id
+    - name: lares-knx-write
+      matches:
+        - path:
+            exact: /harness/lares-knx-write
+      policies:
+        apiKey:
+          mode: strict
+          keys:
+            - key: ${AZ1003_GATEWAY_KEY}
+              metadata:
+                enduser_id: az1003
+            - key: ${GZ1410_GATEWAY_KEY}
+              metadata:
+                enduser_id: gz1410
+            - key: ${LZ1410_GATEWAY_KEY}
+              metadata:
+                enduser_id: lz1410
+            - key: ${VZ1604_GATEWAY_KEY}
+              metadata:
+                enduser_id: vz1604
+        extAuthz:
+          conditional:
+            - condition: has(mcp.tool)
+              host: lares-policy-gateway.lares-policy-gateway.svc.cluster.local:9191
+              policies:
+                http:
+                  requestTimeout: 2s
+              protocol:
+                grpc:
+                  metadata:
+                    call: '{"route": "lares-knx-write", "kind": "write"}'
+                    person: '{"handle": apiKey.enduser_id}'
+              failureMode: deny
+              includeRequestHeaders:
+                - content-type
+              includeRequestBody:
+                maxRequestBytes: 1048576
+        localRateLimit:
+          conditional:
+            - condition: has(mcp.tool)
+              maxTokens: 3
+              tokensPerFill: 3
+              fillInterval: 1h
+              key: mcp.tool.arguments.name
+        mcpAuthorization:
+          rules:
+            - mcp.tool.name == "write_knx"
+        backendAuth:
+          key:
+            value:
+              file: /etc/agentgateway/credentials/lares-mcp-bridge-gateway-key/key
+      backends:
+        - mcp:
+            statefulMode: stateless
+            targets:
+              - name: lares-knx-write
+                mcp:
+                  host: http://lares-mcp-bridge.lares-mcp-bridge.svc.cluster.local:8080/mcp
+                policies:
+                  http:
+                    requestTimeout: 30s
+                  transformations:
+                    request:
+                      set:
+                        X-Client-Id: '"lares-knx-write"'
+                        X-Enduser-Id: apiKey.enduser_id
     - name: github
       matches:
         - path:

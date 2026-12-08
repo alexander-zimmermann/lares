@@ -118,6 +118,7 @@ platform_toolsets:
     - hermes-discord
     - lares-read
     - lares-runs
+    - lares-knx-write
     - github
     - grafana
     - cloudflare
@@ -175,6 +176,18 @@ mcp_servers:
     tools:
       include:
         - start_run
+      resources: false
+      prompts: false
+  lares-knx-write:
+    url: http://agentgateway.agents.svc.cluster.local:8080/harness/lares-knx-write
+    headers:
+      Authorization: Bearer ${env:GATEWAY_KEY}
+    timeout: 30
+    trust: untrusted
+    approve_every_call: true
+    tools:
+      include:
+        - write_knx
       resources: false
       prompts: false
   github:
