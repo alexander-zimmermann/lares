@@ -143,6 +143,10 @@ monitoring:
 model_catalog:
   enabled: false
 
+# Hermes installs nothing by itself: no default plugin from the catalog at start, no package a feature lacks.
+security:
+  allow_lazy_installs: false
+
 # Behind Traefik: its forwarded headers are trusted from the pod network only,
 # and the public URL comes from the environment per cluster.
 dashboard:
