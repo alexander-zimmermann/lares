@@ -51,6 +51,12 @@ configMapGenerator:
     files:
       - plugins/hermes-session-reset-policy/plugin.yaml
       - plugins/hermes-session-reset-policy/__init__.py
+  # Our own plugin: the approval card's wording, as a language pack over Hermes's German catalog
+  - name: lares-language-pack
+    files:
+      - plugins/lares-language-pack/plugin.yaml
+      - plugins/lares-language-pack/__init__.py
+      - plugins/lares-language-pack/de.yaml
   # The scripts Hermes's cron runs without a model; values.yaml mounts them as the default
   # profile's scripts/ directory.
   - name: hermes-scripts

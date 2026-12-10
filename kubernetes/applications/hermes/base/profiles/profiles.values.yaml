@@ -9,6 +9,9 @@ deployment:
     hermes-session-reset-policy:
       configMap:
         name: hermes-session-reset-policy
+    lares-language-pack:
+      configMap:
+        name: lares-language-pack
     hermes-az1003-env:
       secret:
         secretName: hermes-credentials
@@ -42,6 +45,9 @@ deployment:
     hermes-az1003-hermes-session-reset-policy:
       configMap:
         name: hermes-session-reset-policy
+    hermes-az1003-lares-language-pack:
+      configMap:
+        name: lares-language-pack
     hermes-gz1410-env:
       secret:
         secretName: hermes-credentials
@@ -75,6 +81,9 @@ deployment:
     hermes-gz1410-hermes-session-reset-policy:
       configMap:
         name: hermes-session-reset-policy
+    hermes-gz1410-lares-language-pack:
+      configMap:
+        name: lares-language-pack
     hermes-lz1410-env:
       secret:
         secretName: hermes-credentials
@@ -108,6 +117,9 @@ deployment:
     hermes-lz1410-hermes-session-reset-policy:
       configMap:
         name: hermes-session-reset-policy
+    hermes-lz1410-lares-language-pack:
+      configMap:
+        name: lares-language-pack
     hermes-vz1604-env:
       secret:
         secretName: hermes-credentials
@@ -141,9 +153,15 @@ deployment:
     hermes-vz1604-hermes-session-reset-policy:
       configMap:
         name: hermes-session-reset-policy
+    hermes-vz1604-lares-language-pack:
+      configMap:
+        name: lares-language-pack
   volumeMounts:
     hermes-session-reset-policy:
       mountPath: /opt/data/plugins/hermes-session-reset-policy
+      readOnly: true
+    lares-language-pack:
+      mountPath: /opt/data/plugins/lares-language-pack
       readOnly: true
     hermes-az1003-env:
       mountPath: /opt/data/profiles/az1003/.env
@@ -168,6 +186,9 @@ deployment:
     hermes-az1003-hermes-session-reset-policy:
       mountPath: /opt/data/profiles/az1003/plugins/hermes-session-reset-policy
       readOnly: true
+    hermes-az1003-lares-language-pack:
+      mountPath: /opt/data/profiles/az1003/plugins/lares-language-pack
+      readOnly: true
     hermes-gz1410-env:
       mountPath: /opt/data/profiles/gz1410/.env
       subPath: .env
@@ -190,6 +211,9 @@ deployment:
       readOnly: true
     hermes-gz1410-hermes-session-reset-policy:
       mountPath: /opt/data/profiles/gz1410/plugins/hermes-session-reset-policy
+      readOnly: true
+    hermes-gz1410-lares-language-pack:
+      mountPath: /opt/data/profiles/gz1410/plugins/lares-language-pack
       readOnly: true
     hermes-lz1410-env:
       mountPath: /opt/data/profiles/lz1410/.env
@@ -214,6 +238,9 @@ deployment:
     hermes-lz1410-hermes-session-reset-policy:
       mountPath: /opt/data/profiles/lz1410/plugins/hermes-session-reset-policy
       readOnly: true
+    hermes-lz1410-lares-language-pack:
+      mountPath: /opt/data/profiles/lz1410/plugins/lares-language-pack
+      readOnly: true
     hermes-vz1604-env:
       mountPath: /opt/data/profiles/vz1604/.env
       subPath: .env
@@ -236,6 +263,9 @@ deployment:
       readOnly: true
     hermes-vz1604-hermes-session-reset-policy:
       mountPath: /opt/data/profiles/vz1604/plugins/hermes-session-reset-policy
+      readOnly: true
+    hermes-vz1604-lares-language-pack:
+      mountPath: /opt/data/profiles/vz1604/plugins/lares-language-pack
       readOnly: true
   additionalContainers:
     agent-log-az1003:

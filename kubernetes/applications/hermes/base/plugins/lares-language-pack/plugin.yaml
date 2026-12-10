@@ -1,0 +1,8 @@
+name: lares-language-pack
+label: Lares Language Pack
+kind: standalone
+version: 1.0.0
+description: >
+  The household's wording for the approval card, laid over the German catalog
+  Hermes ships. Carries only the keys it changes.
+author: lares
