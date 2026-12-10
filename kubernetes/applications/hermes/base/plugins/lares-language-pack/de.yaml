@@ -1,0 +1,15 @@
+# Only the keys the approval card shows; every other text stays Hermes's own German.
+gateway:
+  exec_approval:
+    header: "Lares möchte etwas im Haus schalten"
+    reason_label: "Grund"
+    deadline: "Ohne Antwort in {window} passiert nichts."
+    action_once: "Ja, einmal"
+    action_deny: "Nein"
+    timed_out_notice: "⌛ Keine Antwort nach {window}, es wurde nichts geschaltet. Frag mich einfach noch einmal."
+platform:
+  discord:
+    approval:
+      question: "Darf ich das ausführen?"
+      requested_command_label: "Auftrag:"
+      resolved_once: "Erlaubt"

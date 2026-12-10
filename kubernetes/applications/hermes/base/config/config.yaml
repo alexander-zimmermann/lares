@@ -80,6 +80,7 @@ platforms:
       chat_id: '1548229055348736034'
       name: '#admin'
 display:
+  language: de
   platforms:
     discord:
       tool_progress: 'off'
@@ -99,6 +100,7 @@ sessions:
 plugins:
   enabled:
     - hermes-session-reset-policy
+    - lares-language-pack
 gateway:
   multiplex_profiles: true
   profile_routes:

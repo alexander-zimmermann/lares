@@ -87,6 +87,8 @@ platforms:
       name: "#admin"
 
 display:
+  # Hermes's own texts in German: the approval card, notices, slash-command replies
+  language: de
   platforms:
     discord:
       # No tool-call bubbles in the channel; the answer names its sources itself
@@ -118,6 +120,8 @@ sessions:
 plugins:
   enabled:
     - hermes-session-reset-policy
+    # The household's wording for the approval card, over Hermes's German catalog
+    - lares-language-pack
 
 # One gateway on 8642 serves every profile, a person's under /p/<handle>/.
 # Hermes would write the switch into config.yaml at boot, which is read-only here.
