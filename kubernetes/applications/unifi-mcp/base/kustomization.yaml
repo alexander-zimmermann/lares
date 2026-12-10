@@ -36,7 +36,7 @@ images:
     newTag: 0.55.2
   - name: unifi-protect-mcp
     newName: ghcr.io/sirkirby/unifi-protect-mcp
-    newTag: 0.17.2
+    newTag: 0.17.3
 
 labels:
   - includeSelectors: false
