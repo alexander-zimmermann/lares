@@ -226,6 +226,9 @@ tlsOptions:
       - TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
       - TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305
     curvePreferences:
+      # Hybrid post-quantum key exchange; the classic curves stay for clients without it
+      - X25519MLKEM768
+      - SecP384r1MLKEM1024
       - CurveP521
       - CurveP384
     sniStrict: true
