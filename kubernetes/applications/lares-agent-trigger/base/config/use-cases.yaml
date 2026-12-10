@@ -74,6 +74,8 @@ tool_servers:
       - correlate_events
       - search_wiki
       - backtest_fault
+      # Listens on one NATS subject for up to 30 seconds
+      - subscribe_nats
 
   # Starts a use case now through the trigger: a run on an episode, or a
   # schedule's job. The chat only, so no event or cron run starts further runs.

@@ -167,6 +167,7 @@ mcp_servers:
         - correlate_events
         - search_wiki
         - backtest_fault
+        - subscribe_nats
       resources: false
       prompts: false
   lares-runs:
