@@ -70,6 +70,7 @@ config:
             - mcp.tool.name == "correlate_events"
             - mcp.tool.name == "search_wiki"
             - mcp.tool.name == "backtest_fault"
+            - mcp.tool.name == "subscribe_nats"
         backendAuth:
           key:
             value:
@@ -611,6 +612,7 @@ config:
             - mcp.tool.name == "correlate_events"
             - mcp.tool.name == "search_wiki"
             - mcp.tool.name == "backtest_fault"
+            - mcp.tool.name == "subscribe_nats"
         backendAuth:
           key:
             value:
