@@ -51,15 +51,6 @@ deployment:
     # write_knx sends its write command to knx-nats-bridge; unset or `shadow`, it sends nothing
     MCP_WRITE_KNX_MODE:
       value: execute
-    # Wiki.js over the cluster-internal Service (port 80); the read-only API key
-    # is mounted as a file from the SealedSecret in this directory.
-    MCP_WIKIJS_URL:
-      value: http://wiki-js.wiki-js.svc
-    MCP_WIKIJS_TOKEN_FILE:
-      value: /etc/lares-mcp-bridge/wikijs-token
-    # update_wiki_page writes under a second key whose group has read:pages + write:pages
-    MCP_WIKIJS_WRITE_TOKEN_FILE:
-      value: /etc/lares-mcp-bridge/wikijs-write-token
     # The backup tools read the PBS through an API token with the Audit role on /
     MCP_PBS_URL:
       value: https://backup-01.zimmermann.eu.com:8007
@@ -124,18 +115,6 @@ deployment:
         items:
           - key: nkey-seed
             path: nkey-seed
-    wikijs-token:
-      secret:
-        secretName: lares-mcp-bridge-wikijs-token
-        items:
-          - key: token
-            path: token
-    wikijs-write-token:
-      secret:
-        secretName: lares-mcp-bridge-wikijs-write-token
-        items:
-          - key: token
-            path: token
     pbs-token:
       secret:
         secretName: lares-mcp-bridge-pbs-token
@@ -192,14 +171,6 @@ deployment:
     nats-nkey-seed:
       mountPath: /etc/lares-mcp-bridge/nats-nkey-seed
       subPath: nkey-seed
-      readOnly: true
-    wikijs-token:
-      mountPath: /etc/lares-mcp-bridge/wikijs-token
-      subPath: token
-      readOnly: true
-    wikijs-write-token:
-      mountPath: /etc/lares-mcp-bridge/wikijs-write-token
-      subPath: token
       readOnly: true
     pbs-token:
       mountPath: /etc/lares-mcp-bridge/pbs-token
