@@ -9,7 +9,7 @@ helmCharts:
   - name: tempo
     repo: oci://ghcr.io/grafana-community/helm-charts
     releaseName: tempo
-    version: 3.2.1
+    version: 3.2.2
     valuesFile: values.yaml
     namespace: tempo
 
