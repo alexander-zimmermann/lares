@@ -24,7 +24,14 @@ Then name every default image that moves and that lares leaves unpinned, old →
 - What changed there in the range: the per-file calls of step 5. Compare the lines that name the item at both tags. When they differ, or the commits that touched the file change how it reads its settings, read the patch of every such commit: a title need not name the item it changes.
 - What an image holds: its Dockerfile at the new tag shows which folders it copies and which versions it pins. In a monorepo, a change under a copied folder ships in the image even when the release notes name only the app.
 
-Done when every values key lares sets is accounted for, every moved default image is named, and for an image without itemised notes every item of the list has the same lines at both tags or its change is read.
+**An image without notes or tags upstream** (its repo builds every tag from one branch, so there is nothing to compare): compare the two images. For both tags, in one turn:
+
+- What each tag was built from: WebFetch `https://hub.docker.com/v2/repositories/<namespace>/<name>/tags/<tag>/images` and ask for the base image line and every `ARG` with its value in the `amd64` image's `layers[].instruction`. Its build date is `last_updated` at `https://hub.docker.com/v2/repositories/<namespace>/<name>/tags/<tag>`.
+- A tool the Dockerfile installs with `apk add` and no version has the version its package recipe had on the build date. The branch comes from the `FROM` line of the Dockerfile on the default branch (`gh api -H "Accept: application/vnd.github.raw" repos/<owner>/<repo>/contents/Dockerfile`): `master` for `alpine:edge`, `<x.y>-stable` for `alpine:<x.y>`. One call per tool lares calls and build date, all in one turn: `gh api -X GET repos/alpinelinux/aports/commits -f sha=<branch> -f path=<main, community or testing>/<package>/APKBUILD -f until=<build date> -f per_page=10 --jq '.[] | "\(.commit.committer.date) \(.commit.message | split("\n")[0])"'`. The newest `upgrade to <version>` in each is the version in that image. An upgrade dated less than a day before a build may not have reached the package mirror by then: count the tool as moved and read the notes of that upgrade. Empty output, or a `rename` or `move` as the newest title, means another package installs the command now: the one whose APKBUILD provides it, `gh api -X GET search/code -f q='"provides=\"<command>=" repo:alpinelinux/aports' --jq '.items[].path'`.
+
+Under Checked, give every tool lares calls in the image as `<tool> <old> → <new>` or `<tool> unchanged`, each with the call that shows it; "not pinned" settles nothing. Then read the notes of each tool that moved. Such an image is Blocked only when its build history or its package history cannot be read.
+
+Done when every values key lares sets is accounted for, every moved default image is named, for an image without itemised notes every item of the list has the same lines at both tags or its change is read, and for an image without notes or tags every tool lares calls has its old → new.
 
 ## Step 6: checks
 
