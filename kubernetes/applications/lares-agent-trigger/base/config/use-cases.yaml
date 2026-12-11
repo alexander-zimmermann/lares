@@ -110,8 +110,8 @@ tool_servers:
 
   # Asks for a write onto the KNX bus, by the catalog name. The policy gateway
   # decides every call, and the person who asked approves it on a card in
-  # Discord, one card a call. In shadow mode: the MCP bridge sends nothing
-  # until MCP_WRITE_KNX_MODE says `execute`.
+  # Discord, one card a call. The MCP bridge sends the write command to the
+  # KNX-NATS bridge while its MCP_WRITE_KNX_MODE says `execute`.
   # The card is Hermes's and comes before the policy gateway's decision. ADR 0011
   # puts the approval into the policy, which waits for a gateway that holds a call (#2688).
   - name: lares-knx-write
