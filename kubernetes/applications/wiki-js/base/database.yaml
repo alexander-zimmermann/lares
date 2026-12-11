@@ -35,7 +35,7 @@ spec:
   # Bootstrap from scratch
   bootstrap:
     initdb:
-      database: wikijs
+      database: wiki
       owner: wikijs
 
   # Single-instance cluster has no replicas — drop the never-routable read-only (-ro) Service
@@ -84,6 +84,22 @@ spec:
     name: wiki-js-db
   name: wiki
   owner: wikijs
+
+---
+# Drops the database of Wiki.js 2
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+
+metadata:
+  name: wikijs
+  namespace: wiki-js
+
+spec:
+  cluster:
+    name: wiki-js-db
+  name: wikijs
+  owner: wikijs
+  ensure: absent
 
 ---
 apiVersion: postgresql.cnpg.io/v1
