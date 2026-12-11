@@ -169,7 +169,9 @@ Terms this repo uses with a specific meaning. Use these words, not synonyms.
 - **Tool server** (avoid: MCP server, toolset) — what a use case's tool
   list names: an endpoint behind a route of its own on the agent gateway,
   either the MCP bridge, under one route per server it serves, or a
-  vendor's own server that only reads: GitHub's, with the token of a
+  vendor's own server. Wiki.js's serves the house wiki on two routes, one
+  as a user who only reads, one as a user who writes pages. The others
+  only read: GitHub's, with the token of a
   GitHub App that may only read; Grafana's, the cluster's metrics, logs,
   traces and alerts as a Viewer service account; Cloudflare's hosted
   one, the edge with an API token that holds read permissions only;
@@ -225,12 +227,11 @@ Terms this repo uses with a specific meaning. Use these words, not synonyms.
 - **Delivery** — the deterministic step of the trigger that carries a
   run's output to the targets its use case declares: the ledger row
   itself, a message on the Discord home channel, a mail through the relay,
-  a page in the house wiki, a pull request, an issue or a comment on
-  GitHub, opened as the write App. The model never delivers; the row
+  a pull request, an issue or a comment on GitHub, opened as the write
+  App. The model never delivers; the row
   records what each target created, and a target that refuses fails the
-  run while the stored text stays. A target that takes a structured output
-  — the wiki page names its path and title in a block after the run's
-  sentence, a GitHub write is one fenced block per thing to open — is
+  run while the stored text stays. A target that takes a structured
+  output, a GitHub write being one fenced block per thing to open, is
   checked before anything leaves, and one that does not hold is a refusal.
   An event run, a cron run and a run fed by hand are delivered alike; a
   chat is answered in its own conversation.

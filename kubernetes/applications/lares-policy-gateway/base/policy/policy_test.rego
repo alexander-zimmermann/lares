@@ -69,8 +69,12 @@ test_set_verdict_is_allowed if {
 	policy.decision == {"allowed": true} with input as tool_call("write", "set_verdict", {"episode_id": 1, "verdict": "real"})
 }
 
-test_update_wiki_page_is_allowed if {
-	policy.decision == {"allowed": true} with input as tool_call("write", "update_wiki_page", {"path": "haus/kwl", "content": "# KWL"})
+test_create_page_is_allowed if {
+	policy.decision == {"allowed": true} with input as tool_call("write", "create_page", {"path": "haus/kwl", "title": "KWL", "content": "# KWL", "reason": "new device"})
+}
+
+test_update_page_is_allowed if {
+	policy.decision == {"allowed": true} with input as tool_call("write", "update_page", {"path": "haus/kwl", "baseVersionId": "v1", "content": "# KWL", "reason": "filter changed"})
 }
 
 # A tool's rule that refuses a call, as a rule with stages does.

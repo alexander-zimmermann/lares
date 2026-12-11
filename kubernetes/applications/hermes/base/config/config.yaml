@@ -158,10 +158,12 @@ platform_toolsets:
     - no_mcp
   api_server:
     - lares-read
+    - wiki
   cron:
     - hermes-cron
     - lares-read
     - lares-memory
+    - wiki
     - github
 hooks:
   outbound:
@@ -190,10 +192,8 @@ mcp_servers:
         - get_episode
         - get_current_state
         - get_current_knx
-        - get_wiki_page
         - query_*
         - correlate_events
-        - search_wiki
         - backtest_fault
         - subscribe_nats
       resources: false
@@ -207,6 +207,22 @@ mcp_servers:
       include:
         - get_memory
         - append_memory
+      resources: false
+      prompts: false
+  wiki:
+    url: http://agentgateway.agents.svc.cluster.local:8080/harness/wiki
+    headers:
+      Authorization: Bearer ${env:GATEWAY_KEY}
+    timeout: 60
+    tools:
+      include:
+        - search_pages
+        - browse_tree
+        - list_tags
+        - recent_changes
+        - get_page
+        - get_page_links
+        - get_backlinks
       resources: false
       prompts: false
   github:

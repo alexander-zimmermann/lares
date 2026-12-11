@@ -65,10 +65,8 @@ config:
             - mcp.tool.name == "get_episode"
             - mcp.tool.name == "get_current_state"
             - mcp.tool.name == "get_current_knx"
-            - mcp.tool.name == "get_wiki_page"
             - mcp.tool.name.startsWith("query_")
             - mcp.tool.name == "correlate_events"
-            - mcp.tool.name == "search_wiki"
             - mcp.tool.name == "backtest_fault"
             - mcp.tool.name == "subscribe_nats"
         backendAuth:
@@ -255,6 +253,127 @@ config:
                       set:
                         X-Client-Id: '"lares-knx-write"'
                         X-Enduser-Id: apiKey.enduser_id
+    - name: wiki
+      matches:
+        - path:
+            exact: /harness/wiki
+      policies:
+        apiKey:
+          mode: strict
+          keys:
+            - key: ${GATEWAY_KEY}
+            - key: ${AZ1003_GATEWAY_KEY}
+              metadata:
+                enduser_id: az1003
+            - key: ${GZ1410_GATEWAY_KEY}
+              metadata:
+                enduser_id: gz1410
+            - key: ${LZ1410_GATEWAY_KEY}
+              metadata:
+                enduser_id: lz1410
+            - key: ${VZ1604_GATEWAY_KEY}
+              metadata:
+                enduser_id: vz1604
+        extAuthz:
+          conditional:
+            - condition: has(mcp.tool)
+              host: lares-policy-gateway.lares-policy-gateway.svc.cluster.local:9191
+              policies:
+                http:
+                  requestTimeout: 2s
+              protocol:
+                grpc:
+                  metadata:
+                    call: '{"route": "wiki", "kind": "read"}'
+                    person: '{"handle": apiKey.enduser_id}'
+              failureMode: deny
+              includeRequestHeaders:
+                - content-type
+              includeRequestBody:
+                maxRequestBytes: 1048576
+        mcpAuthorization:
+          rules:
+            - mcp.tool.name == "search_pages"
+            - mcp.tool.name == "browse_tree"
+            - mcp.tool.name == "list_tags"
+            - mcp.tool.name == "recent_changes"
+            - mcp.tool.name == "get_page"
+            - mcp.tool.name == "get_page_links"
+            - mcp.tool.name == "get_backlinks"
+        backendAuth:
+          key:
+            value:
+              file: /etc/agentgateway/credentials/wiki-js-mcp-tokens/reader
+      backends:
+        - mcp:
+            statefulMode: stateless
+            targets:
+              - name: wiki
+                mcp:
+                  host: http://wiki-js.wiki-js.svc.cluster.local/_mcp
+                policies:
+                  http:
+                    requestTimeout: 60s
+                  transformations:
+                    request:
+                      set:
+                        X-Client-Id: '"wiki"'
+                        X-Enduser-Id: apiKey.enduser_id
+                        X-Forwarded-Host: '"${WIKI_HOST}"'
+                        X-Forwarded-Proto: '"https"'
+    - name: wiki-write
+      matches:
+        - path:
+            exact: /harness/wiki-write
+      policies:
+        apiKey:
+          mode: strict
+          keys:
+            - key: ${AZ1003_GATEWAY_KEY}
+              metadata:
+                enduser_id: az1003
+        extAuthz:
+          conditional:
+            - condition: has(mcp.tool)
+              host: lares-policy-gateway.lares-policy-gateway.svc.cluster.local:9191
+              policies:
+                http:
+                  requestTimeout: 2s
+              protocol:
+                grpc:
+                  metadata:
+                    call: '{"route": "wiki-write", "kind": "write"}'
+                    person: '{"handle": apiKey.enduser_id}'
+              failureMode: deny
+              includeRequestHeaders:
+                - content-type
+              includeRequestBody:
+                maxRequestBytes: 1048576
+        mcpAuthorization:
+          rules:
+            - mcp.tool.name == "create_page"
+            - mcp.tool.name == "update_page"
+        backendAuth:
+          key:
+            value:
+              file: /etc/agentgateway/credentials/wiki-js-mcp-tokens/writer
+      backends:
+        - mcp:
+            statefulMode: stateless
+            targets:
+              - name: wiki-write
+                mcp:
+                  host: http://wiki-js.wiki-js.svc.cluster.local/_mcp
+                policies:
+                  http:
+                    requestTimeout: 60s
+                  transformations:
+                    request:
+                      set:
+                        X-Client-Id: '"wiki-write"'
+                        X-Enduser-Id: apiKey.enduser_id
+                        X-Forwarded-Host: '"${WIKI_HOST}"'
+                        X-Forwarded-Proto: '"https"'
     - name: github
       matches:
         - path:
@@ -607,10 +726,8 @@ config:
             - mcp.tool.name == "get_episode"
             - mcp.tool.name == "get_current_state"
             - mcp.tool.name == "get_current_knx"
-            - mcp.tool.name == "get_wiki_page"
             - mcp.tool.name.startsWith("query_")
             - mcp.tool.name == "correlate_events"
-            - mcp.tool.name == "search_wiki"
             - mcp.tool.name == "backtest_fault"
             - mcp.tool.name == "subscribe_nats"
         backendAuth:
@@ -821,7 +938,6 @@ config:
         mcpAuthorization:
           rules:
             - mcp.tool.name == "set_verdict"
-            - mcp.tool.name == "update_wiki_page"
         backendAuth:
           key:
             value:
@@ -841,6 +957,155 @@ config:
                       set:
                         X-Client-Id: '"claude-ai-lares-write"'
                         X-Enduser-Id: jwt.preferred_username
+          policies:
+            authorization:
+              rules:
+                - jwt.preferred_username in ["az1003"]
+    - name: claude-ai-wiki
+      matches:
+        - path:
+            exact: /connector/wiki
+        - path:
+            exact: /.well-known/oauth-protected-resource/connector/wiki
+        - path:
+            exact: /.well-known/oauth-authorization-server/connector/wiki
+        - path:
+            exact: /.well-known/oauth-authorization-server/connector/wiki/client-registration
+      policies:
+        mcpAuthentication:
+          issuer: ${AUTHENTIK_URL}/application/o/claude-ai/
+          audiences:
+            - claude-ai
+          provider:
+            authentik: {}
+          clientId: claude-ai
+          resourceMetadata:
+            scopesSupported:
+              - openid
+              - profile
+              - email
+              - offline_access
+            bearerMethodsSupported:
+              - header
+        extAuthz:
+          conditional:
+            - condition: has(mcp.tool)
+              host: lares-policy-gateway.lares-policy-gateway.svc.cluster.local:9191
+              policies:
+                http:
+                  requestTimeout: 2s
+              protocol:
+                grpc:
+                  metadata:
+                    call: '{"route": "claude-ai-wiki", "kind": "read"}'
+                    person: '{"handle": jwt.preferred_username}'
+              failureMode: deny
+              includeRequestHeaders:
+                - content-type
+              includeRequestBody:
+                maxRequestBytes: 1048576
+        mcpAuthorization:
+          rules:
+            - mcp.tool.name == "search_pages"
+            - mcp.tool.name == "browse_tree"
+            - mcp.tool.name == "list_tags"
+            - mcp.tool.name == "recent_changes"
+            - mcp.tool.name == "get_page"
+            - mcp.tool.name == "get_page_links"
+            - mcp.tool.name == "get_backlinks"
+        backendAuth:
+          key:
+            value:
+              file: /etc/agentgateway/credentials/wiki-js-mcp-tokens/reader
+      backends:
+        - mcp:
+            statefulMode: stateless
+            targets:
+              - name: claude-ai-wiki
+                mcp:
+                  host: http://wiki-js.wiki-js.svc.cluster.local/_mcp
+                policies:
+                  http:
+                    requestTimeout: 60s
+                  transformations:
+                    request:
+                      set:
+                        X-Client-Id: '"claude-ai-wiki"'
+                        X-Enduser-Id: jwt.preferred_username
+                        X-Forwarded-Host: '"${WIKI_HOST}"'
+                        X-Forwarded-Proto: '"https"'
+          policies:
+            authorization:
+              rules:
+                - jwt.preferred_username in ["az1003"]
+    - name: claude-ai-wiki-write
+      matches:
+        - path:
+            exact: /connector/wiki-write
+        - path:
+            exact: /.well-known/oauth-protected-resource/connector/wiki-write
+        - path:
+            exact: /.well-known/oauth-authorization-server/connector/wiki-write
+        - path:
+            exact: /.well-known/oauth-authorization-server/connector/wiki-write/client-registration
+      policies:
+        mcpAuthentication:
+          issuer: ${AUTHENTIK_URL}/application/o/claude-ai/
+          audiences:
+            - claude-ai
+          provider:
+            authentik: {}
+          clientId: claude-ai
+          resourceMetadata:
+            scopesSupported:
+              - openid
+              - profile
+              - email
+              - offline_access
+            bearerMethodsSupported:
+              - header
+        extAuthz:
+          conditional:
+            - condition: has(mcp.tool)
+              host: lares-policy-gateway.lares-policy-gateway.svc.cluster.local:9191
+              policies:
+                http:
+                  requestTimeout: 2s
+              protocol:
+                grpc:
+                  metadata:
+                    call: '{"route": "claude-ai-wiki-write", "kind": "write"}'
+                    person: '{"handle": jwt.preferred_username}'
+              failureMode: deny
+              includeRequestHeaders:
+                - content-type
+              includeRequestBody:
+                maxRequestBytes: 1048576
+        mcpAuthorization:
+          rules:
+            - mcp.tool.name == "create_page"
+            - mcp.tool.name == "update_page"
+        backendAuth:
+          key:
+            value:
+              file: /etc/agentgateway/credentials/wiki-js-mcp-tokens/writer
+      backends:
+        - mcp:
+            statefulMode: stateless
+            targets:
+              - name: claude-ai-wiki-write
+                mcp:
+                  host: http://wiki-js.wiki-js.svc.cluster.local/_mcp
+                policies:
+                  http:
+                    requestTimeout: 60s
+                  transformations:
+                    request:
+                      set:
+                        X-Client-Id: '"claude-ai-wiki-write"'
+                        X-Enduser-Id: jwt.preferred_username
+                        X-Forwarded-Host: '"${WIKI_HOST}"'
+                        X-Forwarded-Proto: '"https"'
           policies:
             authorization:
               rules:
@@ -1319,6 +1584,14 @@ extraVolumes:
       items:
         - key: key
           path: key
+  - name: wiki-js-mcp-tokens
+    secret:
+      secretName: wiki-js-mcp-tokens
+      items:
+        - key: reader
+          path: reader
+        - key: writer
+          path: writer
   - name: github-mcp-server-token
     secret:
       secretName: github-mcp-server-token
@@ -1348,6 +1621,9 @@ extraVolumes:
 extraVolumeMounts:
   - name: lares-mcp-bridge-gateway-key
     mountPath: /etc/agentgateway/credentials/lares-mcp-bridge-gateway-key
+    readOnly: true
+  - name: wiki-js-mcp-tokens
+    mountPath: /etc/agentgateway/credentials/wiki-js-mcp-tokens
     readOnly: true
   - name: github-mcp-server-token
     mountPath: /etc/agentgateway/credentials/github-mcp-server-token

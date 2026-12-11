@@ -10,7 +10,7 @@ event(arguments) := {
 	"path": "lares/policy/decision",
 	"input": {
 		"attributes": {"request": {"http": {"body": json.marshal({"params": {"arguments": arguments}})}}},
-		"parsed_body": {"id": 7, "params": {"name": "update_wiki_page", "arguments": arguments}},
+		"parsed_body": {"id": 7, "params": {"name": "update_page", "arguments": arguments}},
 	},
 	"result": {"allowed": true},
 }

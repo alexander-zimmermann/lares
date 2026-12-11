@@ -70,6 +70,12 @@ patches:
         value:
           name: AUTHENTIK_URL
           value: https://auth.zimmermann.sh
+      # The wiki's public host, which the routes to Wiki.js name to it
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: WIKI_HOST
+          value: wiki.zimmermann.sh
       # The UI's address, where its sign-in returns
       - op: add
         path: /spec/template/spec/containers/0/env/-

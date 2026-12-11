@@ -84,12 +84,24 @@ persons:
   # The owner, on the machines' subscription with a Codex login of their own.
   - name: az1003
     discord: admin
-    tools: [lares-read, lares-runs, lares-knx-write, github, grafana, cloudflare, unifi-network, unifi-protect]
+    tools:
+      - lares-read
+      - lares-runs
+      - lares-knx-write
+      - wiki
+      - wiki-write
+      - github
+      - grafana
+      - cloudflare
+      - unifi-network
+      - unifi-protect
     connectors:
       - claude-ai-lares-read
       - claude-ai-lares-runs
       - claude-ai-lares-memory
       - claude-ai-lares-write
+      - claude-ai-wiki
+      - claude-ai-wiki-write
       - claude-ai-github
       - claude-ai-grafana
       - claude-ai-cloudflare
@@ -99,21 +111,21 @@ persons:
     keep_answers: true
     enabled: true
 
-  # The rest of the household: the house only, read and KNX writes, each on their own free account.
+  # The rest of the household: the house and its wiki, read and KNX writes, each on their own free account.
   - name: gz1410
     discord: true
-    tools: [lares-read, lares-knx-write]
+    tools: [lares-read, lares-knx-write, wiki]
     model: free-account
     enabled: true
 
   - name: lz1410
     discord: true
-    tools: [lares-read, lares-knx-write]
+    tools: [lares-read, lares-knx-write, wiki]
     model: free-account
     enabled: true
 
   - name: vz1604
     discord: true
-    tools: [lares-read, lares-knx-write]
+    tools: [lares-read, lares-knx-write, wiki]
     model: free-account
     enabled: true
