@@ -45,10 +45,10 @@ In CI, Bash runs `gh api`, `gh release view`, `git log`, `git show` and read-onl
    Done when every item has its file and line. Steps 3 to 6 check this list, and it comes back as the Checked section.
 
 3. **Read the range.** In one turn, start both:
-   - **Open bugs:** the date of the first release after old from `gh release view <tag> --repo <owner>/<repo> --json publishedAt --jq .publishedAt`, then `gh api -X GET search/issues -f q='repo:<owner>/<repo> is:issue is:open label:bug created:>=<date>' -f per_page=100 --jq '.items[] | "\(.number) \(.title)"'`. When that returns nothing, run it once more without `label:bug`: some repos sort new reports by other labels. Read every title against the list from step 2.
-   - **Release notes** of every release from old to new, intermediate ones included: migration notes often sit in the middle. Read the wrapper's notes and the inner component's; without GitHub releases, try `CHANGELOG`/`UPGRADING`, then the docs. Where a note reaches an item of the list and its line alone does not settle it, read the linked PR: `gh api repos/<owner>/<repo>/pulls/<n> --jq .body`, its files with `gh api repos/<owner>/<repo>/pulls/<n>/files --paginate --jq '.[] | "\(.filename) +\(.additions) -\(.deletions)"'`.
+   - **Open bugs:** the date of the first release after old from `gh release view <tag> --repo <owner>/<repo> --json publishedAt --jq .publishedAt`, then `gh api -X GET search/issues -f q='repo:<owner>/<repo> is:issue is:open label:bug created:>=<date>' -f per_page=100 --jq '.items[] | "\(.html_url) \(.title)"'`. When that returns nothing, run it once more without `label:bug`: some repos sort new reports by other labels. Read every title against the list from step 2.
+   - **Release notes** of every release from old to new, intermediate ones included: migration notes often sit in the middle. Read the wrapper's notes and the inner component's; without GitHub releases, try `CHANGELOG`/`UPGRADING`, then the docs. Where a note reaches an item of the list and its line alone does not settle it, read the linked PR: `gh api repos/<owner>/<repo>/pulls/<n> --jq '.html_url, .body'`, its files with `gh api repos/<owner>/<repo>/pulls/<n>/files --paginate --jq '.[] | "\(.filename) +\(.additions) -\(.deletions)"'`.
 
-   Notes that do not list their changes (a roll-up, an empty body, "see the commits") settle nothing: step 5 then carries the review.
+   Notes that do not list their changes (a roll-up, an empty body, "see the commits") settle nothing, and an image without notes or tags upstream has none: step 5 then carries the review.
 
    Done when every release in the range is read, every note that reaches the list is settled, and every bug title is checked.
 
@@ -162,7 +162,7 @@ The workflow puts a `## Claude Review` heading above the review. Keep only the s
 - **Our files:** link the line, `<link base><repo path>#L<LINE>`, and show the path from the app's or module's folder (`gitops-controller/base/values.yaml:51`), else from the repo root.
 - **Short bullets:** at most two sentences each, one under Checked and Not applicable.
 - **After merge:** a rollout to the new version is worth a line only for a high-blast-radius component or when the app is down meanwhile.
-- **Upstream links:** one per source, full URLs with names as link text, never `#123` or `owner/repo#123`; the workflow turns them into redirect links so the upstream timelines stay quiet.
+- **Upstream links:** one per source, full URLs with names as link text, never `#123` or `owner/repo#123`. Copy an issue's or PR's URL from the call that returned it (`html_url`), never build it from the number. The workflow turns them into redirect links so the upstream timelines stay quiet.
 
 **Output.** When the caller names output files, write the review there and the verdict, one word, to its own file. Otherwise print `Verdict: <verdict>` followed by the review.
 
