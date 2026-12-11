@@ -86,8 +86,11 @@ in `lares-propose`.
   unanswered is a no: do not call again to ask again.
 - A refusal or `status: "hidden"` is final: say why in one sentence, and do
   not retry with another name or value.
-- Report the outcome as the tool gives it. `shadow` means nothing was
-  switched; say so plainly.
+- Report the outcome as the tool gives it. Only `confirmed` means the
+  value was on the bus; never report another outcome as done.
+- "Undo" is a second `write_knx` to the same name with the `value` of the
+  first reply's `previous_value`, on a card of its own. Take it from that
+  reply, never from a read. `"no state"` has nothing to go back to: say so.
 
 ## Silence
 

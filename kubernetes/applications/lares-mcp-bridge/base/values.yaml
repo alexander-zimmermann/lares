@@ -48,6 +48,9 @@ deployment:
     # NATS nkey seed mounted as a file from the synced Secret (Kyverno clones from `nats` namespace)
     MCP_NATS_NKEY_SEED_FILE:
       value: /etc/lares-mcp-bridge/nats-nkey-seed
+    # write_knx sends its write command to knx-nats-bridge; unset or `shadow`, it sends nothing
+    MCP_WRITE_KNX_MODE:
+      value: execute
     # Wiki.js over the cluster-internal Service (port 80); the read-only API key
     # is mounted as a file from the SealedSecret in this directory.
     MCP_WIKIJS_URL:
