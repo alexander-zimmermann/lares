@@ -9,7 +9,7 @@
       "url": "https://github.com/alexander-zimmermann/lares",
       "provider": "github",
       "link_mode": "web",
-      "revision": "a7f44955515262cb98078e1876e193cbd1bd381a"
+      "revision": "78683dcf2c931fb2c74017d177608c5548a19a01"
     }
   },
   "layout": {
@@ -158,14 +158,14 @@
       "sources": [
         {
           "path": "kubernetes/applications/hermes/base/config/config.yaml",
-          "line": 149,
-          "end_line": 172,
+          "line": 153,
+          "end_line": 176,
           "label": "Tools per surface, hook"
         },
         {
           "path": "kubernetes/applications/hermes/base/config/config.yaml",
-          "line": 173,
-          "end_line": 221,
+          "line": 177,
+          "end_line": 225,
           "label": "MCP servers via the gateway"
         }
       ],
@@ -186,8 +186,8 @@
       "sources": [
         {
           "path": "kubernetes/applications/hermes/base/config/config.yaml",
-          "line": 138,
-          "end_line": 145,
+          "line": 142,
+          "end_line": 149,
           "label": "Model + fallback"
         },
         {
@@ -290,7 +290,7 @@
         {
           "path": "kubernetes/applications/lares-mcp-bridge/base/values.yaml",
           "line": 29,
-          "end_line": 79,
+          "end_line": 82,
           "label": "Roles, keys, trigger"
         }
       ],
@@ -418,7 +418,7 @@
         {
           "path": "kubernetes/applications/lares-mcp-bridge/base/values.yaml",
           "line": 20,
-          "end_line": 73,
+          "end_line": 76,
           "label": "The bridge's sources"
         },
         {
@@ -625,7 +625,7 @@
         "Ledger agent_runs and agent_memory: only the trigger",
         "Verdict and wiki page: the bridge with its own role, reachable only through the connector claude-ai-lares-write",
         "start_run: only the owner, in chat",
-        "KNX write: every person, in Discord only, each call approved on a card; in shadow mode nothing reaches the bus"
+        "KNX write: every person, in Discord only, each call approved on a card before it reaches the bus"
       ]
     },
     {
