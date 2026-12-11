@@ -17,7 +17,9 @@ append_memory := {"allow": true}
 set_verdict := {"allow": true}
 
 # A wiki page keeps its history
-update_wiki_page := {"allow": true}
+create_page := {"allow": true}
+
+update_page := {"allow": true}
 
 # A KNX write passes seven stages (knx.rego); the person approves it on the harness's card
 write_knx := {"allow": true} if knx.allowed

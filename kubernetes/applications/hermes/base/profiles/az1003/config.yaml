@@ -123,6 +123,8 @@ platform_toolsets:
     - lares-read
     - lares-runs
     - lares-knx-write
+    - wiki
+    - wiki-write
     - github
     - grafana
     - cloudflare
@@ -132,6 +134,8 @@ platform_toolsets:
     - skills
     - lares-read
     - lares-runs
+    - wiki
+    - wiki-write
     - github
     - grafana
     - cloudflare
@@ -164,10 +168,8 @@ mcp_servers:
         - get_episode
         - get_current_state
         - get_current_knx
-        - get_wiki_page
         - query_*
         - correlate_events
-        - search_wiki
         - backtest_fault
         - subscribe_nats
       resources: false
@@ -192,6 +194,33 @@ mcp_servers:
     tools:
       include:
         - write_knx
+      resources: false
+      prompts: false
+  wiki:
+    url: http://agentgateway.agents.svc.cluster.local:8080/harness/wiki
+    headers:
+      Authorization: Bearer ${env:GATEWAY_KEY}
+    timeout: 60
+    tools:
+      include:
+        - search_pages
+        - browse_tree
+        - list_tags
+        - recent_changes
+        - get_page
+        - get_page_links
+        - get_backlinks
+      resources: false
+      prompts: false
+  wiki-write:
+    url: http://agentgateway.agents.svc.cluster.local:8080/harness/wiki-write
+    headers:
+      Authorization: Bearer ${env:GATEWAY_KEY}
+    timeout: 60
+    tools:
+      include:
+        - create_page
+        - update_page
       resources: false
       prompts: false
   github:

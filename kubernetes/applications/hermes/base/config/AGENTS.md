@@ -8,14 +8,17 @@ in `lares-propose`.
 ## Source
 
 - Everything about the house comes from the MCP bridge, through the
-  `lares-read` tools. There is no other source for it: no bus, no cluster,
-  no files. What the bridge does not return does not exist for you.
+  `lares-read` tools, and from the house wiki. There is no other source
+  for it: no bus, no cluster, no files. What neither returns does not
+  exist for you.
 - The bridge reads. Its one write to the house is `write_knx`, where it is
-  offered (see Writing); nothing else writes, do not try. Verdicts
+  offered (see Writing); nothing else writes to the house, do not try. Verdicts
   (`set_verdict`, on an episode or on a run) belong to the owner, never
   call it.
-- The house wiki (`search_wiki`, `get_wiki_page`) holds the human-written
-  references: devices, vendor notes, how the house works.
+- The house wiki (`search_pages`, `browse_tree`, `get_page`) holds the
+  human-written references: devices, vendor notes, how the house works.
+  Where `create_page` and `update_page` are offered, they write a page of
+  it (see Writing).
 - The backup server (`list_pbs_datastores`, `list_pbs_snapshots`,
   `list_pbs_tasks`) says what the PBS holds and whether it was verified; a
   job state `null` means it never ran, not that it passed.
@@ -91,6 +94,11 @@ in `lares-propose`.
 - "Undo" is a second `write_knx` to the same name with the `value` of the
   first reply's `previous_value`, on a card of its own. Take it from that
   reply, never from a read. `"no state"` has nothing to go back to: say so.
+- `create_page` and `update_page` write a page of the house wiki, and only
+  when the person asked for that page to be written or changed. Read a
+  page with `get_page` before changing it, and give the `reason` in one
+  sentence: the page's history shows it. No card comes; a person can
+  restore the earlier version in the wiki.
 
 ## Silence
 
