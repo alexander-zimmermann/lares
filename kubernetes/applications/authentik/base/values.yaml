@@ -126,7 +126,7 @@ global:
     - name: AUTHENTIK_NODE_RED_REDIRECT_URI
       value: https://PLACEHOLDER_NODE_RED_HOST/auth/strategy/callback/
     - name: AUTHENTIK_WIKIJS_REDIRECT_URI
-      value: https://PLACEHOLDER_WIKIJS_HOST/login/b7746d63-71b4-47c1-bd32-903833a0a8ca/callback
+      value: https://PLACEHOLDER_WIKIJS_HOST/_api/auth/4533a1a2-9048-44a4-b362-c28186d022a7/callback
     - name: AUTHENTIK_OPEN_WEBUI_REDIRECT_URI
       value: https://PLACEHOLDER_OPEN_WEBUI_HOST/oauth/oidc/callback
     - name: AUTHENTIK_RUSTFS_REDIRECT_URI
