@@ -9,7 +9,7 @@
       "url": "https://github.com/alexander-zimmermann/lares",
       "provider": "github",
       "link_mode": "web",
-      "revision": "78683dcf2c931fb2c74017d177608c5548a19a01"
+      "revision": "0fbfe23e63861247858028a70e50f68742287686"
     }
   },
   "layout": {
@@ -25,13 +25,13 @@
         {
           "path": "kubernetes/applications/lares-agent-trigger/base/config/persons.yaml",
           "line": 83,
-          "end_line": 119,
+          "end_line": 131,
           "label": "People and their tools"
         },
         {
           "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
-          "line": 368,
-          "end_line": 386,
+          "line": 411,
+          "end_line": 429,
           "label": "Use case messenger"
         }
       ],
@@ -52,14 +52,14 @@
       "sources": [
         {
           "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
-          "line": 256,
-          "end_line": 310,
+          "line": 289,
+          "end_line": 353,
           "label": "The connectors"
         },
         {
           "path": "kubernetes/applications/agentgateway/base/config/routes.values.yaml",
-          "line": 635,
-          "end_line": 638,
+          "line": 752,
+          "end_line": 755,
           "label": "az1003 only"
         }
       ],
@@ -159,13 +159,13 @@
         {
           "path": "kubernetes/applications/hermes/base/config/config.yaml",
           "line": 153,
-          "end_line": 176,
+          "end_line": 178,
           "label": "Tools per surface, hook"
         },
         {
           "path": "kubernetes/applications/hermes/base/config/config.yaml",
-          "line": 177,
-          "end_line": 225,
+          "line": 179,
+          "end_line": 241,
           "label": "MCP servers via the gateway"
         }
       ],
@@ -216,13 +216,13 @@
         {
           "path": "kubernetes/applications/agentgateway/base/config/routes.values.yaml",
           "line": 19,
-          "end_line": 92,
+          "end_line": 90,
           "label": "lares-read route"
         },
         {
           "path": "kubernetes/applications/agentgateway/base/config/routes.values.yaml",
-          "line": 557,
-          "end_line": 638,
+          "line": 676,
+          "end_line": 755,
           "label": "claude-ai-lares-read route"
         },
         {
@@ -284,13 +284,13 @@
         {
           "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
           "line": 53,
-          "end_line": 127,
+          "end_line": 125,
           "label": "The bridge's five tool servers"
         },
         {
           "path": "kubernetes/applications/lares-mcp-bridge/base/values.yaml",
           "line": 29,
-          "end_line": 82,
+          "end_line": 73,
           "label": "Roles, keys, trigger"
         }
       ],
@@ -317,8 +317,8 @@
         },
         {
           "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
-          "line": 129,
-          "end_line": 141,
+          "line": 162,
+          "end_line": 174,
           "label": "Tool server github"
         }
       ],
@@ -345,8 +345,8 @@
         },
         {
           "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
-          "line": 143,
-          "end_line": 170,
+          "line": 176,
+          "end_line": 203,
           "label": "Tool server grafana"
         }
       ],
@@ -373,8 +373,8 @@
         },
         {
           "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
-          "line": 187,
-          "end_line": 254,
+          "line": 220,
+          "end_line": 287,
           "label": "Tool servers unifi-*"
         }
       ],
@@ -395,8 +395,8 @@
       "sources": [
         {
           "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
-          "line": 172,
-          "end_line": 185,
+          "line": 205,
+          "end_line": 218,
           "label": "Tool server cloudflare"
         }
       ],
@@ -410,15 +410,49 @@
       ]
     },
     {
+      "id": "wiki",
+      "type": "backend",
+      "label": "Wiki.js",
+      "sublabel": "own MCP server, two users",
+      "sources": [
+        {
+          "path": "kubernetes/applications/lares-agent-trigger/base/config/use-cases.yaml",
+          "line": 127,
+          "end_line": 160,
+          "label": "Tool servers wiki and wiki-write"
+        },
+        {
+          "path": "kubernetes/applications/agentgateway/base/config/routes.values.yaml",
+          "line": 256,
+          "end_line": 323,
+          "label": "wiki route"
+        },
+        {
+          "path": "kubernetes/components/admission-controller/base/generatingpolicy-secrets.yaml",
+          "line": 69,
+          "end_line": 69,
+          "label": "Tokens cloned into agents"
+        }
+      ],
+      "pos": [
+        990,
+        680
+      ],
+      "size": [
+        190,
+        60
+      ]
+    },
+    {
       "id": "house",
       "type": "database",
       "label": "House data",
-      "sublabel": "TimescaleDB · NATS · Wiki.js · PBS · RustFS",
+      "sublabel": "TimescaleDB · NATS · PBS · RustFS",
       "sources": [
         {
           "path": "kubernetes/applications/lares-mcp-bridge/base/values.yaml",
           "line": 20,
-          "end_line": 76,
+          "end_line": 67,
           "label": "The bridge's sources"
         },
         {
@@ -574,10 +608,16 @@
       "label": "account token"
     },
     {
+      "id": "to-wiki",
+      "from": "gateway",
+      "to": "wiki",
+      "label": "reader · writer token"
+    },
+    {
       "id": "bridge-data",
       "from": "bridge",
       "to": "house",
-      "label": "reads; writes verdict + wiki"
+      "label": "reads; writes verdict"
     },
     {
       "id": "bridge-to-trigger",
@@ -623,7 +663,8 @@
         "Every tool call is asked of the policy gateway first: a read passes, any other tool needs its rule, no answer means refused",
         "GitHub: only the trigger as the Writer app, after a fixed check of every block",
         "Ledger agent_runs and agent_memory: only the trigger",
-        "Verdict and wiki page: the bridge with its own role, reachable only through the connector claude-ai-lares-write",
+        "Verdict: the bridge with its own role, reachable only through the connector claude-ai-lares-write",
+        "Wiki page: Wiki.js as its user lares-agent-writer, only the owner",
         "start_run: only the owner, in chat",
         "KNX write: every person, in Discord only, each call approved on a card before it reaches the bus"
       ]
@@ -632,9 +673,9 @@
       "dot": "amber",
       "title": "Who opens which route",
       "items": [
-        "Machine profile: lares-read, lares-memory, github",
+        "Machine profile: lares-read, lares-memory, wiki, github",
         "Owner: every route except lares-memory, plus a connector for every tool server but lares-knx-write",
-        "Other household members: lares-read and lares-knx-write"
+        "Other household members: lares-read, lares-knx-write and wiki"
       ]
     },
     {
