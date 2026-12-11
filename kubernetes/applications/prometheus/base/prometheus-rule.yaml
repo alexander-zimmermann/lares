@@ -1168,6 +1168,15 @@ spec:
             summary: "Agent chat of {{ or $labels.enduser_id \"the default profile\" }} failed ({{ $labels.error_type }})"
             description: "{{ $value | printf \"%.0f\" }} message(s) of {{ or $labels.enduser_id \"the default profile\" }} in the last hour got an error instead of an answer: the turn's last model call failed for good with Hermes' class {{ $labels.error_type }}, and no retry or fallback answered. Its row in agent_runs is failed and names the model source and the status it answered. auth, auth_permanent or model_entitlement: a login or key of that source is broken, renewed as the comment at its source in persons.yaml says; billing or rate_limit: its budget or window is spent; model_not_found: the source does not serve the declared model."
 
+        - alert: AgentWikiTokensExpiring
+          # Wiki.js issues a token for three years at most and exports no expiry: 30 days before 2029-12-11, when both run out
+          expr: vector(time()) > 1889049600
+          labels:
+            severity: warning
+          annotations:
+            summary: "The agents' Wiki.js tokens run out on 2029-12-11"
+            description: "The tokens of the wiki's users lares-agent-reader and lares-agent-writer, which the agent gateway attaches on the routes wiki and wiki-write, run out on 2029-12-11; from then on every wiki tool call of every agent and connector fails. Sign in to the wiki as each of the two users and issue a new token under Profile → Access Tokens (reader: pages read, MCP read-only; writer: pages read and write, MCP as granted), seal both into wiki-js-mcp-tokens (keys reader and writer) in the wiki-js app, and move the date in this rule to 30 days before the new expiry."
+
         - alert: AgentSkillPullRequestFailed
           # The counter appears with its first failure, which increase() misses
           expr: |
