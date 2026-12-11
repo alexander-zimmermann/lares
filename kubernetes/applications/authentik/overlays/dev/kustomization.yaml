@@ -80,7 +80,7 @@ replacements:
         fieldPaths:
           - spec.template.spec.containers.0.env.[name=AUTHENTIK_NODE_RED_REDIRECT_URI].value
 
-  - sourceValue: https://wiki.zimmermann.phd/login/b7746d63-71b4-47c1-bd32-903833a0a8ca/callback
+  - sourceValue: https://wiki.zimmermann.phd/_api/auth/4533a1a2-9048-44a4-b362-c28186d022a7/callback
     targets:
       - select:
           kind: Deployment
