@@ -106,10 +106,22 @@ patches:
         value:
           requests:
             cpu: 50m
-            memory: 192Mi
+            memory: 512Mi
           limits:
             cpu: 500m
-            memory: 512Mi
+            memory: 2Gi
+      # wait-for-db only waits for the database port
+      - op: test
+        path: /spec/template/spec/initContainers/0/name
+        value: wait-for-db
+      - op: add
+        path: /spec/template/spec/initContainers/0/resources
+        value:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            memory: 128Mi
 
   # PostgreSQL Cluster resources
   - target:

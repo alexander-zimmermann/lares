@@ -4,27 +4,32 @@ kind: Kustomization
 namespace: wiki-js
 resources:
   - ./namespace.yaml
+  - ./sealed-secret.yaml
   - ./database.yaml
   - ./certificate.yaml
+  - ./middleware.yaml
   - ./ingress-route.yaml
 
 helmCharts:
   - name: wiki
-    repo: https://charts.js.wiki
+    repo: oci://ghcr.io/requarks/charts
     releaseName: wiki-js
-    version: 3.0.0
+    version: 3.9.0
     valuesFile: values.yaml
     namespace: wiki-js
 
 patches:
-  # Add the Cilium BGP label to the Helm-generated Service (chart doesn't support custom service labels)
+  # Argo CD deletes and recreates the Deployment on a change instead of patching it
   - target:
-      kind: Service
+      kind: Deployment
       name: wiki-js
     patch: |-
-      - op: add
-        path: /metadata/labels/bgp.cilium.io~1advertise-service
-        value: default
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: wiki-js
+        annotations:
+          argocd.argoproj.io/sync-options: Force=true,Replace=true
 
 labels:
   - includeSelectors: false

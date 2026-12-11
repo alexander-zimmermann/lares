@@ -1,0 +1,12 @@
+# Puts back X-Forwarded-Proto, which chain-household-auth strips; Wiki.js builds its sign-in callback from it
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+
+metadata:
+  name: forwarded-https
+  namespace: wiki-js
+
+spec:
+  headers:
+    customRequestHeaders:
+      X-Forwarded-Proto: https
