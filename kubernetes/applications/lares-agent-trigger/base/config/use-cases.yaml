@@ -532,15 +532,17 @@ use_cases:
       kind: schedule
       cron: "0 5 * * 6"
     skill: lares-basalte-prose
-    tools: [lares-read]
-    output: [wiki_page]
+    tools: [lares-read, wiki-write]
+    output: [stored]
     budget:
       tool_calls: 60
       minutes: 15
       runs_per_day: 1
     language: de
     memory: false
-    dormant: Waits for its own spec and the trigger's Wiki.js key.
+    dormant: >-
+      Waits for its own spec and a deployed Hermes whose Jobs API takes
+      `enabled_toolsets` (#2610).
 
   - name: wiki-drift
     sentence: >-
@@ -550,15 +552,17 @@ use_cases:
       kind: schedule
       cron: "0 5 * * 0"
     skill: lares-wiki-drift
-    tools: [lares-read, github]
-    output: [wiki_page, github_pr]
+    tools: [lares-read, github, wiki-write]
+    output: [github_pr]
     budget:
       tool_calls: 60
       minutes: 15
       runs_per_day: 1
     language: de
     memory: false
-    dormant: Waits for its own spec and the trigger's Wiki.js key.
+    dormant: >-
+      Waits for its own spec and a deployed Hermes whose Jobs API takes
+      `enabled_toolsets` (#2610).
 
   - name: data-quality
     sentence: >-
@@ -586,15 +590,17 @@ use_cases:
       kind: schedule
       cron: "0 6 1 * *"
     skill: lares-maintenance-plan
-    tools: [lares-read]
-    output: [wiki_page]
+    tools: [lares-read, wiki-write]
+    output: [stored]
     budget:
       tool_calls: 60
       minutes: 15
       runs_per_day: 1
     language: de
     memory: false
-    dormant: Waits for its own spec and the trigger's Wiki.js key.
+    dormant: >-
+      Waits for its own spec and a deployed Hermes whose Jobs API takes
+      `enabled_toolsets` (#2610).
 
   - name: energy-report
     sentence: >-
