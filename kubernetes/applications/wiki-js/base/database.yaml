@@ -32,7 +32,7 @@ spec:
   nodeMaintenanceWindow:
     reusePVC: false
 
-  # Bootstrap from scratch
+  # Bootstrap from scratch: an empty database, in which Wiki.js creates its schema `wiki` and its extensions itself
   bootstrap:
     initdb:
       database: wiki
@@ -69,37 +69,6 @@ spec:
         barmanObjectName: wiki-js-backups
         serverName: PLACEHOLDER
         s3-force-path-style: "true"
-
----
-# Empty database for Wiki.js, which creates its schema `wiki` and its extensions there itself
-apiVersion: postgresql.cnpg.io/v1
-kind: Database
-
-metadata:
-  name: wiki
-  namespace: wiki-js
-
-spec:
-  cluster:
-    name: wiki-js-db
-  name: wiki
-  owner: wikijs
-
----
-# Drops the database of Wiki.js 2
-apiVersion: postgresql.cnpg.io/v1
-kind: Database
-
-metadata:
-  name: wikijs
-  namespace: wiki-js
-
-spec:
-  cluster:
-    name: wiki-js-db
-  name: wikijs
-  owner: wikijs
-  ensure: absent
 
 ---
 apiVersion: postgresql.cnpg.io/v1
