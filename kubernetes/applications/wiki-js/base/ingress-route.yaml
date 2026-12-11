@@ -41,6 +41,7 @@ spec:
       middlewares:
         - name: chain-household-auth
           namespace: ingress-controller
+        - name: forwarded-https
       services:
         - kind: Service
           name: wiki-js
