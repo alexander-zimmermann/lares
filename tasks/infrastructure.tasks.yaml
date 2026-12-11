@@ -69,3 +69,60 @@ tasks:
     deps: [init]
     cmds:
       - tofu output
+
+  sync-pbs-tokens:
+    desc: "seal the PBS tokens of the state into the apps that use them"
+    summary: |
+      Copies each PBS API token from the OpenTofu state into the local secret.yaml
+      of the app that uses it and seals that file. An app whose secret.yaml already
+      holds the token of the state is left alone.
+    cmds:
+      - task: sync-pbs-token
+        vars:
+          TOKEN_ID: "homepage@pbs!homepage"
+          APP: homepage
+          SECRET: homepage-secrets
+          KEY: HOMEPAGE_VAR_PBS_PASSWORD
+      - task: sync-pbs-token
+        vars:
+          TOKEN_ID: "metrics@pbs!metrics"
+          APP: pbs-exporter
+          SECRET: pbs-exporter-credentials
+          KEY: PBS_API_TOKEN
+      - task: sync-pbs-token
+        vars:
+          TOKEN_ID: "lares-mcp-bridge@pbs!lares-mcp-bridge"
+          APP: lares-mcp-bridge
+          SECRET: lares-mcp-bridge-pbs-token
+          KEY: token
+
+  sync-pbs-token:
+    internal: true
+    vars:
+      FILE: "{{.ROOT_DIR}}/kubernetes/applications/{{.APP}}/base/secret.yaml"
+      # Shell commands that print the token of the state and the one of the local file; Task prints what it runs, so no variable holds a token itself
+      STATE_TOKEN: tofu output -json pbs_token_value | ID='{{.TOKEN_ID}}' yq -p json -e '.[strenv(ID)] | select(length > 0)'
+      # The local file holds the token as stringData, or base64-encoded as data when task k8s:unseal wrote it
+      LOCAL_TOKEN: SECRET='{{.SECRET}}' KEY='{{.KEY}}' yq -e 'select(.metadata.name == strenv(SECRET)) | .stringData[strenv(KEY)] // (.data[strenv(KEY)] | select(. != null) | @base64d) | select(length > 0)' '{{.FILE}}'
+    requires:
+      vars: [TOKEN_ID, APP, SECRET, KEY]
+    preconditions:
+      - sh: command -v tofu
+        msg: "OpenTofu (tofu) is not installed"
+      - sh: command -v yq
+        msg: "yq is not installed"
+      - sh: "{{.STATE_TOKEN}} > /dev/null"
+        msg: "the OpenTofu state holds no token for '{{.TOKEN_ID}}'"
+      - sh: "{{.LOCAL_TOKEN}} > /dev/null"
+        msg: "'{{.FILE}}' is missing or has no key '{{.KEY}}' in '{{.SECRET}}'; restore it with task k8s:unseal"
+    status:
+      - test "$({{.STATE_TOKEN}})" = "$({{.LOCAL_TOKEN}})"
+    cmds:
+      - |
+        write() {
+          TOKEN="$1" SECRET='{{.SECRET}}' KEY='{{.KEY}}' yq -i '(select(.metadata.name == strenv(SECRET))) |= (.stringData[strenv(KEY)] = strenv(TOKEN) | del(.data[strenv(KEY)]) | del(.data | select(length == 0)))' '{{.FILE}}'
+        }
+        previous="$({{.LOCAL_TOKEN}})"
+        write "$({{.STATE_TOKEN}})"
+        # a failed seal puts the previous token back, so the next run does not skip this app
+        task --dir '{{.ROOT_DIR}}' k8s:seal -- '{{.FILE}}' || { write "$previous"; exit 1; }
