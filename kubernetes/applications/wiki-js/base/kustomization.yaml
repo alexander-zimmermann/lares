@@ -18,19 +18,6 @@ helmCharts:
     valuesFile: values.yaml
     namespace: wiki-js
 
-patches:
-  # Argo CD deletes and recreates the Deployment on a change instead of patching it
-  - target:
-      kind: Deployment
-      name: wiki-js
-    patch: |-
-      apiVersion: apps/v1
-      kind: Deployment
-      metadata:
-        name: wiki-js
-        annotations:
-          argocd.argoproj.io/sync-options: Force=true,Replace=true
-
 labels:
   - includeSelectors: false
     pairs:
