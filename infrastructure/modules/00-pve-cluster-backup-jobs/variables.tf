@@ -115,20 +115,6 @@ variable "max_workers" {
   default     = null
 }
 
-variable "ionice" {
-  description = <<EOT
-    I/O priority (0-8) for the backup; in snapshot mode this applies to the
-    compressor. 8 runs it in the idle I/O class. Null leaves the Proxmox default.
-  EOT
-  type        = number
-  default     = null
-
-  validation {
-    condition     = var.ionice == null ? true : (var.ionice >= 0 && var.ionice <= 8)
-    error_message = "ionice must be between 0 and 8."
-  }
-}
-
 variable "bwlimit" {
   description = "Backup I/O bandwidth limit in KiB/s. Null leaves it unlimited (Proxmox default)."
   type        = number

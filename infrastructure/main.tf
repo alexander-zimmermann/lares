@@ -107,7 +107,6 @@ module "pve_cluster_backup_jobs" {
   ## Host CPU/IO throttling (optional)
   zstd        = try(each.value.zstd, null)
   max_workers = try(each.value.max_workers, null)
-  ionice      = try(each.value.ionice, null)
   bwlimit     = try(each.value.bwlimit, null)
 }
 
