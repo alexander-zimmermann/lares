@@ -20,9 +20,23 @@ jobs:
   changes:
     name: "Plan: Diff Stages"
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: write
     outputs:
       k8s: ${{ steps.filter.outputs.k8s }}
     steps:
+      # A job waiting on needs has no check yet; without this status Renovate could merge between two jobs of this run.
+      - name: Hold Renovate Approval
+        if: github.event.pull_request.user.login == 'lares-renovate-bot[bot]'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: >-
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" --silent
+          -f state=pending -f context="Renovate Approval" -f description="Waiting for the Renovate review"
+
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4
         id: filter
         with:
@@ -156,6 +170,8 @@ jobs:
       MAX_TURNS: 25
     outputs:
       ready: ${{ steps.result.outputs.ready }}
+      # Renovate Approval passes APPROVED and NOT_DUE (a PR the review skips); COMMENT, REQUEST_CHANGES and none hold it back.
+      state: ${{ steps.result.outputs.state || steps.context.outputs.state }}
     steps:
       - name: Checkout PR branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -172,6 +188,8 @@ jobs:
 
       - name: Gather PR context
         id: context
+        # pipefail: a failed comment lookup must fail the step, not start a second review.
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.number }}
@@ -183,20 +201,25 @@ jobs:
           pr=$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json title,labels,body,files)
           if jq -e '[.labels[].name] | any(. == "type/digest" or . == "renovate/grafana-dashboard")' <<< "$pr" > /dev/null; then
             echo "::notice::Digest or dashboard update, no review."
+            echo "state=NOT_DUE" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           # The path filter also lets through bumps of the pins in this workflow file.
           if ! jq -e 'any(.files[].path; startswith("kubernetes/") or startswith("infrastructure/") or startswith("cluster/"))' <<< "$pr" > /dev/null; then
             echo "::notice::No change under kubernetes/, infrastructure/ or cluster/, no review."
+            echo "state=NOT_DUE" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           title=$(jq -r .title <<< "$pr")
           # The title carries old → new, so a rebase keeps the marker and a new version changes it.
           export MARKER="<!-- renovate-review: $title -->"
+          # A review without a state line counts as none.
           reviewed=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
-            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith(env.MARKER + "\n"))) | .id')
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith(env.MARKER + "\n")))
+              | (.body | capture("<!-- renovate-review-state: (?<v>[A-Z_]+) -->") | .v) // "none"' | tail -n 1)
           if [ -n "$reviewed" ]; then
-            echo "::notice::This version already has a review."
+            echo "::notice::This version already has a review ($reviewed)."
+            echo "state=$reviewed" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           {
@@ -257,23 +280,28 @@ jobs:
         run: |
           verdict=none
           [ -f verdict.txt ] && verdict=$(tr -d '[:space:]' < verdict.txt)
+          state=none
           case "$verdict" in
             APPROVED | COMMENT | REQUEST_CHANGES)
               if [ -s review.md ]; then
                 # Redirect links keep the review out of the upstream issue timelines.
+                # The state line lets the run after a rebase reuse this review for Renovate Approval.
                 {
                   echo "$MARKER"
+                  echo "<!-- renovate-review-state: $verdict -->"
                   echo "## Claude Review"
                   echo
                   sed 's#https://github\.com/#https://redirect.github.com/#g' review.md
                 } > comment.md
                 echo "ready=true" >> "$GITHUB_OUTPUT"
+                state=$verdict
               else
                 echo "::warning::review.md is missing, nothing to post."
               fi
               ;;
             *) echo "::warning::verdict.txt is missing or invalid ('$verdict'), nothing to post." ;;
           esac
+          echo "state=$state" >> "$GITHUB_OUTPUT"
           result='{}'
           if [ -f "$EXECUTION_FILE" ]; then
             result=$(jq -c 'map(select(.type == "result")) | last // {}' "$EXECUTION_FILE")
@@ -321,3 +349,27 @@ jobs:
         with:
           header: renovate-review
           path: comment.md
+
+  renovate-approval:
+    name: Report Renovate Approval
+    needs: renovate-review
+    # Renovate auto-merges only when every check and status is green, so this status holds back what the review does not approve.
+    if: ${{ !cancelled() && github.event.pull_request.user.login == 'lares-renovate-bot[bot]' }}
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+    steps:
+      - name: Set Renovate Approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          STATE: ${{ needs.renovate-review.outputs.state }}
+        run: |
+          case "$STATE" in
+            APPROVED) state=success description="The Renovate review approves this version." ;;
+            NOT_DUE) state=success description="This update gets no Renovate review." ;;
+            *) state=failure description="No approving Renovate review (${STATE:-no review}). Read it and merge by hand." ;;
+          esac
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" --silent \
+            -f state="$state" -f context="Renovate Approval" -f description="$description"
+          echo "$description"
