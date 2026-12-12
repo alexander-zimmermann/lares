@@ -24,7 +24,6 @@ resource "proxmox_backup_job" "this" {
 
   ## Host CPU/IO throttling — null keeps the Proxmox defaults
   zstd    = var.zstd
-  ionice  = var.ionice
   bwlimit = var.bwlimit
 
   performance = var.max_workers == null ? null : {

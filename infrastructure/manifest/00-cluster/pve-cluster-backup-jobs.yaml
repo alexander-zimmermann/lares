@@ -4,9 +4,9 @@ pve_cluster_backup_jobs:
     storage: pbs-primary
     mode: snapshot
     compress: zstd
-    # Throttle host CPU/IO so the vzdump doesn't starve etcd on the shared node
+    # Throttle the vzdump: it reads and writes the NVMe that holds etcd (#3349)
     zstd: 1
     max_workers: 2
-    ionice: 8
+    bwlimit: 102400 # KiB/s = 100 MiB/s
     vmids:
       - 1100 # windows_01
