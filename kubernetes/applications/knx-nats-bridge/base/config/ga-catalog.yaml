@@ -23799,6 +23799,72 @@
   - Erdgeschoss (EG)
   - Esszimmer (E5)
   writable: false
+8/2/144:
+  dpt: '9.001'
+  function: Sensorik
+  name: Sensorik.EG.Esszimmer.Funksensor.Temperatur
+  room: Esszimmer (E5)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Erdgeschoss (EG)
+  - Esszimmer (E5)
+  writable: false
+8/2/145:
+  dpt: '9.007'
+  function: Sensorik
+  name: Sensorik.EG.Esszimmer.Funksensor.Luftfeuchtigkeit
+  room: Esszimmer (E5)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Erdgeschoss (EG)
+  - Esszimmer (E5)
+  writable: false
+8/2/146:
+  dpt: '9.006'
+  function: Sensorik
+  name: Sensorik.EG.Esszimmer.Funksensor.Luftdruck
+  room: Esszimmer (E5)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Erdgeschoss (EG)
+  - Esszimmer (E5)
+  writable: false
+8/2/147:
+  dpt: '9.020'
+  function: Sensorik
+  name: Sensorik.EG.Esszimmer.Funksensor.Batteriespannung
+  room: Esszimmer (E5)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Erdgeschoss (EG)
+  - Esszimmer (E5)
+  writable: false
+8/2/148:
+  dpt: '5.010'
+  function: Sensorik
+  name: Sensorik.EG.Esszimmer.Funksensor.Bewegungszähler
+  room: Esszimmer (E5)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Erdgeschoss (EG)
+  - Esszimmer (E5)
+  writable: false
+8/2/149:
+  dpt: '6.010'
+  function: Sensorik
+  name: Sensorik.EG.Esszimmer.Funksensor.Signalstärke
+  room: Esszimmer (E5)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Erdgeschoss (EG)
+  - Esszimmer (E5)
+  writable: false
 8/2/151:
   dpt: '9.001'
   function: Sensorik
@@ -23924,6 +23990,72 @@
   dpt: '1.005'
   function: Sensorik
   name: Sensorik.EG.Küche.Sensor.CO2-Alarm-3
+  room: Küche (E6)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Erdgeschoss (EG)
+  - Küche (E6)
+  writable: false
+8/2/174:
+  dpt: '9.001'
+  function: Sensorik
+  name: Sensorik.EG.Küche.Funksensor.Temperatur
+  room: Küche (E6)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Erdgeschoss (EG)
+  - Küche (E6)
+  writable: false
+8/2/175:
+  dpt: '9.007'
+  function: Sensorik
+  name: Sensorik.EG.Küche.Funksensor.Luftfeuchtigkeit
+  room: Küche (E6)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Erdgeschoss (EG)
+  - Küche (E6)
+  writable: false
+8/2/176:
+  dpt: '9.006'
+  function: Sensorik
+  name: Sensorik.EG.Küche.Funksensor.Luftdruck
+  room: Küche (E6)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Erdgeschoss (EG)
+  - Küche (E6)
+  writable: false
+8/2/177:
+  dpt: '9.020'
+  function: Sensorik
+  name: Sensorik.EG.Küche.Funksensor.Batteriespannung
+  room: Küche (E6)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Erdgeschoss (EG)
+  - Küche (E6)
+  writable: false
+8/2/178:
+  dpt: '5.010'
+  function: Sensorik
+  name: Sensorik.EG.Küche.Funksensor.Bewegungszähler
+  room: Küche (E6)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Erdgeschoss (EG)
+  - Küche (E6)
+  writable: false
+8/2/179:
+  dpt: '6.010'
+  function: Sensorik
+  name: Sensorik.EG.Küche.Funksensor.Signalstärke
   room: Küche (E6)
   space_path:
   - Anwesen
@@ -24250,6 +24382,72 @@
   - Erdgeschoss (EG)
   - Büro (E3)
   writable: true
+8/2/84:
+  dpt: '9.001'
+  function: Sensorik
+  name: Sensorik.EG.Büro.Funksensor.Temperatur
+  room: Büro (E3)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Erdgeschoss (EG)
+  - Büro (E3)
+  writable: false
+8/2/85:
+  dpt: '9.007'
+  function: Sensorik
+  name: Sensorik.EG.Büro.Funksensor.Luftfeuchtigkeit
+  room: Büro (E3)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Erdgeschoss (EG)
+  - Büro (E3)
+  writable: false
+8/2/86:
+  dpt: '9.006'
+  function: Sensorik
+  name: Sensorik.EG.Büro.Funksensor.Luftdruck
+  room: Büro (E3)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Erdgeschoss (EG)
+  - Büro (E3)
+  writable: false
+8/2/87:
+  dpt: '9.020'
+  function: Sensorik
+  name: Sensorik.EG.Büro.Funksensor.Batteriespannung
+  room: Büro (E3)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Erdgeschoss (EG)
+  - Büro (E3)
+  writable: false
+8/2/88:
+  dpt: '5.010'
+  function: Sensorik
+  name: Sensorik.EG.Büro.Funksensor.Bewegungszähler
+  room: Büro (E3)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Erdgeschoss (EG)
+  - Büro (E3)
+  writable: false
+8/2/89:
+  dpt: '6.010'
+  function: Sensorik
+  name: Sensorik.EG.Büro.Funksensor.Signalstärke
+  room: Büro (E3)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Erdgeschoss (EG)
+  - Büro (E3)
+  writable: false
 8/2/91:
   dpt: '9.001'
   function: Sensorik
@@ -24899,6 +25097,72 @@
   - Obergeschoss (OG)
   - Badezimmer Eltern (O8)
   writable: false
+8/3/234:
+  dpt: '9.001'
+  function: Sensorik
+  name: Sensorik.OG.Badezimmer-Eltern.Funksensor.Temperatur
+  room: Badezimmer Eltern (O8)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Obergeschoss (OG)
+  - Badezimmer Eltern (O8)
+  writable: false
+8/3/235:
+  dpt: '9.007'
+  function: Sensorik
+  name: Sensorik.OG.Badezimmer-Eltern.Funksensor.Luftfeuchtigkeit
+  room: Badezimmer Eltern (O8)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Obergeschoss (OG)
+  - Badezimmer Eltern (O8)
+  writable: false
+8/3/236:
+  dpt: '9.006'
+  function: Sensorik
+  name: Sensorik.OG.Badezimmer-Eltern.Funksensor.Luftdruck
+  room: Badezimmer Eltern (O8)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Obergeschoss (OG)
+  - Badezimmer Eltern (O8)
+  writable: false
+8/3/237:
+  dpt: '9.020'
+  function: Sensorik
+  name: Sensorik.OG.Badezimmer-Eltern.Funksensor.Batteriespannung
+  room: Badezimmer Eltern (O8)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Obergeschoss (OG)
+  - Badezimmer Eltern (O8)
+  writable: false
+8/3/238:
+  dpt: '5.010'
+  function: Sensorik
+  name: Sensorik.OG.Badezimmer-Eltern.Funksensor.Bewegungszähler
+  room: Badezimmer Eltern (O8)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Obergeschoss (OG)
+  - Badezimmer Eltern (O8)
+  writable: false
+8/3/239:
+  dpt: '6.010'
+  function: Sensorik
+  name: Sensorik.OG.Badezimmer-Eltern.Funksensor.Signalstärke
+  room: Badezimmer Eltern (O8)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Obergeschoss (OG)
+  - Badezimmer Eltern (O8)
+  writable: false
 8/3/31:
   dpt: '9.001'
   function: Sensorik
@@ -25189,6 +25453,72 @@
   dpt: '9.001'
   function: Sensorik
   name: Sensorik.OG.Badezimmer-Kinder.BWM.Temperatur
+  room: Badezimmer Kinder (O3)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Obergeschoss (OG)
+  - Badezimmer Kinder (O3)
+  writable: false
+8/3/84:
+  dpt: '9.001'
+  function: Sensorik
+  name: Sensorik.OG.Badezimmer-Kinder.Funksensor.Temperatur
+  room: Badezimmer Kinder (O3)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Obergeschoss (OG)
+  - Badezimmer Kinder (O3)
+  writable: false
+8/3/85:
+  dpt: '9.007'
+  function: Sensorik
+  name: Sensorik.OG.Badezimmer-Kinder.Funksensor.Luftfeuchtigkeit
+  room: Badezimmer Kinder (O3)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Obergeschoss (OG)
+  - Badezimmer Kinder (O3)
+  writable: false
+8/3/86:
+  dpt: '9.006'
+  function: Sensorik
+  name: Sensorik.OG.Badezimmer-Kinder.Funksensor.Luftdruck
+  room: Badezimmer Kinder (O3)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Obergeschoss (OG)
+  - Badezimmer Kinder (O3)
+  writable: false
+8/3/87:
+  dpt: '9.020'
+  function: Sensorik
+  name: Sensorik.OG.Badezimmer-Kinder.Funksensor.Batteriespannung
+  room: Badezimmer Kinder (O3)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Obergeschoss (OG)
+  - Badezimmer Kinder (O3)
+  writable: false
+8/3/88:
+  dpt: '5.010'
+  function: Sensorik
+  name: Sensorik.OG.Badezimmer-Kinder.Funksensor.Bewegungszähler
+  room: Badezimmer Kinder (O3)
+  space_path:
+  - Anwesen
+  - Gebäude
+  - Obergeschoss (OG)
+  - Badezimmer Kinder (O3)
+  writable: false
+8/3/89:
+  dpt: '6.010'
+  function: Sensorik
+  name: Sensorik.OG.Badezimmer-Kinder.Funksensor.Signalstärke
   room: Badezimmer Kinder (O3)
   space_path:
   - Anwesen
