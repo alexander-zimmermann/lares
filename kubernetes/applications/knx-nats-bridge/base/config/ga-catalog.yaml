@@ -23809,7 +23809,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Esszimmer (E5)
-  writable: false
+  writable: true
 8/2/145:
   dpt: '9.007'
   function: Sensorik
@@ -24381,7 +24381,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Büro (E3)
-  writable: true
+  writable: false
 8/2/84:
   dpt: '9.001'
   function: Sensorik
@@ -24392,7 +24392,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Büro (E3)
-  writable: false
+  writable: true
 8/2/85:
   dpt: '9.007'
   function: Sensorik
@@ -25085,7 +25085,7 @@
   - Gebäude
   - Obergeschoss (OG)
   - Badezimmer Eltern (O8)
-  writable: true
+  writable: false
 8/3/231:
   dpt: '9.001'
   function: Sensorik
@@ -25107,7 +25107,7 @@
   - Gebäude
   - Obergeschoss (OG)
   - Badezimmer Eltern (O8)
-  writable: false
+  writable: true
 8/3/235:
   dpt: '9.007'
   function: Sensorik
@@ -25448,7 +25448,7 @@
   - Gebäude
   - Obergeschoss (OG)
   - Badezimmer Kinder (O3)
-  writable: true
+  writable: false
 8/3/81:
   dpt: '9.001'
   function: Sensorik
@@ -25470,7 +25470,7 @@
   - Gebäude
   - Obergeschoss (OG)
   - Badezimmer Kinder (O3)
-  writable: false
+  writable: true
 8/3/85:
   dpt: '9.007'
   function: Sensorik
