@@ -6,7 +6,7 @@ deployment:
   replicas: 1
   image:
     repository: ghcr.io/deroetzi/solaredge2mqtt
-    tag: 3.2.0
+    tag: 4.0.0
     pullPolicy: IfNotPresent
 
   # No API access required.

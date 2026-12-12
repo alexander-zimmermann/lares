@@ -42,8 +42,8 @@ pipeline:
           "consumer_used_battery_production": $evt.consumer.used_battery_production.or(null),
           "consumer_used_pv_production":      $evt.consumer.used_pv_production.or(null),
           "consumer_used_production":         $evt.consumer.used_production.or(null),
-          "inverter_battery_production":      $evt.inverter.battery_production.or(null),
-          "inverter_pv_production":           $evt.inverter.pv_production.or(null),
+          "inverter_battery_ac_output":       $evt.inverter.battery_ac_output.or(null),
+          "inverter_pv_ac_output":            $evt.inverter.pv_ac_output.or(null),
           "inverter_consumption":             $evt.inverter.consumption.or(null),
           "inverter_production":              $evt.inverter.production.or(null),
           "raw":                              $evt,
@@ -70,7 +70,7 @@ output:
               battery_power,
               consumer_inverter,
               consumer_used_battery_production, consumer_used_pv_production, consumer_used_production,
-              inverter_battery_production, inverter_pv_production,
+              inverter_battery_ac_output, inverter_pv_ac_output,
               inverter_consumption, inverter_production
             )
             VALUES (
@@ -107,8 +107,8 @@ output:
               this.consumer_used_battery_production,
               this.consumer_used_pv_production,
               this.consumer_used_production,
-              this.inverter_battery_production,
-              this.inverter_pv_production,
+              this.inverter_battery_ac_output,
+              this.inverter_pv_ac_output,
               this.inverter_consumption,
               this.inverter_production,
             ]

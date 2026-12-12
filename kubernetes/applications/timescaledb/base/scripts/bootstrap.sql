@@ -112,8 +112,8 @@ CREATE TABLE solaredge_powerflow (
     consumer_used_battery_production DOUBLE PRECISION,
     consumer_used_pv_production      DOUBLE PRECISION,
     consumer_used_production         DOUBLE PRECISION,
-    inverter_battery_production      DOUBLE PRECISION,
-    inverter_pv_production           DOUBLE PRECISION,
+    inverter_battery_ac_output       DOUBLE PRECISION,
+    inverter_pv_ac_output            DOUBLE PRECISION,
     inverter_consumption             DOUBLE PRECISION,
     inverter_production              DOUBLE PRECISION,
     PRIMARY KEY (time, inverter_id)
