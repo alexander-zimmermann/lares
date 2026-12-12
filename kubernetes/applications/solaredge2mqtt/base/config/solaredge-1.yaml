@@ -43,3 +43,5 @@ storage:
 
 forecast:
   enable: true
+  # The /app/cache default needs /.dockerenv, which containerd does not create
+  cachingdir: /app/cache
