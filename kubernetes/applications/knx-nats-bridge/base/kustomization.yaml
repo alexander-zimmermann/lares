@@ -36,6 +36,7 @@ configMapGenerator:
       - ga-mappings/infra.yaml
       - ga-mappings/midea.yaml
       - ga-mappings/miele.yaml
+      - ga-mappings/ruuvi.yaml
       - ga-mappings/solaredge.yaml
       - ga-mappings/unifi.yaml
       - ga-mappings/warp.yaml
