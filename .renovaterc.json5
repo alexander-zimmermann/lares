@@ -33,7 +33,33 @@
   "pre-commit": {
     "enabled": true
   },
+  // Renovate merges once every check and status is green, Renovate Approval included; GitHub would merge on the Quality Gate alone.
+  "platformAutomerge": false,
   "packageRules": [
+    {
+      "description": "Auto-merge minor and patch updates under kubernetes/ once the Renovate review approves them (Renovate Approval)",
+      "matchFileNames": ["kubernetes/**"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true
+    },
+    {
+      "description": "High-blast-radius components are merged by hand, also when the review approves: there is no dev cluster",
+      "matchPackageNames": [
+        "/cilium/",
+        "/traefik/",
+        "/longhorn/",
+        "/cloudnative-pg/",
+        "/cnpg-postgres-timescaledb/",
+        "/kyverno/",
+        "/cert-manager/",
+        "/sealed-secrets/",
+        "/argo-cd/",
+        "/^nats$/",
+        "/^nack$/",
+        "/rustfs/"
+      ],
+      "automerge": false
+    },
     {
       // Hermes churns weekly, its config schema with it; every bump is reviewed against the generated config.
       // Tags are the Hermes release plus a build count for our patch set, e.g. v0.22.6-lares.2.
