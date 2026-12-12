@@ -4,6 +4,9 @@ deployment:
   podLabels:
     lares.egress-iot: "true"
   replicas: 1
+  # The ReadWriteOnce volume holds one pod at a time
+  strategy:
+    type: Recreate
   image:
     repository: ghcr.io/deroetzi/solaredge2mqtt
     tag: 4.0.0
@@ -25,9 +28,6 @@ deployment:
     secrets-volume:
       secret:
         secretName: solaredge2mqtt-credentials
-    # Writable cache directory required by the application.
-    cache-volume:
-      emptyDir: {}
 
   volumeMounts:
     config-volume:
@@ -38,8 +38,6 @@ deployment:
       mountPath: /app/config/secrets.yml
       subPath: secrets.yml
       readOnly: true
-    cache-volume:
-      mountPath: /app/cache
 
   # Image entrypoint runs as root, chown's /app/cache, then `su`'s to the solaredge2mqtt
   # user (UID 1000). The chart's runAsNonRoot default would block kubelet startup —
@@ -47,6 +45,15 @@ deployment:
   containerSecurityContext:
     runAsNonRoot: false
     readOnlyRootFilesystem: false
+
+# History (SQLite) and the forecast model live in /app/cache; the volume is named <instance>-data
+persistence:
+  enabled: true
+  mountPVC: true
+  mountPath: /app/cache
+  accessMode: ReadWriteOnce
+  storageClass: longhorn-backup
+  storageSize: PLACEHOLDER
 
 # No Service / no Probes — solaredge2mqtt is an outbound-only MQTT publisher.
 service:

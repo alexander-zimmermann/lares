@@ -1,0 +1,80 @@
+# solaredge2mqtt's own PV forecast -> TimescaleDB + parquet cold archive.
+#
+#   *.forecast -> solaredge_forecast, one row per forecast hour of each publish
+input:
+  nats_jetstream:
+    urls: ["nats://nats.nats.svc:4222"]
+    auth:
+      user: redpanda-connect
+      password: ${NATS_PASSWORD}
+    stream: SOLAREDGE
+    subject: "*.forecast"
+    durable: redpanda-connect-solaredge-forecast
+    deliver: all
+    ack_wait: 20m
+    max_ack_pending: 5000
+    # Join the trace carried in the NATS headers
+    extract_tracing_map: root = @
+
+pipeline:
+  processors:
+    - mapping: |
+        let evt = this
+        # Subject is "solaredge-N.forecast"; pull N for inverter_id.
+        let subj = meta("nats_subject")
+        let inv_id = $subj.split(".").index(0).split("-").index(1).number()
+        root = {
+          "time":          $evt.timestamp,
+          "inverter_id":   $inv_id,
+          "energy_period": $evt.energy_period,
+          "raw":           $evt,
+        }
+
+output:
+  broker:
+    pattern: fan_out
+    outputs:
+      - sql_raw:
+          driver: pgx
+          max_in_flight: 16
+          dsn: postgres://${PGUSER}:${PGPASSWORD}@timescaledb-db-pooler.timescaledb.svc.cluster.local:5432/homelab?sslmode=disable
+          init_statement: |
+            SET timezone = 'UTC';
+          # energy_period maps the start of each hour to its expected Wh
+          query: |
+            INSERT INTO solaredge_forecast (time, inverter_id, forecast_for, energy_wh)
+            SELECT $1::timestamptz, $2::smallint, period.key::timestamptz, period.value::integer
+            FROM jsonb_each_text($3::jsonb) AS period
+            ON CONFLICT (time, inverter_id, forecast_for) DO NOTHING
+          args_mapping: |
+            root = [
+              this.time,
+              this.inverter_id,
+              this.energy_period.format_json(),
+            ]
+      - aws_s3:
+          bucket: nats-archive
+          object_canned_acl: private
+          region: us-east-1
+          endpoint: http://rustfs-svc.rustfs.svc.cluster.local:9000
+          force_path_style_urls: true
+          credentials:
+            id: ${RUSTFS_ACCESS_KEY}
+            secret: ${RUSTFS_SECRET_KEY}
+          path: solaredge_forecast/${!now().ts_format("2006/01/02/15")}/${!uuid_v4()}.parquet
+          batching:
+            count: 2000
+            period: 15m
+            processors:
+              - mapping: |
+                  root = {
+                    "time":    this.time,
+                    "subject": meta("nats_subject"),
+                    "payload": this.raw.format_json(),
+                  }
+              - parquet_encode:
+                  default_compression: zstd
+                  schema:
+                    - { name: time,    type: UTF8 }
+                    - { name: subject, type: UTF8 }
+                    - { name: payload, type: UTF8 }
