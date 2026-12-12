@@ -175,6 +175,28 @@ SELECT time_bucket('1 hour', time) AS bucket, inverter_id,
 FROM solaredge_battery GROUP BY bucket, inverter_id WITH NO DATA;
 
 -- =========================================================
+-- SolarEdge Forecast (solaredge-{1,2}.forecast)
+-- solaredge2mqtt's own PV forecast: each publish (every 10 min) carries the
+-- expected energy of every hour of today and tomorrow. Every publish is kept,
+-- one row per hour, so a comparison chooses its own lead time. 90 days, as
+-- mcp_forecasts keeps Forecast.Solar.
+-- =========================================================
+CREATE TABLE solaredge_forecast (
+    time          TIMESTAMPTZ NOT NULL,
+    inverter_id   SMALLINT    NOT NULL,
+    forecast_for  TIMESTAMPTZ NOT NULL,
+    energy_wh     INTEGER     NOT NULL,
+    PRIMARY KEY (time, inverter_id, forecast_for)
+);
+SELECT create_hypertable('solaredge_forecast', 'time', chunk_time_interval => INTERVAL '7 days');
+CREATE INDEX ON solaredge_forecast (inverter_id, forecast_for, time DESC);
+ALTER TABLE solaredge_forecast SET (timescaledb.compress,
+    timescaledb.compress_segmentby = 'inverter_id',
+    timescaledb.compress_orderby = 'time DESC, forecast_for');
+SELECT add_compression_policy('solaredge_forecast', INTERVAL '7 days');
+SELECT add_retention_policy('solaredge_forecast', INTERVAL '90 days');
+
+-- =========================================================
 -- EMS-ESP (6 topics: boiler_data, boiler_data_dhw, thermostat_data,
 -- thermostat_data_hc1, thermostat_data_dhw, mixer_data_hc1)
 -- Typed columns = the fields dashboards and queries read; the full payload lives in the parquet archive.

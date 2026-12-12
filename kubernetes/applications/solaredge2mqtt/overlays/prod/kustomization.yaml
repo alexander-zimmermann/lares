@@ -4,6 +4,21 @@ kind: Kustomization
 resources:
   - ../../base
 
+replacements:
+  # Inject PVC storage size for the history and the forecast model
+  - sourceValue: 1Gi
+    targets:
+      - select:
+          kind: PersistentVolumeClaim
+          name: solaredge2mqtt-1-data
+        fieldPaths:
+          - spec.resources.requests.storage
+      - select:
+          kind: PersistentVolumeClaim
+          name: solaredge2mqtt-2-data
+        fieldPaths:
+          - spec.resources.requests.storage
+
 patches:
   - target:
       kind: Deployment
@@ -20,7 +35,7 @@ patches:
             memory: 128Mi
           limits:
             cpu: 200m
-            memory: 256Mi
+            memory: 512Mi
 
   - target:
       kind: Deployment
@@ -37,4 +52,4 @@ patches:
             memory: 128Mi
           limits:
             cpu: 200m
-            memory: 256Mi
+            memory: 512Mi

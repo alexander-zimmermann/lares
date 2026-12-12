@@ -32,6 +32,14 @@ powerflow:
 energy:
   retain: false
 
-# History lives in TimescaleDB; the local SQLite file would only grow in the ephemeral container layer.
+# Same site as lares-diagnostics-engine's site.yaml; starts the weather service (Open-Meteo)
+location:
+  latitude: 50.62598
+  longitude: 6.02435
+
+# The forecast trains on this history; /app/cache is the instance's volume
 storage:
-  enable: false
+  path: /app/cache/solaredge2mqtt.db
+
+forecast:
+  enable: true
