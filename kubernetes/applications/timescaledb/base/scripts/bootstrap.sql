@@ -197,6 +197,34 @@ SELECT add_compression_policy('solaredge_forecast', INTERVAL '7 days');
 SELECT add_retention_policy('solaredge_forecast', INTERVAL '90 days');
 
 -- =========================================================
+-- SolarEdge Module (solaredge-1.monitoring.module.<serial>)
+-- The portal path: solaredge2mqtt's monitoring service reads every
+-- module's energy so far today (Wh) off the SolarEdge portal every
+-- 15 minutes. `inverter_serial` is in the portal's form, the one
+-- site.yaml ties a plane to.
+-- =========================================================
+CREATE TABLE solaredge_module (
+    time             TIMESTAMPTZ      NOT NULL,
+    serial           TEXT             NOT NULL,
+    name             TEXT,
+    inverter_serial  TEXT,
+    string           TEXT,
+    energy_wh        DOUBLE PRECISION,
+    PRIMARY KEY (time, serial)
+);
+SELECT create_hypertable('solaredge_module', 'time', chunk_time_interval => INTERVAL '1 day');
+CREATE INDEX ON solaredge_module (serial, time DESC);
+
+CREATE MATERIALIZED VIEW solaredge_module_1h
+WITH (timescaledb.continuous, timescaledb.materialized_only = true) AS
+SELECT time_bucket('1 hour', time) AS bucket, serial,
+       max(energy_wh) AS energy_wh_max,
+       last(inverter_serial, time) AS inverter_serial_last,
+       last(name, time) AS name_last,
+       count(*) AS sample_count
+FROM solaredge_module GROUP BY bucket, serial WITH NO DATA;
+
+-- =========================================================
 -- EMS-ESP (6 topics: boiler_data, boiler_data_dhw, thermostat_data,
 -- thermostat_data_hc1, thermostat_data_dhw, mixer_data_hc1)
 -- Typed columns = the fields dashboards and queries read; the full payload lives in the parquet archive.
@@ -623,6 +651,9 @@ SELECT add_continuous_aggregate_policy('solaredge_powerflow_1h',
 SELECT add_continuous_aggregate_policy('solaredge_battery_1h',
     start_offset => INTERVAL '2 days', end_offset => INTERVAL '1 hour',
     schedule_interval => INTERVAL '1 hour');
+SELECT add_continuous_aggregate_policy('solaredge_module_1h',
+    start_offset => INTERVAL '2 days', end_offset => INTERVAL '1 hour',
+    schedule_interval => INTERVAL '1 hour');
 SELECT add_continuous_aggregate_policy('ems_esp_boiler_1h',
     start_offset => INTERVAL '2 days', end_offset => INTERVAL '1 hour',
     schedule_interval => INTERVAL '1 hour');
@@ -664,6 +695,9 @@ ALTER TABLE solaredge_powerflow SET (timescaledb.compress,
     timescaledb.compress_orderby = 'time DESC');
 ALTER TABLE solaredge_battery SET (timescaledb.compress,
     timescaledb.compress_segmentby = 'inverter_id',
+    timescaledb.compress_orderby = 'time DESC');
+ALTER TABLE solaredge_module SET (timescaledb.compress,
+    timescaledb.compress_segmentby = 'serial',
     timescaledb.compress_orderby = 'time DESC');
 ALTER TABLE ems_esp SET (timescaledb.compress,
     timescaledb.compress_segmentby = 'topic',
@@ -712,6 +746,7 @@ SELECT add_compression_policy('knx',                 INTERVAL '2 days');
 SELECT add_compression_policy('solaredge_inverter',  INTERVAL '2 days');
 SELECT add_compression_policy('solaredge_powerflow', INTERVAL '2 days');
 SELECT add_compression_policy('solaredge_battery',   INTERVAL '2 days');
+SELECT add_compression_policy('solaredge_module',    INTERVAL '2 days');
 SELECT add_compression_policy('ems_esp',             INTERVAL '2 days');
 SELECT add_compression_policy('warp_system',         INTERVAL '2 days');
 SELECT add_compression_policy('warp_evse',           INTERVAL '2 days');
@@ -736,6 +771,7 @@ SELECT add_retention_policy('knx',                 INTERVAL '365 days');
 SELECT add_retention_policy('solaredge_inverter',  INTERVAL '365 days');
 SELECT add_retention_policy('solaredge_powerflow', INTERVAL '365 days');
 SELECT add_retention_policy('solaredge_battery',   INTERVAL '365 days');
+SELECT add_retention_policy('solaredge_module',    INTERVAL '365 days');
 SELECT add_retention_policy('ems_esp',             INTERVAL '365 days');
 SELECT add_retention_policy('warp_system',         INTERVAL '365 days');
 SELECT add_retention_policy('warp_evse',           INTERVAL '365 days');

@@ -1,0 +1,88 @@
+# SolarEdge module yield off the portal (the portal path) -> TimescaleDB + parquet cold archive.
+#
+#   *.monitoring.module.<serial> -> solaredge_module, every 15 min
+input:
+  nats_jetstream:
+    urls: ["nats://nats.nats.svc:4222"]
+    auth:
+      user: redpanda-connect
+      password: ${NATS_PASSWORD}
+    stream: SOLAREDGE
+    subject: "*.monitoring.module.*"
+    durable: redpanda-connect-solaredge-module
+    deliver: all
+    ack_wait: 20m
+    max_ack_pending: 5000
+    # Join the trace carried in the NATS headers
+    extract_tracing_map: root = @
+
+pipeline:
+  processors:
+    - mapping: |
+        let evt = this
+        root = {
+          # The payload carries no timestamp; the JetStream one is the poll's
+          "time":            (meta("nats_timestamp_unix_nano").number() / 1000000000).ts_format("2006-01-02T15:04:05.999999Z").catch(now().ts_format("2006-01-02T15:04:05.999999Z")),
+          "serial":          $evt.info.serialnumber,
+          "name":            $evt.info.name,
+          "inverter_serial": $evt.inverter.serialnumber,
+          "string":          $evt.string.name,
+          "energy_wh":       $evt.energy,
+          "raw":             $evt,
+        }
+
+    # Liveness of the portal path: a failed portal login is silence, not an error
+    - metric:
+        type: gauge
+        name: solaredge_module_last_reading_timestamp_seconds
+        value: ${! now().ts_unix() }
+
+output:
+  broker:
+    pattern: fan_out
+    outputs:
+      - sql_raw:
+          driver: pgx
+          max_in_flight: 16
+          dsn: postgres://${PGUSER}:${PGPASSWORD}@timescaledb-db-pooler.timescaledb.svc.cluster.local:5432/homelab?sslmode=disable
+          init_statement: |
+            SET timezone = 'UTC';
+          query: |
+            INSERT INTO solaredge_module (time, serial, name, inverter_serial, string, energy_wh)
+            VALUES ($1, $2, $3, $4, $5, $6)
+            ON CONFLICT (time, serial) DO NOTHING
+          args_mapping: |
+            root = [
+              this.time,
+              this.serial,
+              this.name,
+              this.inverter_serial,
+              this.string,
+              this.energy_wh,
+            ]
+      - aws_s3:
+          bucket: nats-archive
+          object_canned_acl: private
+          region: us-east-1
+          endpoint: http://rustfs-svc.rustfs.svc.cluster.local:9000
+          force_path_style_urls: true
+          credentials:
+            id: ${RUSTFS_ACCESS_KEY}
+            secret: ${RUSTFS_SECRET_KEY}
+          path: solaredge_module/${!now().ts_format("2006/01/02/15")}/${!uuid_v4()}.parquet
+          batching:
+            count: 2000
+            period: 15m
+            processors:
+              - mapping: |
+                  root = {
+                    "time":    this.time,
+                    "subject": meta("nats_subject"),
+                    "payload": this.raw.format_json(),
+                  }
+              - parquet_encode:
+                  default_compression: zstd
+                  schema:
+                    - { name: time,    type: UTF8 }
+                    - { name: subject, type: UTF8 }
+                    - { name: payload, type: UTF8 }

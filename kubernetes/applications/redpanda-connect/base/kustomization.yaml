@@ -22,6 +22,7 @@ configMapGenerator:
       - streams/solaredge_powerflow.yaml
       - streams/solaredge_battery.yaml
       - streams/solaredge_forecast.yaml
+      - streams/solaredge_module.yaml
       - streams/ems_esp.yaml
       - streams/warp_system.yaml
       - streams/warp_evse.yaml

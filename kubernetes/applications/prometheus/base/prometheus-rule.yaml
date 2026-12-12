@@ -460,6 +460,26 @@ spec:
             summary: "SolarEdge inverter {{ $labels.inverter }} never reported"
             description: "Inverter {{ $labels.inverter }} has not delivered a single reading since the redpanda-connect solaredge_inverter stream last started — check the solaredge2mqtt pod, the SOLAREDGE JetStream consumer and the inverter itself."
 
+        - alert: SolarEdgeModuleDataStale
+          # Set by the redpanda-connect solaredge_module pipeline on every portal poll (15 min, 24/7)
+          expr: time() - max(solaredge_module_last_reading_timestamp_seconds) > 2700
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "SolarEdge module data from the portal stopped"
+            description: "No module reading on the portal path for {{ $value | humanizeDuration }}. solaredge2mqtt-1 polls the SolarEdge portal every 15 minutes around the clock, so this is three missed polls: a wrong portal password or a changed portal, to be fixed at the cause (the monitoring service in the solaredge2mqtt-1 log). The modbus path is unaffected: the inverters keep reporting."
+
+        - alert: SolarEdgeModuleDataAbsent
+          # The staleness rule needs an existing series
+          expr: absent(solaredge_module_last_reading_timestamp_seconds)
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "SolarEdge module data never arrived"
+            description: "Not a single module reading on the portal path for an hour since the redpanda-connect solaredge_module pipeline last started. Check the monitoring block and its secrets in solaredge2mqtt-1, the portal login in its log, and the SOLAREDGE consumer redpanda-connect-solaredge-module. The modbus path is unaffected."
+
     - name: diagnostics-engine-alerts
       rules:
         - alert: SatelliteRadiationStale

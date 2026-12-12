@@ -45,3 +45,10 @@ forecast:
   enable: true
   # The /app/cache default needs /.dockerenv, which containerd does not create
   cachingdir: /app/cache
+
+# The portal path: every module's energy today off the SolarEdge portal; site-scoped, so this instance only
+monitoring:
+  site_id: !secret monitoring_site_id
+  # The portal e-mail; a secret only to keep it out of this public repository
+  username: !secret monitoring_username
+  password: !secret monitoring_password
