@@ -97,7 +97,7 @@ mappings:
     seed_on_start: true
   - subject: "wallbox.knx.charging"
     ga: "15/6/21"
-    dpt: "1.001"
+    dpt: "1.011"
     payload_path: "$.on" # derived in warp_charging_status from WARP Slot 4 release
     description: "Versorgungstechnik.Wallbox.Ein-Freigabe-Status"
     min_delta: 0 # bool state: write only on change
