@@ -24,7 +24,7 @@ BEGIN
         FOREACH ingest_table IN ARRAY ARRAY[
             'knx', 'ems_esp',
             'solaredge_inverter', 'solaredge_powerflow', 'solaredge_battery',
-            'solaredge_forecast',
+            'solaredge_forecast', 'solaredge_module',
             'warp_system', 'warp_evse', 'warp_charge_manager',
             'warp_charge_tracker', 'warp_meter',
             'dyson_environment', 'dyson_state',

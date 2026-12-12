@@ -24,7 +24,7 @@ deployment:
     config-volume:
       configMap:
         name: solaredge2mqtt-config-PLACEHOLDER
-    # MQTT credentials (secrets.yml with password); shared between both instances.
+    # secrets.yml: the MQTT password and the portal login (solaredge-1 only); shared between both instances.
     secrets-volume:
       secret:
         secretName: solaredge2mqtt-credentials
