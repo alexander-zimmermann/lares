@@ -5,7 +5,7 @@ terraform {
     proxmox = {
       ## https://search.opentofu.org/provider/bpg/proxmox/latest
       source  = "bpg/proxmox"
-      version = "0.125.2"
+      version = "0.126.0"
     }
     pbs = {
       ## https://search.opentofu.org/provider/rfdrew/pbs/latest
