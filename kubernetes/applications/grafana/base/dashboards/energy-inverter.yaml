@@ -1946,6 +1946,211 @@ spec:
           ],
           "title": "Fehlbetrag je Fläche (Mittel über 5 Tage)",
           "type": "timeseries"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 54
+          },
+          "id": 85,
+          "panels": [],
+          "title": "Module je Fläche",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "timescaledb"
+          },
+          "description": "Was jedes Modul der Dachfläche West je Stunde erzeugt hat: der Zuwachs seines Tageszählers aus dem SolarEdge-Portal (Stundenmaximum aus solaredge_module_1h). Eine Zeile je Modul unter seinem Portal-Namen, je kräftiger die Farbe, desto mehr Ertrag. Ein Modul, das hinter den anderen seiner Fläche zurückbleibt, zeigt sich als blassere Zeile. Das Portal liefert alle 15 Minuten, das Stundenaggregat folgt mit bis zu zwei Stunden Verzug.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "scaleDistribution": {
+                  "type": "linear"
+                }
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 13,
+            "w": 12,
+            "x": 0,
+            "y": 55
+          },
+          "id": 86,
+          "options": {
+            "calculate": false,
+            "cellGap": 1,
+            "cellValues": {
+              "unit": "watth"
+            },
+            "color": {
+              "exponent": 1,
+              "fill": "dark-orange",
+              "min": 0,
+              "mode": "opacity",
+              "reverse": false,
+              "scale": "linear",
+              "scheme": "Oranges",
+              "steps": 64
+            },
+            "exemplars": {
+              "color": "rgba(255,0,255,0.7)"
+            },
+            "filterValues": {
+              "le": -1
+            },
+            "legend": {
+              "show": true
+            },
+            "rowsFrame": {
+              "layout": "auto"
+            },
+            "tooltip": {
+              "mode": "single",
+              "showColorScale": false,
+              "yHistogram": false
+            },
+            "yAxis": {
+              "axisPlacement": "left",
+              "reverse": true
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "timescaledb"
+              },
+              "editorMode": "code",
+              "format": "table",
+              "rawQuery": true,
+              "rawSql": "WITH hourly AS (\n  -- The portal's Wh-today at its highest in each hour, per module on this plane.\n  SELECT m.bucket, m.serial, m.energy_wh_max AS wh,\n         (m.bucket AT TIME ZONE 'Europe/Berlin')::date AS day,\n         -- A module is its serial; it shows under the name the portal gave it last.\n         first_value(m.name_last) OVER (PARTITION BY m.serial ORDER BY m.bucket DESC) AS name\n  FROM solaredge_module_1h m\n  JOIN pv_planes p ON p.inverter_serial = m.inverter_serial_last\n  WHERE p.plane = 'West'\n    -- A day back, so the first hour of the range has its predecessor.\n    AND m.bucket >= $__timeFrom()::timestamptz - INTERVAL '1 day'\n    AND m.bucket < $__timeTo()::timestamptz\n    -- Before the first yield of a day the portal sends no value.\n    AND m.energy_wh_max IS NOT NULL\n), advance AS (\n  -- Wh-today restarts at local midnight: an hour's yield is the advance within the day.\n  SELECT bucket, serial, name, wh - COALESCE(lag(wh) OVER w, 0) AS wh\n  FROM hourly\n  WINDOW w AS (PARTITION BY serial, day ORDER BY bucket)\n)\n-- A cell's time is the end of its hour; a number column called \"Value\" leaves the module's name as the series name.\nSELECT bucket + INTERVAL '1 hour' AS time, name AS metric, wh AS \"Value\"\nFROM advance\nWHERE $__timeFilter(bucket)\n-- Module by module in the portal's numbering, 2.23.2 before 2.23.10: the panel keeps this order.\nORDER BY string_to_array(substring(name from '[0-9]+(?:\\.[0-9]+)*$'), '.')::int[], name, 1;",
+              "refId": "A"
+            }
+          ],
+          "title": "Ertrag je Modul und Stunde – West",
+          "transformations": [
+            {
+              "id": "partitionByValues",
+              "options": {
+                "fields": [
+                  "metric"
+                ],
+                "keepFields": false,
+                "naming": {
+                  "asLabels": false
+                }
+              }
+            }
+          ],
+          "type": "heatmap"
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "timescaledb"
+          },
+          "description": "Was jedes Modul der Dachfläche Ost je Stunde erzeugt hat: der Zuwachs seines Tageszählers aus dem SolarEdge-Portal (Stundenmaximum aus solaredge_module_1h). Eine Zeile je Modul unter seinem Portal-Namen, je kräftiger die Farbe, desto mehr Ertrag. Ein Modul, das hinter den anderen seiner Fläche zurückbleibt, zeigt sich als blassere Zeile. Das Portal liefert alle 15 Minuten, das Stundenaggregat folgt mit bis zu zwei Stunden Verzug.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "scaleDistribution": {
+                  "type": "linear"
+                }
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 13,
+            "w": 12,
+            "x": 12,
+            "y": 55
+          },
+          "id": 87,
+          "options": {
+            "calculate": false,
+            "cellGap": 1,
+            "cellValues": {
+              "unit": "watth"
+            },
+            "color": {
+              "exponent": 1,
+              "fill": "dark-blue",
+              "min": 0,
+              "mode": "opacity",
+              "reverse": false,
+              "scale": "linear",
+              "scheme": "Oranges",
+              "steps": 64
+            },
+            "exemplars": {
+              "color": "rgba(255,0,255,0.7)"
+            },
+            "filterValues": {
+              "le": -1
+            },
+            "legend": {
+              "show": true
+            },
+            "rowsFrame": {
+              "layout": "auto"
+            },
+            "tooltip": {
+              "mode": "single",
+              "showColorScale": false,
+              "yHistogram": false
+            },
+            "yAxis": {
+              "axisPlacement": "left",
+              "reverse": true
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "timescaledb"
+              },
+              "editorMode": "code",
+              "format": "table",
+              "rawQuery": true,
+              "rawSql": "WITH hourly AS (\n  -- The portal's Wh-today at its highest in each hour, per module on this plane.\n  SELECT m.bucket, m.serial, m.energy_wh_max AS wh,\n         (m.bucket AT TIME ZONE 'Europe/Berlin')::date AS day,\n         -- A module is its serial; it shows under the name the portal gave it last.\n         first_value(m.name_last) OVER (PARTITION BY m.serial ORDER BY m.bucket DESC) AS name\n  FROM solaredge_module_1h m\n  JOIN pv_planes p ON p.inverter_serial = m.inverter_serial_last\n  WHERE p.plane = 'East'\n    -- A day back, so the first hour of the range has its predecessor.\n    AND m.bucket >= $__timeFrom()::timestamptz - INTERVAL '1 day'\n    AND m.bucket < $__timeTo()::timestamptz\n    -- Before the first yield of a day the portal sends no value.\n    AND m.energy_wh_max IS NOT NULL\n), advance AS (\n  -- Wh-today restarts at local midnight: an hour's yield is the advance within the day.\n  SELECT bucket, serial, name, wh - COALESCE(lag(wh) OVER w, 0) AS wh\n  FROM hourly\n  WINDOW w AS (PARTITION BY serial, day ORDER BY bucket)\n)\n-- A cell's time is the end of its hour; a number column called \"Value\" leaves the module's name as the series name.\nSELECT bucket + INTERVAL '1 hour' AS time, name AS metric, wh AS \"Value\"\nFROM advance\nWHERE $__timeFilter(bucket)\n-- Module by module in the portal's numbering, 2.23.2 before 2.23.10: the panel keeps this order.\nORDER BY string_to_array(substring(name from '[0-9]+(?:\\.[0-9]+)*$'), '.')::int[], name, 1;",
+              "refId": "A"
+            }
+          ],
+          "title": "Ertrag je Modul und Stunde – Ost",
+          "transformations": [
+            {
+              "id": "partitionByValues",
+              "options": {
+                "fields": [
+                  "metric"
+                ],
+                "keepFields": false,
+                "naming": {
+                  "asLabels": false
+                }
+              }
+            }
+          ],
+          "type": "heatmap"
         }
       ],
       "preload": false,
