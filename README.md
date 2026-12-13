@@ -197,8 +197,7 @@ lares/
 ├── kubernetes/       # Layer 3 — Argo CD-reconciled manifests
 │
 ├── docs/             # ADRs, agent docs, diagram sources (rendered to GitHub Pages)
-├── knx/              # KNX project data that is not deployed (Kaenx-Creator template, ETS device versions)
-├── scripts/          # What the tasks run, one package per task namespace; shared modules in scripts/lib/
+├── scripts/          # What the tasks run, one folder per task file; shared modules in scripts/lib/
 ├── tasks/            # Taskfile includes (ai, basalte, cluster, diagnostics, infra, k8s, knx)
 └── Taskfile.yaml     # Top-level entry point — `task --list`
 ```
