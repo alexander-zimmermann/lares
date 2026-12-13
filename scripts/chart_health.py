@@ -63,7 +63,8 @@ class Chart(NamedTuple):
 
     @property
     def key(self) -> str:
-        return f"{self.repo.removeprefix('oci://').rstrip('/')}/{self.name}"
+        # Without the scheme, so oci:// and https:// repos both fit MARKER
+        return f"{re.sub(r'^[a-z]+://', '', self.repo).rstrip('/')}/{self.name}"
 
 
 class Release(NamedTuple):
@@ -247,6 +248,8 @@ def sync_issues(findings: list[Finding], failed: set[str], dry_run: bool) -> Non
             print(f"keep  #{open_issues[marker]} {marker}")
             continue
         print(f"open  {marker}: {title(finding)}")
+        if not MARKER.match(body(finding)):
+            raise ValueError(f"the marker of {marker} would not be found again")
         if not dry_run:
             labels = [arg for label in LABELS for arg in ("--label", label)]
             print(gh("issue", "create", "--title", title(finding), "--body-file", "-", *labels, stdin=body(finding)).strip())
