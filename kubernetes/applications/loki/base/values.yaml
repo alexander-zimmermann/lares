@@ -1,5 +1,5 @@
-# Loki SingleBinary deployment
-deploymentMode: SingleBinary
+# Loki as one process running every component
+deploymentMode: Monolithic
 
 singleBinary:
   replicas: 1
@@ -11,6 +11,9 @@ singleBinary:
     size: PLACEHOLDER
 
 gateway:
+  # Gateway metrics need an access-log exporter sidecar; Loki's own metrics cover the requests
+  metrics:
+    enabled: false
   # Expose Loki Gateway service via Cilium/BGP-announced LoadBalancer
   service:
     type: LoadBalancer
