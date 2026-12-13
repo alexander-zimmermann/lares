@@ -16,6 +16,8 @@
 
 **A Helm chart.** Diff its `values.yaml` in the chart's source repo between the old and the new tag (compare filter `.filename | endswith("values.yaml")`) and check every key in our `base/values.yaml` against it: renamed, moved, removed, changed default, new required key. A chart's source repo is the source link in the PR body, or else the `sources` entry of its version in `<chart repo URL>/index.yaml`. The repo behind a `github.io` chart URL often holds only the packaged charts, and a monorepo keeps the chart in a subfolder such as `helm/<chart>/`.
 
+Then check that it is still the same chart. Read its `Chart.yaml` at the old and the new tag in the source repo (the whole-file call of step 5), or its two entries in `index.yaml`, and compare `description`, `home`, `sources` and `deprecated`. A chart can move to another registry, or a new product can take over its name, while Renovate keeps offering versions: `loki` at `ghcr.io/grafana/helm-charts` went from "Grafana Loki and Grafana Enterprise Logs" at 7.0.0 to "Grafana Enterprise Logs" at 7.1.0. Any difference in these four fields, or `deprecated: true` at the new tag, goes under Before merge with the old and the new value: someone confirms that the chart is still the one lares means. A new `version` or `appVersion` alone is no finding.
+
 Then name every default image that moves and that lares leaves unpinned, old → new: an image tag in that diff, or for an operator the default image of the workloads it manages, read from its source at both tags. Renovate opens no PR for these images, so this review is the only place they show. Read each one's notes from old to new, in the repo that builds it, which need not carry the image's name (step 1).
 
 **An image**, whether the PR bumps it or a chart default moves it. Its notes carry the review when they list their changes and no change reaches what lares sets. When they do not list their changes, or a note reaches an item without settling it, look the items up in the source:
@@ -31,7 +33,7 @@ Then name every default image that moves and that lares leaves unpinned, old →
 
 Under Checked, give every tool lares calls in the image as `<tool> <old> → <new>` or `<tool> unchanged`, each with the call that shows it; "not pinned" settles nothing. Then read the notes of each tool that moved. Such an image is Blocked only when its build history or its package history cannot be read.
 
-Done when every values key lares sets is accounted for, every moved default image is named, for an image without itemised notes every item of the list has the same lines at both tags or its change is read, and for an image without notes or tags every tool lares calls has its old → new.
+Done when every values key lares sets is accounted for, the chart's four identity fields are compared, every moved default image is named, for an image without itemised notes every item of the list has the same lines at both tags or its change is read, and for an image without notes or tags every tool lares calls has its old → new.
 
 ## Step 6: checks
 
