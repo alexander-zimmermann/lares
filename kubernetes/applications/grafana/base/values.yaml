@@ -81,6 +81,11 @@ sidecar:
 # Image Rendering (PNG Exports)
 imageRenderer:
   enabled: true
+  # Sealed token shared by Grafana and the renderer; the chart's own Secret would get a new random token on every render
+  existingSecret: grafana-image-renderer
+  # The renderer reads the token from that Secret only at start
+  podAnnotations:
+    reloader.stakater.com/auto: "true"
   networkPolicy:
     limitIngress: false
 
