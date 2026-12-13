@@ -1026,7 +1026,9 @@ CREATE TABLE IF NOT EXISTS episode_verdicts (
 -- else resolve a subject the same way instead of each carrying its own copy
 -- of the rule. `affected` is what a person recognises: the channel's name
 -- for a channel fault, the room for a room fault, the plant's own token for
--- a plant — never a channel for a fault that did not measure one.
+-- a plant — never a channel for a fault that did not measure one. A PV
+-- module, whose subject is its serial, reads as the name the portal gave
+-- it last and the house's word for its plane.
 -- Rows written before `entity_kind` existed carry neither column; they are
 -- read as they always were, by pulling a group address out of the subject.
 -- =========================================================
@@ -1048,10 +1050,12 @@ SELECT r.id, r.fault, r.subject, r.kind AS entity_kind, r.ref AS entity_ref,
        CASE WHEN r.kind = 'channel' THEN c.ga END   AS channel_ga,
        CASE WHEN r.kind = 'channel' THEN c.name END AS channel_name,
        c.room,
-       -- Falls back the way it always did when the catalog does not know
-       -- the address: the bracketed label, then the subject itself.
+       -- A module's serial reads as its portal name and plane. Anything
+       -- the catalog does not know falls back the way it always did: the
+       -- bracketed label, then the subject itself.
        COALESCE(
            CASE r.kind WHEN 'channel' THEN c.name WHEN 'room' THEN c.room END,
+           m.name || COALESCE(' (' || m.plane || ')', ''),
            substring(r.subject from '\[([^]]+)\]'),
            r.subject
        ) AS affected,
@@ -1062,6 +1066,16 @@ SELECT r.id, r.fault, r.subject, r.kind AS entity_kind, r.ref AS entity_ref,
        r.trace_id, r.traced_at
 FROM resolved r
 LEFT JOIN ga_catalog c ON c.ga = r.ref
+-- A subject that is a module's serial: the newest row the portal sent for
+-- it, and the house's word for the plane its inverter feeds.
+LEFT JOIN LATERAL (
+    SELECT s.name, p.catalog_name AS plane
+    FROM solaredge_module s
+    LEFT JOIN pv_planes p ON p.inverter_serial = s.inverter_serial
+    WHERE r.kind IS NULL AND s.serial = r.subject
+    ORDER BY s.time DESC
+    LIMIT 1
+) m ON true
 LEFT JOIN episode_verdicts v ON v.episode_id = r.id;
 
 -- =========================================================
