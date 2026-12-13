@@ -6,7 +6,7 @@
 #
 # The schema and the loader live in lares-agent-trigger, which mounts this file
 # beside use-cases.yaml and prices every model call by the source step that
-# served it. `task agents:create-harness-config` renders every profile's
+# served it. `task ai:create-harness-config` renders every profile's
 # `model` and `fallback_providers` from it, each person's profile, and
 # Authentik's blueprint of every person's account and groups.
 #
@@ -37,7 +37,7 @@ model_sources:
   # would be root's file until Hermes restarts. Only `auth add` writes the
   # profile's own login; `hermes -p <handle> model` or a copied auth.json puts
   # the person's token into the machines' login or is healed away. Then
-  # `task agents:check-codex-login [<handle>]` must say `ok`; it fails when the
+  # `task ai:check-codex-login [<handle>]` must say `ok`; it fails when the
   # profile still runs on the machines' login or its account breaks the
   # source's `account` rule. A login's refresh token is single-use, so a volume
   # restored from a backup may need a new login.

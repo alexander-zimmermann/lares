@@ -30,7 +30,7 @@ configMapGenerator:
   - name: authentik-blueprint-household
     files:
       - blueprints/household.yaml
-  # Rendered from persons.yaml by the agents:create-harness-config hook
+  # Rendered from persons.yaml by the ai:create-harness-config hook
   - name: authentik-blueprint-persons
     files:
       - blueprints/persons.yaml

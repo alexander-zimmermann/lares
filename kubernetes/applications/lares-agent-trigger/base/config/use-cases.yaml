@@ -3,7 +3,7 @@
 # output goes, what it may spend. Adding one is a pull request, never a rebuild.
 #
 # The schema and the loader live in lares-agent-trigger, which mounts this file
-# and reads it directly. `task agents:create-harness-config` renders from it,
+# and reads it directly. `task ai:create-harness-config` renders from it,
 # with the trigger's generator at the deployed tag, the Hermes configuration,
 # the cron job set, the template of Hermes's .env and the agent gateway's
 # routes; pre-commit fails on a stale one.

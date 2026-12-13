@@ -1,6 +1,6 @@
 """Check one Hermes profile's Codex login against its model source's account rule.
 
-    task agents:check-codex-login [<handle>]
+    task ai:check-codex-login [<handle>]
 
 The task reads the rule from persons.yaml and pipes this script into the Hermes
 container, where it runs on the image's python3 and reads every profile's

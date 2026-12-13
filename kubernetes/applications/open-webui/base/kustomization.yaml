@@ -15,7 +15,7 @@ helmCharts:
     releaseName: open-webui
     version: 19.0.0
     valuesFile: values.yaml
-    # One connection per person to their profile (task agents:create-harness-config)
+    # One connection per person to their profile (task ai:create-harness-config)
     additionalValuesFiles:
       - config/connections.values.yaml
     namespace: open-webui
