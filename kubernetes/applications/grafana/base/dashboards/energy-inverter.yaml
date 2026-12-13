@@ -2042,15 +2042,9 @@ spec:
           "title": "Ertrag je Modul und Stunde – West",
           "transformations": [
             {
-              "id": "partitionByValues",
+              "id": "prepareTimeSeries",
               "options": {
-                "fields": [
-                  "metric"
-                ],
-                "keepFields": false,
-                "naming": {
-                  "asLabels": false
-                }
+                "format": "multi"
               }
             }
           ],
@@ -2138,15 +2132,9 @@ spec:
           "title": "Ertrag je Modul und Stunde – Ost",
           "transformations": [
             {
-              "id": "partitionByValues",
+              "id": "prepareTimeSeries",
               "options": {
-                "fields": [
-                  "metric"
-                ],
-                "keepFields": false,
-                "naming": {
-                  "asLabels": false
-                }
+                "format": "multi"
               }
             }
           ],
