@@ -90,18 +90,18 @@ repos:
         language: system
         pass_filenames: false
         files: ^kubernetes/applications/lares-diagnostics-engine/base/(config/site\.yaml|detect-faults-cronjob\.yaml)$
-      - id: agents-create-harness-config
-        name: agents:create-harness-config
-        entry: task agents:create-harness-config
+      - id: ai-create-harness-config
+        name: ai:create-harness-config
+        entry: task ai:create-harness-config
         language: system
         pass_filenames: false
         # Writes the rendered files; a commit whose files it changed stops once.
         # Runs on the declarations and the settings, the rendered files a hand
         # edit would change, and the tag the generator is installed at.
         files: ^kubernetes/applications/(lares-agent-trigger/base/(config/(use-cases|persons)\.yaml|values\.yaml)|hermes/base/(config/(settings|config)\.yaml|env-template\.yaml|profiles/.*)|agentgateway/base/config/routes\.values\.yaml|authentik/base/blueprints/persons\.yaml|open-webui/base/config/connections\.values\.yaml)$
-      - id: agents-validate-policy
-        name: agents:validate-policy
-        entry: task agents:validate-policy
+      - id: ai-validate-policy
+        name: ai:validate-policy
+        entry: task ai:validate-policy
         language: system
         pass_filenames: false
         # The rules with their tests, the input schema, the image they are checked with, and the catalog they read.
