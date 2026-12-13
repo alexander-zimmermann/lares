@@ -20,7 +20,7 @@ So the generated devices work like this:
   M renumbered — publish". It **refuses to write** when an installed
   object that still carries links has disappeared — no source claims
   those addresses any more; `--accept-loss` is the deliberate way past.
-- **`knx/kaenx/versions.yaml` records the version last handed out**
+- **`scripts/knx/kaenx/versions.yaml` records the version last handed out**
   per device, committed with the catalog. The generator bumps above the
   higher of the installed version and that record, and only when the
   objects changed — because ETS remembers every version it ever
@@ -29,7 +29,7 @@ So the generated devices work like this:
 
 ## Considered options
 
-- **An object registry with stable numbers** (`knx/kaenx/objects.yaml`,
+- **An object registry with stable numbers** (`scripts/knx/kaenx/objects.yaml`,
   built and then removed): meant to keep numbers across regenerations so
   links would survive an application update. They do not — the update
   drops them regardless of the numbers. What remained was a second state
