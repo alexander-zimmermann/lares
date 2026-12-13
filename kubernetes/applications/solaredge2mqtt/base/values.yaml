@@ -9,7 +9,7 @@ deployment:
     type: Recreate
   image:
     repository: ghcr.io/deroetzi/solaredge2mqtt
-    tag: 4.0.1
+    tag: 4.0.2
     pullPolicy: IfNotPresent
 
   # No API access required.
