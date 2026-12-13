@@ -1,0 +1,26 @@
+name: "Maintenance: Chart Health"
+
+on:
+  # Weekly; a dropped scheduled run is caught up by the next one, the issues carry their own marker
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  chart-health:
+    name: Deprecated or Stale Helm Charts
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Check charts and sync issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: uv run --no-project --with pyyaml python .github/scripts/chart_health.py --sync-issues
