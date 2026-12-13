@@ -69,14 +69,14 @@ repos:
         # the sidecar bridges' device lists with their bindings and the tags
         # their descriptors are read at, the fault list with the site file
         # beside it and the tag their loader is read at, and the generator itself.
-        files: ^(kubernetes/applications/knx-nats-bridge/base/(ga-mappings/.*\.yaml|config/ga-catalog\.yaml|values\.yaml)|kubernetes/applications/(miele|midea|dyson)-nats-bridge/base/(config/.*\.yaml|values\.yaml)|kubernetes/applications/lares-diagnostics-engine/base/(config/(faults|site)\.yaml|detect-faults-cronjob\.yaml)|scripts/knx_generate_ga_mappings\.py)$
+        files: ^(kubernetes/applications/knx-nats-bridge/base/(ga-mappings/.*\.yaml|config/ga-catalog\.yaml|values\.yaml)|kubernetes/applications/(miele|midea|dyson)-nats-bridge/base/(config/.*\.yaml|values\.yaml)|kubernetes/applications/lares-diagnostics-engine/base/(config/(faults|site)\.yaml|detect-faults-cronjob\.yaml)|scripts/knx/generate_ga_mappings\.py)$
       - id: validate-ingest-grants
         name: k8s:validate-ingest-grants
         entry: task k8s:validate-ingest-grants
         language: system
         pass_filenames: false
         # Both sides of the comparison, and the comparison itself.
-        files: ^(kubernetes/applications/(redpanda-connect/base/streams/.*\.yaml|timescaledb/base/scripts/grants\.sql)|scripts/validate_ingest_grants\.py)$
+        files: ^(kubernetes/applications/(redpanda-connect/base/streams/.*\.yaml|timescaledb/base/scripts/grants\.sql)|scripts/kubernetes/validate_ingest_grants\.py)$
       - id: diagnostics-validate-faults
         name: diagnostics:validate-faults
         entry: task diagnostics:validate-faults
@@ -127,4 +127,4 @@ repos:
         pass_filenames: false
         # Every SealedSecret, the templates beside it, every manifest and values file that
         # reads a key of one, and the check itself.
-        files: ^(kubernetes/.*\.yaml|scripts/validate_sealed_templates\.py)$
+        files: ^(kubernetes/.*\.yaml|scripts/kubernetes/validate_sealed_templates\.py)$

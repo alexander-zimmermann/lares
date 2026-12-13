@@ -1,6 +1,6 @@
 """Check the Studio export for logic nodes that can never fire.
 
-    uv run --no-project python scripts/basalte_validate_wiring.py <export.bcfg>
+    uv run --no-project python -m scripts.basalte.validate_wiring <export.bcfg>
 
 A node whose output is wired but whose input is not stays silent forever,
 and Studio draws it like any other: a Nummer einstellen without a trigger
@@ -22,8 +22,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from basalte_export import bindings, parse
+from scripts.lib.basalte_export import bindings, parse
 
 _BLOCK_FIELD = 100
 

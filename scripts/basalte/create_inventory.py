@@ -1,6 +1,6 @@
 """Generate the Basalte logic inventory from a Studio export.
 
-    uv run --no-project python scripts/basalte_create_inventory.py <export.bcfg> > inventory.md
+    uv run --no-project python -m scripts.basalte.create_inventory <export.bcfg> > inventory.md
 
 Every logic block with its devices, thresholds and notifications — the set a
 newly planned fault is checked against. The export's wire format is read by
@@ -16,8 +16,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from basalte_export import parse
+from scripts.lib.basalte_export import parse
 
 UUID = re.compile(r"^\{?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\}?$")
 

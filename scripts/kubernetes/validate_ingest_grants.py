@@ -1,6 +1,6 @@
 """Check that the ingest role may write every table the streams insert into.
 
-    uv run --no-project python scripts/validate_ingest_grants.py
+    python3 -m scripts.kubernetes.validate_ingest_grants
 
 `grants.sql` names the tables the `connect` role gets INSERT and SELECT on,
 one array entry each, and revokes everything else in `public` before handing
@@ -21,7 +21,7 @@ import re
 import sys
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = Path(__file__).resolve().parents[2]
 GRANTS = REPO / "kubernetes/applications/timescaledb/base/scripts/grants.sql"
 STREAMS = REPO / "kubernetes/applications/redpanda-connect/base/streams"
 
