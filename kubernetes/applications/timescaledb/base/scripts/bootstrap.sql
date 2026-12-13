@@ -3,7 +3,14 @@
 -- mirroring the change back into this file so a fresh cluster lands at the
 -- same schema.
 
+-- CNPG runs this script as the superuser `postgres`, which the extensions need.
 CREATE EXTENSION IF NOT EXISTS timescaledb;
+-- TimescaleDB Toolkit — stats_agg / percentile_agg / rollup. Without the
+-- z-score baselines nothing uses it; kept for the rebuilt detection.
+CREATE EXTENSION IF NOT EXISTS timescaledb_toolkit;
+
+-- The rest runs as the database owner: TimescaleDB 2.32.2+ refuses a superuser's job in a database a non-superuser owns.
+SET ROLE homelab;
 
 -- =========================================================
 -- KNX (xknx-bridge → knx.<main>.<middle>.<sub>)
@@ -818,12 +825,6 @@ SELECT k.time, k.ga, k.knx_main, k.knx_middle, k.knx_sub, k.dpt, k.value,
 FROM knx k LEFT JOIN ga_catalog n USING (ga);
 
 -- =========================================================
--- TimescaleDB Toolkit — stats_agg / percentile_agg / rollup. Without the
--- z-score baselines nothing uses it; kept for the rebuilt detection.
--- =========================================================
-CREATE EXTENSION IF NOT EXISTS timescaledb_toolkit;
-
--- =========================================================
 -- mcp_forecasts — model predictions (statsforecast + Forecast.Solar)
 -- =========================================================
 CREATE TABLE IF NOT EXISTS mcp_forecasts (
@@ -1174,30 +1175,3 @@ CREATE TABLE IF NOT EXISTS agent_memory (
     text       TEXT        NOT NULL,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-
--- =========================================================
--- Transfer ownership from `postgres` (CNPG runs initdb as superuser)
--- to the application user `homelab`, so it can issue table-level GRANTs.
--- =========================================================
-DO $$
-DECLARE
-    r record;
-BEGIN
-    FOR r IN SELECT tablename FROM pg_tables WHERE schemaname = 'public' LOOP
-        EXECUTE format('ALTER TABLE public.%I OWNER TO homelab', r.tablename);
-    END LOOP;
-    FOR r IN SELECT view_name FROM timescaledb_information.continuous_aggregates LOOP
-        EXECUTE format('ALTER MATERIALIZED VIEW public.%I OWNER TO homelab', r.view_name);
-    END LOOP;
-    -- Plain views only — pg_views also lists continuous aggregates, but
-    -- ALTER VIEW errors on CAGGs (hint: "Use ALTER MATERIALIZED VIEW"), and
-    -- the unhandled error rolls back the entire DO block.
-    FOR r IN
-        SELECT viewname FROM pg_views WHERE schemaname = 'public'
-        AND viewname NOT IN (
-            SELECT view_name FROM timescaledb_information.continuous_aggregates
-        )
-    LOOP
-        EXECUTE format('ALTER VIEW public.%I OWNER TO homelab', r.viewname);
-    END LOOP;
-END$$;
