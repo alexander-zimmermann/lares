@@ -1,6 +1,6 @@
 """Find Helm charts that upstream deprecated or stopped releasing, one issue per finding.
 
-    uv run --no-project --with pyyaml python scripts/chart_health.py [--sync-issues [--dry-run]]
+    uv run --no-project --with pyyaml python .github/scripts/chart_health.py [--sync-issues [--dry-run]]
 
 Renovate only looks for new versions at the registry a `helmCharts` entry names.
 When a chart moves to another registry or is given up there, Renovate finds
@@ -41,7 +41,7 @@ from typing import NamedTuple
 
 import yaml
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = Path(__file__).resolve().parents[2]
 MANIFESTS = REPO / "kubernetes"
 STALE_DAYS = 180
 # Network errors and 429/5xx are retried; other HTTP errors fail at once
@@ -217,7 +217,7 @@ def body(finding: Finding) -> str:
         )
     used = "\n".join(f"- `{path}`" for path in chart.paths)
     return f"""<!-- chart-health:{finding.marker} -->
-Found by the weekly chart health check (`scripts/chart_health.py`, lares#3387).
+Found by the weekly chart health check (`.github/scripts/chart_health.py`, lares#3387).
 
 {what}
 

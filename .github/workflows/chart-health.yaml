@@ -23,4 +23,4 @@ jobs:
       - name: Check charts and sync issues
         env:
           GH_TOKEN: ${{ github.token }}
-        run: uv run --no-project --with pyyaml python scripts/chart_health.py --sync-issues
+        run: uv run --no-project --with pyyaml python .github/scripts/chart_health.py --sync-issues
