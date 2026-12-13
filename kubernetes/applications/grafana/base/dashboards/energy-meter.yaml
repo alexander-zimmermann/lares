@@ -284,7 +284,7 @@ spec:
                 "properties": [
                   {
                     "id": "unit",
-                    "value": "time: DD MMM Y"
+                    "value": "time: DD MMM YYYY"
                   },
                   {
                     "id": "displayName",
@@ -426,7 +426,7 @@ spec:
                 "properties": [
                   {
                     "id": "unit",
-                    "value": "time: MMM Y"
+                    "value": "time: MMM YYYY"
                   },
                   {
                     "id": "displayName",
@@ -1004,7 +1004,7 @@ spec:
                 "properties": [
                   {
                     "id": "unit",
-                    "value": "time: DD MMM Y"
+                    "value": "time: DD MMM YYYY"
                   },
                   {
                     "id": "displayName",
@@ -1145,7 +1145,7 @@ spec:
                 "properties": [
                   {
                     "id": "unit",
-                    "value": "time: MMM Y"
+                    "value": "time: MMM YYYY"
                   },
                   {
                     "id": "displayName",
