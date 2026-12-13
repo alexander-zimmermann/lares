@@ -51,10 +51,10 @@ patches:
             cpu: 500m
             memory: 512Mi
       - op: add
-        path: /spec/template/spec/containers/0/env
+        path: /spec/template/spec/containers/0/env/-
         value:
-          - name: GOMEMLIMIT
-            value: "483183820"
+          name: GOMEMLIMIT
+          value: "483183820"
 
       - op: test
         path: /spec/template/spec/containers/1/name
