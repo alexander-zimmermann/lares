@@ -197,7 +197,8 @@ lares/
 ├── kubernetes/       # Layer 3 — Argo CD-reconciled manifests
 │
 ├── docs/             # ADRs, agent docs, diagram sources (rendered to GitHub Pages)
-├── scripts/          # Helpers the tasks call (KNX footprints + GA mappings, Basalte export + checks, ingest grants)
+├── knx/              # KNX project data that is not deployed (Kaenx-Creator template, ETS device versions)
+├── scripts/          # What the tasks run, one package per task namespace; shared modules in scripts/lib/
 ├── tasks/            # Taskfile includes (agents, basalte, cluster, diagnostics, infra, k8s, knx)
 └── Taskfile.yaml     # Top-level entry point — `task --list`
 ```
@@ -215,7 +216,7 @@ Two pre-commit hooks write files from a declaration. Edit the declaration, never
 - **`agents:create-harness-config`**: the trigger's generator, at the tag the trigger deploys
   - Reads `lares-agent-trigger/base/config/use-cases.yaml` and `persons.yaml`, and `hermes/base/config/settings.yaml`
   - Writes Hermes's `config/config.yaml`, `profiles/` and `env-template.yaml`, the agent gateway's `config/routes.values.yaml`, Authentik's `blueprints/persons.yaml` and Open WebUI's `config/connections.values.yaml`
-- **`knx:create-ga-mappings`**: `scripts/knx_generate_ga_mappings.py`
+- **`knx:create-ga-mappings`**: `scripts/knx/generate_ga_mappings.py`
   - Reads `knx-nats-bridge/base/config/ga-catalog.yaml`, the device bridges' configs and the engine's `faults.yaml` with the `site.yaml` beside it
   - Writes `knx-nats-bridge/base/ga-mappings/*.yaml`
 

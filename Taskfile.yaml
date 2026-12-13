@@ -12,6 +12,8 @@ env:
 
 vars:
   SCRIPTS_DIR: "{{.ROOT_DIR}}/scripts"
+  # The Kaenx-Creator template and the version handed out per generated ETS device
+  KAENX_DIR: "{{.ROOT_DIR}}/knx/kaenx"
   KNX_BRIDGE_DIR: "{{.ROOT_DIR}}/../knx-nats-bridge"
   KNX_BRIDGE_VALUES_PATH: "{{.ROOT_DIR}}/kubernetes/applications/knx-nats-bridge/base/values.yaml"
   KNX_CATALOG_PATH: "{{.ROOT_DIR}}/kubernetes/applications/knx-nats-bridge/base/config/ga-catalog.yaml"

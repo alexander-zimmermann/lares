@@ -1,6 +1,6 @@
 """Check whether Basalte still agrees with ETS about the group addresses.
 
-    uv run --no-project --with pyyaml python scripts/basalte_validate_bindings.py \
+    uv run --no-project --with pyyaml python -m scripts.basalte.validate_bindings \
         <export.bcfg> <ga-catalog.yaml>
 
 The ETS side is the catalog, which is a snapshot of the project: an
@@ -42,8 +42,7 @@ from pathlib import Path
 
 import yaml
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from basalte_export import layers
+from scripts.lib.basalte_export import layers
 
 
 def catalog_of(path: Path) -> dict[str, str]:

@@ -1,6 +1,6 @@
 """Extract a generated device's footprint from its own configuration.
 
-    uv run --no-project --with pyyaml python scripts/knx_extract_footprints.py \\
+    uv run --no-project --with pyyaml python -m scripts.knx.extract_footprints \\
         bridge   <ga-mappings-dir> <consumers-dir>
         basalte  <export.bcfg>
         nodered  <flows.json>
@@ -44,8 +44,7 @@ from pathlib import Path
 
 import yaml
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from basalte_export import layers
+from scripts.lib.basalte_export import layers
 
 _GA = re.compile(r"^\d{1,2}/\d/\d{1,3}$")
 # compasX writes a.b.c and marks "no address" two ways.

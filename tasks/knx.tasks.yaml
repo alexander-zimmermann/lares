@@ -65,16 +65,16 @@ tasks:
     cmds:
       - mkdir -p "{{.FOOTPRINTS_DIR}}"
       - >
-        uv run --no-project --with pyyaml python "{{.SCRIPTS_DIR}}/knx_extract_footprints.py"
+        uv run --no-project --with pyyaml python -m scripts.knx.extract_footprints
         bridge "{{.KNX_GA_MAPPINGS_DIR}}" "{{.CONSUMERS_DIR}}" > "{{.FOOTPRINTS_DIR}}/bridge"
       - >
-        uv run --no-project --with pyyaml python "{{.SCRIPTS_DIR}}/knx_extract_footprints.py"
+        uv run --no-project --with pyyaml python -m scripts.knx.extract_footprints
         basalte "{{.BASALTE_EXPORT_PATH}}" > "{{.FOOTPRINTS_DIR}}/basalte"
       - >
-        uv run --no-project --with pyyaml python "{{.SCRIPTS_DIR}}/knx_extract_footprints.py"
+        uv run --no-project --with pyyaml python -m scripts.knx.extract_footprints
         nodered "{{.NODE_RED_FLOWS_PATH}}" > "{{.FOOTPRINTS_DIR}}/nodered"
       - >
-        uv run --no-project --with pyyaml python "{{.SCRIPTS_DIR}}/knx_extract_footprints.py"
+        uv run --no-project --with pyyaml python -m scripts.knx.extract_footprints
         telenot "{{.TELENOT_EXPORT_PATH}}" > "{{.FOOTPRINTS_DIR}}/telenot"
 
   create-ets-devices:
@@ -83,7 +83,7 @@ tasks:
       Build one Kaenx-Creator project per generated device — bridge, Basalte,
       Node-Red, Telenot — with collector objects (ADR-0001, ADR-0003) and a wiring
       worksheet each, NEU or war N per object; says per device "only links" or
-      "publish". Reads: the footprints, the ETS export, scripts/kaenx/, and
+      "publish". Reads: the footprints, the ETS export, knx/kaenx/, and
       KNXPROJ_PASSWORD_FILE from .env. Writes: <device>.ae-manu, <device>-wiring.md, versions.yaml.
       Arguments: [output-dir, default ~/Downloads]
     vars:
@@ -99,10 +99,10 @@ tasks:
       - KNXPROJ_PASSWORD="$(cat "$KNXPROJ_PASSWORD_FILE")"
         uv run --project "{{.KNX_BRIDGE_DIR}}" --extra tools knxproj-to-kaenx
         --input "{{.KNX_PROJECT_PATH}}"
-        --template "{{.SCRIPTS_DIR}}/kaenx/template.ae-manu"
+        --template "{{.KAENX_DIR}}/template.ae-manu"
         {{.DEVICE_ARGS}}
         --catalog-section "Lares"
-        --versions "{{.SCRIPTS_DIR}}/kaenx/versions.yaml"
+        --versions "{{.KAENX_DIR}}/versions.yaml"
         --output-dir "{{.OUTDIR}}"
 
   validate-ets-devices:
@@ -165,23 +165,23 @@ tasks:
       - >
         uv run --no-project --python 3.15
         --with "miele-nats-bridge @ git+https://github.com/alexander-zimmermann/miele-nats-bridge@v{{.MIELE_TAG}}"
-        python "{{.SCRIPTS_DIR}}/knx_generate_ga_mappings.py" miele
+        python -m scripts.knx.generate_ga_mappings miele
         "{{.KNX_CATALOG_PATH}}" "{{.KNX_GA_MAPPINGS_DIR}}" "{{.MIELE_CONFIG_PATH}}"
       - >
         uv run --no-project --python 3.15
         --with "midea-nats-bridge @ git+https://github.com/alexander-zimmermann/midea-nats-bridge@v{{.MIDEA_TAG}}"
-        python "{{.SCRIPTS_DIR}}/knx_generate_ga_mappings.py" midea
+        python -m scripts.knx.generate_ga_mappings midea
         "{{.KNX_CATALOG_PATH}}" "{{.KNX_GA_MAPPINGS_DIR}}" "{{.MIDEA_CONFIG_PATH}}"
       - >
         uv run --no-project --python 3.15
         --with "dyson-nats-bridge @ git+https://github.com/alexander-zimmermann/dyson-nats-bridge@v{{.DYSON_TAG}}"
-        python "{{.SCRIPTS_DIR}}/knx_generate_ga_mappings.py" dyson
+        python -m scripts.knx.generate_ga_mappings dyson
         "{{.KNX_CATALOG_PATH}}" "{{.KNX_GA_MAPPINGS_DIR}}" "{{.DYSON_CONFIG_PATH}}"
       - for: [diagnostics, channels]
         cmd: >
           uv run --no-project --python 3.15
           --with "lares-diagnostics-engine @ git+https://github.com/alexander-zimmermann/lares-diagnostics-engine@v{{.DIAGNOSTICS_ENGINE_TAG}}"
-          python "{{.SCRIPTS_DIR}}/knx_generate_ga_mappings.py" {{.ITEM}}
+          python -m scripts.knx.generate_ga_mappings {{.ITEM}}
           "{{.KNX_CATALOG_PATH}}" "{{.KNX_GA_MAPPINGS_DIR}}" "{{.DIAGNOSTICS_FAULTS_PATH}}"
       # Every file, the hand-written ones too, as the bridge loads them.
       - >

@@ -178,7 +178,7 @@ tasks:
       on the first message with "permission denied", with the pipeline already
       live. Called by the pre-commit hook. No network, no dependencies.
     cmds:
-      - python3 scripts/validate_ingest_grants.py
+      - python3 -m scripts.kubernetes.validate_ingest_grants
 
   validate-sealed-templates:
     summary: |
@@ -189,4 +189,4 @@ tasks:
       it does not hold as an empty value without an error, so this is the only
       gate. Called by the pre-commit hook. No cluster; uv fetches PyYAML once.
     cmds:
-      - uv run --no-project --with pyyaml python scripts/validate_sealed_templates.py
+      - uv run --no-project --with pyyaml python -m scripts.kubernetes.validate_sealed_templates

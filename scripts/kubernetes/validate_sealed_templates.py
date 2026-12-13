@@ -1,6 +1,6 @@
 """Check that every key a SealedSecret template or a Secret reference names is sealed.
 
-    uv run --no-project --with pyyaml python scripts/validate_sealed_templates.py
+    uv run --no-project --with pyyaml python -m scripts.kubernetes.validate_sealed_templates
 
 A SealedSecret's `spec.template.data` composes files from its sealed keys,
 `{{ index . "lares-gateway-key" }}` or `{{ .token }}`. The controller renders a key
@@ -29,7 +29,7 @@ from typing import NamedTuple
 
 import yaml
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = Path(__file__).resolve().parents[2]
 MANIFESTS = REPO / "kubernetes"
 
 ACTION = re.compile(r"{{-?(.*?)-?}}", re.DOTALL)

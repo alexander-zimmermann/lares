@@ -101,7 +101,7 @@ tasks:
     summary: |
       The step after a Codex login, as the comment at owner-subscription in
       persons.yaml says. Reads the account rule of the profile's model source
-      from persons.yaml and runs scripts/check_codex_login.py in the Hermes
+      from persons.yaml and runs scripts/agents/check_codex_login.py in the Hermes
       container, which reads every profile's auth.json as a plain file and
       prints one verdict, never a token; the script names them all. Fails on
       any but ok.
@@ -115,4 +115,4 @@ tasks:
       - sh: test -n "{{.ACCOUNT}}"
         msg: "persons.yaml declares no profile {{.PROFILE}} on a model source"
     cmds:
-      - kubectl -n agents exec -i deploy/hermes -c hermes -- python3 - "{{.PROFILE}}" "{{.ACCOUNT}}" < scripts/check_codex_login.py
+      - kubectl -n agents exec -i deploy/hermes -c hermes -- python3 - "{{.PROFILE}}" "{{.ACCOUNT}}" < "{{.SCRIPTS_DIR}}/agents/check_codex_login.py"
