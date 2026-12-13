@@ -59,8 +59,8 @@ includes:
     taskfile: ./tasks/diagnostics.tasks.yaml
   basalte:
     taskfile: ./tasks/basalte.tasks.yaml
-  agents:
-    taskfile: ./tasks/agents.tasks.yaml
+  ai:
+    taskfile: ./tasks/agent-platform.tasks.yaml
 
 tasks:
   # Lists what you run yourself (README: Tasks and hooks); a hook's task has no desc (`task --list-all`).
