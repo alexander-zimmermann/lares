@@ -81,6 +81,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.app: redpanda-connect
-
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "4"

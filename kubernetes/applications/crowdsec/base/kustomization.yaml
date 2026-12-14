@@ -36,6 +36,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.app: crowdsec
-
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "-1"

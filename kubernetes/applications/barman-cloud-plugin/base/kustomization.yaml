@@ -15,6 +15,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.app: cloudnative-pg
-
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "2"

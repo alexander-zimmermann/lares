@@ -43,6 +43,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.app: rustfs
-
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "1"
