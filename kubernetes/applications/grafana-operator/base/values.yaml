@@ -1,2 +1,9 @@
 # Which namespaces the operator should be listening for
 watchNamespace: ""
+
+# Prometheus scrapes the operator's reconcile and Grafana API metrics
+serviceMonitor:
+  enabled: true
+  additionalLabels:
+    # Prometheus Operator label (Opt-In)
+    release: prometheus

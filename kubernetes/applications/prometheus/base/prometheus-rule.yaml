@@ -598,6 +598,27 @@ spec:
             summary: "External Secrets metrics absent"
             description: "externalsecret_status_condition has not been scraped for more than 15m, so ExternalSecretNotReady is blind and a token that stops renewing goes unnoticed until it runs out."
 
+    - name: grafana-operator-alerts
+      rules:
+        - alert: GrafanaOperatorReconcileFailing
+          # A failed apply retries with a backoff capped at ~17m, so it counts in every 20m window; a Grafana restart clears in minutes
+          expr: sum by (controller) (increase(controller_runtime_reconcile_errors_total{namespace="grafana-operator"}[20m])) > 0
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Grafana Operator failing to apply {{ $labels.controller }} resources"
+            description: "The grafana-operator has failed to reconcile at least one {{ $labels.controller }} for 30m. Grafana keeps what the last successful apply left, so a dashboard or data source in Git and the one in Grafana drift apart without an error in the UI. The resource's status condition and the operator log name it, with the Grafana API's answer."
+
+        - alert: GrafanaOperatorMetricsAbsent
+          expr: absent(controller_runtime_reconcile_errors_total{namespace="grafana-operator"})
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Grafana Operator metrics absent"
+            description: "controller_runtime_reconcile_errors_total of the grafana-operator has not been scraped for more than 15m, so GrafanaOperatorReconcileFailing is blind and a dashboard that stops applying goes unnoticed."
+
     - name: authentik-alerts
       rules:
         - alert: AuthentikBlueprintError
