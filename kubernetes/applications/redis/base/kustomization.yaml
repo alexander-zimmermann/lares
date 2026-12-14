@@ -18,6 +18,3 @@ labels:
   - includeSelectors: true
     pairs:
       app.kubernetes.io/name: redis
-
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "2"

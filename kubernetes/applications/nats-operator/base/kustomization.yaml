@@ -19,6 +19,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.app: nats-operator
-
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "9"
