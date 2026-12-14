@@ -21,6 +21,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.app: nats
-
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "10"
