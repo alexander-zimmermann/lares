@@ -20,12 +20,11 @@ spec:
       # Construct application name to appname-{prod|dev}, where appname is derived from Segment 2 and -(prod|dev) is appended via replacement
       name: "{{index .path.segments 2}}"
       annotations:
-        # Read common annotations from the parsed Kustomization file content
-        argocd.argoproj.io/sync-wave: '{{ index .commonAnnotations "argocd.argoproj.io/sync-wave" | default "0" }}'
-        argocd.argoproj.io/compare-options: '{{ index .commonAnnotations "argocd.argoproj.io/compare-options" | default "" }}'
-        argocd.argoproj.io/sync-options: '{{ index .commonAnnotations "argocd.argoproj.io/sync-options" | default "" }}'
+        # Read from the Kustomization's commonAnnotations; dig returns the default when the block or the key is missing
+        argocd.argoproj.io/compare-options: '{{ dig "commonAnnotations" "argocd.argoproj.io/compare-options" "" . }}'
+        argocd.argoproj.io/sync-options: '{{ dig "commonAnnotations" "argocd.argoproj.io/sync-options" "" . }}'
         # Only re-render manifests when files under the app directory changed (default ../.. = app root)
-        argocd.argoproj.io/manifest-generate-paths: '{{ index .commonAnnotations "argocd.argoproj.io/manifest-generate-paths" | default "../.." }}'
+        argocd.argoproj.io/manifest-generate-paths: '{{ dig "commonAnnotations" "argocd.argoproj.io/manifest-generate-paths" "../.." . }}'
     spec:
       project: default
       source:
