@@ -47,6 +47,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.app: solaredge2mqtt
-
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "10"
