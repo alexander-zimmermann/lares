@@ -23,6 +23,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.app: smtprelay
-
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "10"
