@@ -90,6 +90,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.component: ingress-controller
-
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "-8"
