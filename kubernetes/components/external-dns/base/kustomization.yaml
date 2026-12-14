@@ -21,6 +21,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.component: external-dns
-
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "-1"
