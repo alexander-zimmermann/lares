@@ -21,6 +21,8 @@ spec:
       name: "{{index .path.segments 2}}"
       annotations:
         # Read from the Kustomization's commonAnnotations; dig returns the default when the block or the key is missing
+        # Argo CD takes this key over from the bootstrap apply's field manager here, so that removing it next actually drops it
+        argocd.argoproj.io/sync-wave: '{{ dig "commonAnnotations" "argocd.argoproj.io/sync-wave" "0" . }}'
         argocd.argoproj.io/compare-options: '{{ dig "commonAnnotations" "argocd.argoproj.io/compare-options" "" . }}'
         argocd.argoproj.io/sync-options: '{{ dig "commonAnnotations" "argocd.argoproj.io/sync-options" "" . }}'
         # Only re-render manifests when files under the app directory changed (default ../.. = app root)
