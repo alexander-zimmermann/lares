@@ -4,8 +4,8 @@ kind: Kustomization
 namespace: agents
 
 # No namespace.yaml here: `agents` is created and owned by the hermes
-# application at wave 12, and two ArgoCD apps rendering one Namespace would
-# fight over its labels.
+# application, and two ArgoCD apps rendering one Namespace would fight over
+# its labels.
 
 # The sealed key of the write App the GitHub deliveries are opened as.
 resources:
@@ -36,8 +36,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.app: lares-agent-trigger
-
-# Wave 13 = after nats (10), lares-mcp-bridge (11) and hermes (12): the trigger
-# needs the stream, the ledger and the Runs API before it has anything to do.
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "13"

@@ -24,7 +24,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.app: open-webui
-
-# Wave 13 = after hermes (12), whose profiles the connections reach.
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "13"

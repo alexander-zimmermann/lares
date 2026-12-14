@@ -42,7 +42,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.app: unifi-mcp
-
-# Wave 12 = beside the gateway, its only caller.
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "12"

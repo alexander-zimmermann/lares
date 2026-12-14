@@ -24,8 +24,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.app: grafana-mcp
-
-# Wave 12 = beside the gateway, its only caller; after grafana (9), whose
-# instance the service account is created in.
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "12"

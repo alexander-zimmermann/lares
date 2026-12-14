@@ -37,8 +37,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.app: lares-policy-gateway
-
-# Wave 11 = after knx-nats-bridge (10), whose catalog it loads, and before the
-# agent gateway (12), which asks it.
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "11"
