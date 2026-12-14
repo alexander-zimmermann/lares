@@ -52,6 +52,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.component: csi-block-storage-controller
-
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "-2"
