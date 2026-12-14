@@ -232,31 +232,22 @@ ci_vendor_config:
       - proxmox-backup-server
 
     disk_setup:
-      /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1:
-        table_type: gpt
-        layout: true
-        overwrite: true
       /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi2:
         table_type: gpt
         layout: true
         overwrite: true
 
     fs_setup:
-      - label: ds-primary
-        filesystem: ext4
-        device: /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1
-        partition: auto
       - label: swap
         filesystem: swap
         device: /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi2
         partition: auto
 
     mounts:
-      - ["LABEL=ds-primary", "/mnt/datastore-primary"]
       - ["LABEL=swap", "none", "swap", "sw", "0", "0"]
       - [
           "storage.zimmermann.eu.com:/var/nfs/shared/proxmox",
-          "/mnt/datastore-secondary",
+          "/mnt/datastore-primary",
           "nfs",
           "defaults,_netdev,nofail,vers=3,rw,nolock,x-systemd.automount,x-systemd.idle-timeout=600,x-systemd.after=cloud-init-network.service",
           "0",
@@ -267,7 +258,6 @@ ci_vendor_config:
 
     bootcmd:
       - ["mkdir", "-p", "/mnt/datastore-primary"]
-      - ["mkdir", "-p", "/mnt/datastore-secondary"]
 
     runcmd:
       ## Apply the networkd drop-in from write_files
@@ -275,11 +265,9 @@ ci_vendor_config:
       ## Set locale (after locales package is installed)
       - ["locale-gen", "de_DE.UTF-8"]
       - ["localectl", "set-locale", "LANG=de_DE.UTF-8"]
-      ## Set permissions for data disk and config directory
-      - ["chown", "-R", "backup:backup", "/mnt/datastore-primary"]
       ## Trigger NFS automount (will reconnect after reboots via systemd)
       - ["systemctl", "daemon-reload"]
-      - ["ls", "/mnt/datastore-secondary"]
+      - ["ls", "/mnt/datastore-primary"]
       ## Root password: the 60-pbs provider authenticates with it. The file
       ## lives on tmpfs and goes right after use; printf restores the newline
       ## that write_files strips
