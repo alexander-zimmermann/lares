@@ -30,6 +30,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.component: reloader
-
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "-1"
