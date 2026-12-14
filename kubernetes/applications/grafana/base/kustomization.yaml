@@ -52,6 +52,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.app: grafana
-
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "9"

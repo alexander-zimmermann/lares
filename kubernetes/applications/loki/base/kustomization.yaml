@@ -30,6 +30,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.app: loki
-
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "4"
