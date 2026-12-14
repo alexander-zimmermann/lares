@@ -46,6 +46,12 @@ extraSecretMounts:
     defaultMode: 0440
     mountPath: /etc/grafana/secrets-oidc
     readOnly: true
+  # Mount the credentials /metrics requires; the ServiceMonitor sends the same pair
+  - name: grafana-metrics-credentials
+    secretName: grafana-metrics-credentials
+    defaultMode: 0440
+    mountPath: /etc/grafana/secrets-metrics
+    readOnly: true
 
 # OIDC URL env vars — injected per environment via overlay replacements
 env:
@@ -68,6 +74,24 @@ grafana.ini:
     scopes: "openid profile email"
     role_attribute_path: "contains(groups[*], 'platform-admins') && 'Admin' || 'Viewer'"
     auto_login: "false"
+  # /metrics is open by default and the Service is a LoadBalancer, so it answers only with these credentials
+  metrics:
+    basic_auth_username: "$__file{/etc/grafana/secrets-metrics/username}"
+    basic_auth_password: "$__file{/etc/grafana/secrets-metrics/password}"
+
+# Prometheus scrapes Grafana's own metrics: HTTP requests per handler, data source calls
+serviceMonitor:
+  enabled: true
+  labels:
+    # Prometheus Operator label (Opt-In)
+    release: prometheus
+  basicAuth:
+    username:
+      name: grafana-metrics-credentials
+      key: username
+    password:
+      name: grafana-metrics-credentials
+      key: password
 
 # Sidecar Configuration (Auto-import)
 sidecar:
