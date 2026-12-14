@@ -4,8 +4,8 @@ kind: Kustomization
 namespace: agents
 
 # No namespace.yaml here: `agents` is created and owned by the hermes
-# application at wave 12, and two ArgoCD apps rendering one Namespace would
-# fight over its labels.
+# application, and two ArgoCD apps rendering one Namespace would fight over
+# its labels.
 # The read-only App's key, which the token generator signs in with.
 resources:
   - sealed-secret.yaml
@@ -23,8 +23,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.app: github-mcp-server
-
-# Wave 12 = beside hermes, which owns the namespace; the token needs the
-# External Secrets CRDs (component, wave -1).
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "12"

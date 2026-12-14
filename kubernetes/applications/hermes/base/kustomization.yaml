@@ -73,7 +73,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.app: hermes
-
-# Wave 12 = after lares-mcp-bridge (11), the only in-cluster dependency.
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "12"
