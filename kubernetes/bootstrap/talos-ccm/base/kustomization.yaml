@@ -16,6 +16,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.component: talos-ccm
-
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "-5"
