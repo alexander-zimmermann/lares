@@ -16,6 +16,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.component: metrics-server
-
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "-5"
