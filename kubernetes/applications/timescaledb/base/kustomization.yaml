@@ -25,7 +25,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.app: timescaledb
-
-# Wave 3 = apps that consume the CNPG Cluster CR (operator wave 1, plugin wave 2).
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "3"

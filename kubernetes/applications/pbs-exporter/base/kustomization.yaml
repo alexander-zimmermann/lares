@@ -20,6 +20,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.app: pbs-exporter
-
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "10"

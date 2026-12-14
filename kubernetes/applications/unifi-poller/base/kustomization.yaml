@@ -27,6 +27,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.app: unifi-poller
-
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "10"
