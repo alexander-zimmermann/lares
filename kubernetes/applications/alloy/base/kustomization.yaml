@@ -30,6 +30,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.app: alloy
-
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "8"

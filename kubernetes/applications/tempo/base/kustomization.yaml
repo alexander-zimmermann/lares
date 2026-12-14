@@ -17,6 +17,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.app: tempo
-
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "4"

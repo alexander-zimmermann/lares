@@ -32,6 +32,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.app: gatus
-
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "9"
