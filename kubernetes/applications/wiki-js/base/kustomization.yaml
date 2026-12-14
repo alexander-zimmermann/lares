@@ -22,6 +22,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.app: wiki-js
-
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "10"

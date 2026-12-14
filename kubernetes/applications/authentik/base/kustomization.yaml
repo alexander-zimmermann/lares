@@ -78,6 +78,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.app: authentik
-
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "3"
