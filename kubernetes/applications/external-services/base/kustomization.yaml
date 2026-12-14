@@ -15,6 +15,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.component: external-services
-
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "10"
