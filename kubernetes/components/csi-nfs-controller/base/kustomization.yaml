@@ -19,6 +19,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.component: csi-nfs-controller
-
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "-2"
