@@ -26,6 +26,3 @@ labels:
   - includeSelectors: false
     pairs:
       lares.app: node-red
-
-commonAnnotations:
-  argocd.argoproj.io/sync-wave: "10"
