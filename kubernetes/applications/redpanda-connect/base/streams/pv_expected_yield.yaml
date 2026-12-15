@@ -1,0 +1,90 @@
+# What each PV plane should have made per day -> TimescaleDB + parquet cold archive.
+#
+#   pv.expected_yield -> pv_expected_yield
+#
+# The diagnostics engine publishes the whole series after every run of the
+# fault that judges the planes: per plane, every UTC day with its expected
+# kWh. The table is made equal to the message.
+input:
+  nats_jetstream:
+    urls: ["nats://nats.nats.svc:4222"]
+    auth:
+      user: redpanda-connect
+      password: ${NATS_PASSWORD}
+    stream: PV
+    subject: pv.expected_yield
+    durable: redpanda-connect-pv-expected-yield
+    deliver: all
+    ack_wait: 20m
+    max_ack_pending: 5000
+    # Join the trace carried in the NATS headers
+    extract_tracing_map: root = @
+
+output:
+  broker:
+    pattern: fan_out
+    outputs:
+      - sql_raw:
+          driver: pgx
+          # One series at a time
+          max_in_flight: 1
+          dsn: postgres://${PGUSER}:${PGPASSWORD}@timescaledb-db-pooler.timescaledb.svc.cluster.local:5432/homelab?sslmode=disable
+          init_statement: |
+            SET timezone = 'UTC';
+          # A row the message does not hold is deleted; updated_at moves
+          # only with the value, to the time the series was computed. A
+          # series older than a stored value was delivered again and is skipped
+          query: |
+            WITH computed AS (
+                SELECT plane.key AS plane, day.key::date AS day,
+                       day.value::double precision AS expected_kwh
+                FROM jsonb_each($1::jsonb) AS plane, jsonb_each_text(plane.value) AS day
+            ), newest AS (
+                SELECT NOT EXISTS (
+                    SELECT 1 FROM pv_expected_yield WHERE updated_at > $2::timestamptz
+                ) AS is_this
+            ), gone AS (
+                DELETE FROM pv_expected_yield AS stored
+                WHERE (SELECT is_this FROM newest)
+                  AND NOT EXISTS (
+                    SELECT 1 FROM computed
+                    WHERE computed.plane = stored.plane AND computed.day = stored.day
+                )
+            )
+            INSERT INTO pv_expected_yield (plane, day, expected_kwh, updated_at)
+            SELECT plane, day, expected_kwh, $2::timestamptz FROM computed
+            WHERE (SELECT is_this FROM newest)
+            ON CONFLICT (plane, day) DO UPDATE
+            SET expected_kwh = EXCLUDED.expected_kwh, updated_at = EXCLUDED.updated_at
+            WHERE pv_expected_yield.expected_kwh IS DISTINCT FROM EXCLUDED.expected_kwh
+          args_mapping: |
+            root = [
+              this.planes.format_json(),
+              this.time,
+            ]
+      - aws_s3:
+          bucket: nats-archive
+          object_canned_acl: private
+          region: us-east-1
+          endpoint: http://rustfs-svc.rustfs.svc.cluster.local:9000
+          force_path_style_urls: true
+          credentials:
+            id: ${RUSTFS_ACCESS_KEY}
+            secret: ${RUSTFS_SECRET_KEY}
+          path: pv_expected_yield/${!now().ts_format("2006/01/02/15")}/${!uuid_v4()}.parquet
+          batching:
+            count: 2000
+            period: 15m
+            processors:
+              - mapping: |
+                  root = {
+                    "time":    this.time,
+                    "subject": meta("nats_subject"),
+                    "payload": content().string(),
+                  }
+              - parquet_encode:
+                  default_compression: zstd
+                  schema:
+                    - { name: time,    type: UTF8 }
+                    - { name: subject, type: UTF8 }
+                    - { name: payload, type: UTF8 }

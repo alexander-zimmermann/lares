@@ -1,0 +1,76 @@
+# The diagnostics engine's forecast pulls -> TimescaleDB + parquet cold archive.
+#
+#   forecast.weather.series, forecast.pv.series -> mcp_forecasts
+#
+# One message per pull: every instant it covers, with the metrics forecast
+# for it. The scalars on forecast.pv.* do not match the subject filter.
+input:
+  nats_jetstream:
+    urls: ["nats://nats.nats.svc:4222"]
+    auth:
+      user: redpanda-connect
+      password: ${NATS_PASSWORD}
+    stream: FORECAST
+    subject: forecast.*.series
+    durable: redpanda-connect-forecast
+    deliver: all
+    ack_wait: 20m
+    max_ack_pending: 5000
+    # Join the trace carried in the NATS headers
+    extract_tracing_map: root = @
+
+output:
+  broker:
+    pattern: fan_out
+    outputs:
+      - sql_raw:
+          driver: pgx
+          # One pull at a time
+          max_in_flight: 1
+          dsn: postgres://${PGUSER}:${PGPASSWORD}@timescaledb-db-pooler.timescaledb.svc.cluster.local:5432/homelab?sslmode=disable
+          init_statement: |
+            SET timezone = 'UTC';
+          # created_at is the time of the pull: a later pull overwrites an
+          # instant, a message delivered again after it does not
+          query: |
+            INSERT INTO mcp_forecasts (forecast_for, created_at, source, metric, model, forecast_value)
+            SELECT instant.key::timestamptz, $1::timestamptz, $2::text, metric.key, $3::text,
+                   metric.value::double precision
+            FROM jsonb_each($4::jsonb) AS instant, jsonb_each_text(instant.value) AS metric
+            ON CONFLICT (forecast_for, source, metric, model) DO UPDATE
+            SET forecast_value = EXCLUDED.forecast_value,
+                created_at     = EXCLUDED.created_at
+            WHERE mcp_forecasts.created_at <= EXCLUDED.created_at
+          args_mapping: |
+            root = [
+              this.time,
+              this.source,
+              this.model,
+              this.series.format_json(),
+            ]
+      - aws_s3:
+          bucket: nats-archive
+          object_canned_acl: private
+          region: us-east-1
+          endpoint: http://rustfs-svc.rustfs.svc.cluster.local:9000
+          force_path_style_urls: true
+          credentials:
+            id: ${RUSTFS_ACCESS_KEY}
+            secret: ${RUSTFS_SECRET_KEY}
+          path: forecast/${!now().ts_format("2006/01/02/15")}/${!uuid_v4()}.parquet
+          batching:
+            count: 2000
+            period: 15m
+            processors:
+              - mapping: |
+                  root = {
+                    "time":    this.time,
+                    "subject": meta("nats_subject"),
+                    "payload": content().string(),
+                  }
+              - parquet_encode:
+                  default_compression: zstd
+                  schema:
+                    - { name: time,    type: UTF8 }
+                    - { name: subject, type: UTF8 }
+                    - { name: payload, type: UTF8 }

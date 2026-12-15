@@ -50,6 +50,9 @@ configMapGenerator:
       - streams/miele_eco.yaml
       - streams/ruuvi.yaml
       - streams/infra_status.yaml
+      - streams/forecast.yaml
+      - streams/satellite_radiation.yaml
+      - streams/pv_expected_yield.yaml
 
 patches:
   # Expose redpanda-connect service via Cilium/BGP-announced LoadBalancer so

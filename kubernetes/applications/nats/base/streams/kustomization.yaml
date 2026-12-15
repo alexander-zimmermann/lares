@@ -14,11 +14,12 @@ resources:
   - ruuvi.yaml
   # Engine output, retained for a consumer to read rather than for seeding.
   - episode.yaml
+  - forecast.yaml
+  - pv.yaml
   # Derived streams (republished/computed subjects), kept only so the
   # knx-nats-bridge read responder can be seeded after a restart.
   - wallbox-knx.yaml
   - unifi-arm.yaml
   - fault.yaml
-  - forecast.yaml
   - energy.yaml
   - infra.yaml

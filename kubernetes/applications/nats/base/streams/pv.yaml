@@ -1,0 +1,19 @@
+# What the lares-diagnostics-engine fetches and computes about the PV plant:
+# the hours the satellite saw of the sky over the site (pv.satellite_radiation,
+# one message per UTC day of a pull) and what each plane should have made per
+# day (pv.expected_yield, the whole series after every run of the plane fault).
+# The satellite_radiation and pv_expected_yield pipelines write both to
+# TimescaleDB and the parquet archive.
+apiVersion: jetstream.nats.io/v1beta2
+kind: Stream
+metadata:
+  name: pv
+  namespace: nats
+spec:
+  name: PV
+  subjects:
+    - pv.>
+  storage: file
+  retention: limits
+  maxAge: 168h
+  replicas: 1
