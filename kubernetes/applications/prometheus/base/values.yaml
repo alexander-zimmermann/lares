@@ -224,11 +224,9 @@ alertmanager:
               storage: PLACEHOLDER
 
 prometheus:
-  # Expose Prometheus service via Cilium/BGP-announced LoadBalancer
+  # ClusterIP only: no sign-in of its own; on the LAN it is read through Grafana, which has one
   service:
-    type: LoadBalancer
-    labels:
-      bgp.cilium.io/advertise-service: default
+    type: ClusterIP
 
   prometheusSpec:
     # Reaches smartctl_exporter on pve-1 in Infrastructure with an egress IP (egress gateway policies in components/cilium)
