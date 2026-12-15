@@ -125,6 +125,7 @@ deployment:
       type: RuntimeDefault
 
 # LoadBalancer with BGP advertisement via Cilium — static IP injected per environment via overlay
+# open on purpose: the household reads the status page on the LAN while the uplink is down
 service:
   enabled: true
   type: LoadBalancer
