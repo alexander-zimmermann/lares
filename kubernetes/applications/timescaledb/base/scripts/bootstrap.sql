@@ -825,7 +825,12 @@ SELECT k.time, k.ga, k.knx_main, k.knx_middle, k.knx_sub, k.dpt, k.value,
 FROM knx k LEFT JOIN ga_catalog n USING (ga);
 
 -- =========================================================
--- mcp_forecasts — model predictions (statsforecast + Forecast.Solar)
+-- mcp_forecasts — what the diagnostics engine's forecast pulls predict:
+-- Forecast.Solar's power curve and Open-Meteo's weather hours. The engine
+-- publishes each pull on forecast.*.series and the forecast pipeline
+-- stores one row per instant and metric; a later pull overwrites it, and
+-- created_at is the time of the pull that wrote the row.
+-- Written by connect, read by the read-only roles.
 -- =========================================================
 CREATE TABLE IF NOT EXISTS mcp_forecasts (
     forecast_for    TIMESTAMPTZ      NOT NULL,
@@ -846,12 +851,13 @@ SELECT add_retention_policy('mcp_forecasts', INTERVAL '90 days');
 -- satellite_radiation — what the sky delivered over the site: the global
 -- horizontal, direct normal and diffuse horizontal irradiance EUMETSAT
 -- SARAH-3 derives from orbit, pulled hourly through Open-Meteo by the
--- engine's satellite-radiation job. One row per hour and model; a value
+-- engine's satellite-radiation job, published on pv.satellite_radiation
+-- and stored by the pipeline of that name. One row per hour and model; a value
 -- at T is the backward mean over (T-1h, T] in W/m². What a plane makes of
 -- an hour is computed by the engine from the site file, never stored. An
 -- hour the satellite has not delivered has no row — a day with fewer than
 -- 24 rows is unjudged, never zero.
--- Written by lares_diagnostics_engine_rw, read by the read-only roles.
+-- Written by connect, read by the read-only roles.
 -- =========================================================
 CREATE TABLE IF NOT EXISTS satellite_radiation (
     time       TIMESTAMPTZ      NOT NULL,
@@ -863,7 +869,7 @@ CREATE TABLE IF NOT EXISTS satellite_radiation (
     PRIMARY KEY (time, model)
 );
 SELECT create_hypertable('satellite_radiation', 'time', chunk_time_interval => INTERVAL '30 days');
--- Public and re-fetchable, so bounded and without a parquet archive: three years = the calibration year plus two judged years.
+-- Public and re-fetchable, so bounded: three years = the calibration year plus two judged years.
 SELECT add_retention_policy('satellite_radiation', INTERVAL '3 years');
 
 -- =========================================================
@@ -905,10 +911,12 @@ CREATE TABLE IF NOT EXISTS fault_references (
 -- plane's performance ratio. A panel cannot rebuild the number (sun
 -- position, reflection, horizon, inverter limit), so it reads it here.
 -- Every run of the fault that judges the planes recomputes the whole
--- stored series: the rows follow the files as they are now, and a day the
--- satellite series holds incompletely has no row. `updated_at` moves only
--- with the value.
--- Written by lares_diagnostics_engine_rw, read by the read-only roles.
+-- stored series and publishes it on pv.expected_yield; the pipeline of
+-- this table's name makes the table equal to the message: the rows follow
+-- the files as they are now, and a day the satellite series holds
+-- incompletely has no row. `updated_at` moves only with the value, to
+-- the time the run computed it.
+-- Written by connect, read by the read-only roles.
 -- =========================================================
 CREATE TABLE IF NOT EXISTS pv_expected_yield (
     plane        TEXT             NOT NULL,

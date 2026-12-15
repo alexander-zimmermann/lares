@@ -1,8 +1,8 @@
 # CronJob: hourly Open-Meteo weather pull. Keyless public API, DWD ICON
-# model (icon_seamless, ~2 km, covers Eupen). Upserts five hourly metrics
-# into `mcp_forecasts` (model=open_meteo) so the Phase-4 get_weather_forecast
-# MCP tool reads from TSDB. Backs heating recommendations + (later) the
-# seasonal model's weather exogenous variable.
+# model (icon_seamless, ~2 km, covers Eupen). Publishes five metrics per
+# hour as one message on forecast.weather.series; the forecast pipeline
+# stores them in `mcp_forecasts` (model=open_meteo), where the
+# get_weather_forecast MCP tool and the rain fault read them.
 # Schedule :20 of every hour — staggered past forecast-solar (:15).
 apiVersion: batch/v1
 kind: CronJob
@@ -37,8 +37,7 @@ spec:
                   value: "5432"
                 - name: MCP_DB_NAME
                   value: homelab
-                # Settings() requires read creds even though this job only
-                # writes via db_write_dsn.
+                # Settings() requires read creds even though this job opens no connection.
                 - name: MCP_DB_USERNAME
                   valueFrom:
                     secretKeyRef:
@@ -48,16 +47,6 @@ spec:
                   valueFrom:
                     secretKeyRef:
                       name: timescaledb-db-lares-mcp-bridge-ro-secret
-                      key: password
-                - name: MCP_DB_WRITE_USERNAME
-                  valueFrom:
-                    secretKeyRef:
-                      name: timescaledb-db-lares-diagnostics-engine-rw-secret
-                      key: username
-                - name: MCP_DB_WRITE_PASSWORD
-                  valueFrom:
-                    secretKeyRef:
-                      name: timescaledb-db-lares-diagnostics-engine-rw-secret
                       key: password
                 # Open-Meteo, keyless — the job requests timezone=UTC for the
                 # site's location, so no API key or local-tz handling.
