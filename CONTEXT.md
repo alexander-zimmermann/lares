@@ -323,6 +323,13 @@ Terms this repo uses with a specific meaning. Use these words, not synonyms.
 - **Dual-homed** — an app reachable two ways: from the LAN directly on its
   own LB IP under `*.zimmermann.eu.com`, and through Cloudflare and
   Traefik under `*.zimmermann.sh`. Intended, not an artefact.
+- **Open on purpose** — a LoadBalancer Service that answers on its LB IP
+  without a sign-in of its own, because a named client on the LAN needs
+  it: a device that cannot sign in, or a person while the uplink is down.
+  It says so in one comment line at the Service,
+  `open on purpose: <reason>`. A listener that writes is open on purpose
+  only with a narrower check of who sends
+  ([ADR 0004](docs/adr/0004-network-zones-on-the-udm-egress-keys-per-pod-label.md)).
 - **LB pool** (avoid: IP pool, LoadBalancer range) — the special-purpose
   block of the Kubernetes zone from which Cilium hands out LoadBalancer
   IPs, routed to the UDM by BGP. One pool for every Service.
