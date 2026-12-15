@@ -1,6 +1,7 @@
 # CronJob: hourly pull of what the satellite saw of the sky over the site
 # (EUMETSAT SARAH-3 through Open-Meteo's keyless satellite archive: global,
-# direct and diffuse irradiance) into `satellite_radiation` — the measured
+# direct and diffuse irradiance), published on pv.satellite_radiation and
+# stored in `satellite_radiation` by the pipeline of that name — the measured
 # sky pv_underperformance is judged against. Each run reaches three days
 # behind the newest stored hour, so a missed run is made up by the next;
 # the first run backfills from the start date. 24 calls a day of the
@@ -39,8 +40,7 @@ spec:
                   value: "5432"
                 - name: MCP_DB_NAME
                   value: homelab
-                # Settings() requires read creds even though this job only
-                # writes via db_write_dsn.
+                # Read creds: the job reads how far the stored series reaches.
                 - name: MCP_DB_USERNAME
                   valueFrom:
                     secretKeyRef:
@@ -50,16 +50,6 @@ spec:
                   valueFrom:
                     secretKeyRef:
                       name: timescaledb-db-lares-mcp-bridge-ro-secret
-                      key: password
-                - name: MCP_DB_WRITE_USERNAME
-                  valueFrom:
-                    secretKeyRef:
-                      name: timescaledb-db-lares-diagnostics-engine-rw-secret
-                      key: username
-                - name: MCP_DB_WRITE_PASSWORD
-                  valueFrom:
-                    secretKeyRef:
-                      name: timescaledb-db-lares-diagnostics-engine-rw-secret
                       key: password
                 # Where a plane without rows begins: the first day of the
                 # healthy year the performance ratios were calibrated on.

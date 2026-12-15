@@ -69,19 +69,10 @@ BEGIN
         END LOOP;
     END LOOP;
 
-    -- Forecast writer — INSERT + UPDATE on mcp_forecasts.
-    -- UPDATE is needed for `INSERT … ON CONFLICT DO UPDATE` idempotency.
-    -- Production hypertables (knx, ems_esp, warp_*, solaredge_*) stay read-only.
-    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'lares_diagnostics_engine_rw')
-       AND EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'mcp_forecasts') THEN
-        GRANT INSERT, UPDATE ON mcp_forecasts TO lares_diagnostics_engine_rw;
-    END IF;
-
-    -- Satellite reference — the same engine role stores the hourly sky
-    -- over the site; UPDATE covers the upsert of a re-pulled hour.
-    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'lares_diagnostics_engine_rw')
-       AND EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'satellite_radiation') THEN
-        GRANT INSERT, UPDATE ON satellite_radiation TO lares_diagnostics_engine_rw;
+    -- Engine writer — the blocks below are its whole write surface: the
+    -- revoke takes back whatever a table without a block still holds.
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'lares_diagnostics_engine_rw') THEN
+        REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public FROM lares_diagnostics_engine_rw;
     END IF;
 
     -- Declared copies — the engine rewrites them on every detect-faults
@@ -90,13 +81,6 @@ BEGIN
        AND EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'pv_planes')
        AND EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'fault_references') THEN
         GRANT INSERT, UPDATE, DELETE ON pv_planes, fault_references TO lares_diagnostics_engine_rw;
-    END IF;
-
-    -- Stored expectation — the engine recomputes it on every run of the
-    -- plane fault; DELETE takes out what the run no longer computes.
-    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'lares_diagnostics_engine_rw')
-       AND EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'pv_expected_yield') THEN
-        GRANT INSERT, UPDATE, DELETE ON pv_expected_yield TO lares_diagnostics_engine_rw;
     END IF;
 
     -- Freshness gauges — CNPG's exporter runs the Cluster's custom queries

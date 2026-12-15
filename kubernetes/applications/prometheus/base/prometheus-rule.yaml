@@ -492,18 +492,18 @@ spec:
             severity: warning
           annotations:
             summary: "Satellite irradiance {{ $labels.model }} stopped moving"
-            description: "The newest stored hour of satellite_radiation for model {{ $labels.model }} is {{ $value | humanizeDuration }} old. Nothing breaks, but the days without irradiance stay unjudged by pv_underperformance. Check the lares-diagnostics-engine-satellite-radiation CronJob and Open-Meteo's satellite archive; the next good run refills the gap by itself."
+            description: "The newest stored hour of satellite_radiation for model {{ $labels.model }} is {{ $value | humanizeDuration }} old. Nothing breaks, but the days without irradiance stay unjudged by pv_underperformance. Check the lares-diagnostics-engine-satellite-radiation CronJob, Open-Meteo's satellite archive and the redpanda-connect satellite_radiation pipeline (consumer redpanda-connect-satellite-radiation on PV); the next good run refills the gap by itself."
 
         - alert: ForecastStale
-          # The newest write per forecast model; both pull jobs rewrite their
-          # whole horizon every hour.
+          # The newest pull stored per forecast model; both pull jobs publish
+          # their whole horizon every hour.
           expr: time() - max by (model) (cnpg_mcp_forecasts_last_created_timestamp_seconds) > 3 * 3600
           for: 15m
           labels:
             severity: warning
           annotations:
             summary: "Forecast {{ $labels.model }} stopped being written"
-            description: "The newest mcp_forecasts row of model {{ $labels.model }} was written {{ $value | humanizeDuration }} ago; the pull runs hourly. The prognosis addresses and the forecast tools of the MCP bridge answer from stale rows. Check the lares-diagnostics-engine-forecast-solar / -forecast-weather CronJob and the API behind it."
+            description: "The newest mcp_forecasts row of model {{ $labels.model }} comes from a pull {{ $value | humanizeDuration }} ago; the pull runs hourly. The prognosis addresses and the forecast tools of the MCP bridge answer from stale rows. Check the lares-diagnostics-engine-forecast-solar / -forecast-weather CronJob, the API behind it and the redpanda-connect forecast pipeline (consumer redpanda-connect-forecast on FORECAST)."
 
         - alert: SatelliteRadiationMetricsAbsent
           # The exporter drops a failing custom query silently, which would blind

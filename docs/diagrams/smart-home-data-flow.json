@@ -322,7 +322,7 @@
       "sublabel": "CronJobs",
       "stage": 4,
       "row": 4,
-      "explanation": "Scheduled jobs measure on the 1h aggregates. They write fault episodes and forecasts to TimescaleDB and publish fault levels, energy balance, forecast values and episode events on NATS.",
+      "explanation": "Scheduled jobs measure on the 1h aggregates and pull forecasts and the satellite's irradiance. They write fault episodes to TimescaleDB and publish everything else on NATS: fault levels, energy balance, forecasts, satellite hours, expected PV yield and episode events.",
       "sources": [
         {
           "path": "kubernetes/applications/lares-diagnostics-engine/base/detect-faults-cronjob.yaml",
@@ -455,8 +455,7 @@
       "id": "episodes",
       "from": "engine",
       "to": "tsdb",
-      "label": "episodes",
-      "classification": "+ forecasts"
+      "label": "episodes"
     },
     {
       "id": "last-msg",
@@ -471,11 +470,11 @@
       "id": "derived",
       "from": "engine",
       "to": "nats",
-      "label": "fault · energy · forecast · episode",
+      "label": "fault · energy · forecast · pv · episode",
       "variant": "dashed",
       "route": "bottom-channel",
       "payload": {
-        "summary": "Fault levels, energy balance, forecast values and episode events from the scheduled jobs"
+        "summary": "Fault levels, energy balance, forecasts, satellite hours, expected PV yield and episode events from the scheduled jobs"
       }
     }
   ],
@@ -493,7 +492,7 @@
       "dot": "amber",
       "title": "Back onto the bus",
       "items": [
-        "The engine publishes its results back on NATS",
+        "The engine publishes its results back on NATS; redpanda-connect stores its forecasts, satellite hours and expected PV yield like any source's values",
         "knx-nats-bridge writes mapped subjects onto KNX as telegrams and reads them back there, so they land in TimescaleDB too",
         "redpanda-connect itself publishes prepared values for KNX; the webhook pipeline for UniFi runs there too"
       ]

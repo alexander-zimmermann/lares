@@ -1,9 +1,10 @@
 # CronJob: hourly Forecast.Solar pull. Personal-Plus tier with both
 # PV planes (east + west) in a single request → 24 calls/day, well
-# under the 150/day quota. Upserts into `mcp_forecasts` so the
-# Phase-4 get_pv_forecast MCP tool reads from TSDB, and publishes four
-# derived scalars to forecast.pv.* (needs the NATS nkey below) for the
-# knx-nats-bridge GA mappings → KNX 15/4/70..73.
+# under the 150/day quota. Publishes the power curve as one message on
+# forecast.pv.series; the forecast pipeline stores it in `mcp_forecasts`,
+# where the get_pv_forecast MCP tool reads it. Four scalars derived from
+# it go out on forecast.pv.* for the knx-nats-bridge GA mappings → KNX
+# 15/4/70..73.
 # Schedule :15 of every hour — past the CAGG refresh storms at :00.
 apiVersion: batch/v1
 kind: CronJob
@@ -38,8 +39,7 @@ spec:
                   value: "5432"
                 - name: MCP_DB_NAME
                   value: homelab
-                # Settings() requires read creds even though this job only
-                # writes via db_write_dsn.
+                # Settings() requires read creds even though this job opens no connection.
                 - name: MCP_DB_USERNAME
                   valueFrom:
                     secretKeyRef:
@@ -50,22 +50,12 @@ spec:
                     secretKeyRef:
                       name: timescaledb-db-lares-mcp-bridge-ro-secret
                       key: password
-                - name: MCP_DB_WRITE_USERNAME
-                  valueFrom:
-                    secretKeyRef:
-                      name: timescaledb-db-lares-diagnostics-engine-rw-secret
-                      key: username
-                - name: MCP_DB_WRITE_PASSWORD
-                  valueFrom:
-                    secretKeyRef:
-                      name: timescaledb-db-lares-diagnostics-engine-rw-secret
-                      key: password
                 - name: MCP_FORECAST_SOLAR_API_KEY_FILE
                   value: /etc/forecast-solar/api-key
                 # The site file — what the house is; read by every job.
                 - name: MCP_SITE_FILE
                   value: /etc/lares-diagnostics-engine/site.yaml
-                # NATS — publish forecast.pv.* scalars for the KNX prognosis GAs.
+                # NATS — publish forecast.pv.series and the scalars for the KNX prognosis GAs.
                 - name: MCP_NATS_SERVERS
                   value: nats://nats.nats.svc.cluster.local:4222
                 - name: MCP_NATS_NKEY_SEED_FILE
