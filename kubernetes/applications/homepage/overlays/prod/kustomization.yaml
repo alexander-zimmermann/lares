@@ -65,18 +65,6 @@ replacements:
           - metadata.annotations.[external-dns.kubernetes.io/target]
 
 patches:
-  # Homepage service with static IP and BGP advertisement
-  - target:
-      kind: Service
-      name: homepage
-    patch: |-
-      - op: test
-        path: /spec/type
-        value: LoadBalancer
-      - op: add
-        path: /metadata/annotations/io.cilium~1lb-ipam-ips
-        value: "192.168.10.231"
-
   - target:
       kind: Deployment
       name: homepage

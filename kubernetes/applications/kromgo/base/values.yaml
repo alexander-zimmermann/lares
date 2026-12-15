@@ -63,12 +63,10 @@ deployment:
   securityContext:
     fsGroup: 1000
 
-# LoadBalancer with BGP advertisement via Cilium — static IP injected per environment via overlay
+# ClusterIP only: no sign-in of its own and no client on the LAN needs it, so Traefik is the one door
 service:
   enabled: true
-  type: LoadBalancer
-  additionalLabels:
-    bgp.cilium.io/advertise-service: default
+  type: ClusterIP
   ports:
     - port: 80
       name: http
