@@ -1,11 +1,11 @@
-# Layer 1 — `infrastructure/` · Proxmox IaC
+# Layer 1 — `infrastructure/` · everything below the cluster
 
 ## Context
 
-- `infrastructure/` is OpenTofu, not Terraform: provider features only Terraform supports, such as actions and list resources, do not work here. Provider pins sit in `infrastructure/versions.tf` and in each module's `required_providers` (`infrastructure/modules/<layer>-<name>/main.tf`), the values in `infrastructure/manifest/<layer>/*.yaml`. Find the consumers of a provider by grepping its resource prefix (`proxmox_virtual_environment_`, `pbs_`).
+- `infrastructure/` holds one OpenTofu root per product, each with its own state; today that is `infrastructure/proxmox/` (PVE and PBS). It is OpenTofu, not Terraform: provider features only Terraform supports, such as actions and list resources, do not work here. Provider pins sit in `infrastructure/proxmox/versions.tf` and in each module's `required_providers` (`infrastructure/proxmox/modules/<layer>-<name>/main.tf`), the values in `infrastructure/proxmox/manifest/<layer>/*.yaml`. Find the consumers of a provider by grepping its resource prefix (`proxmox_virtual_environment_`, `pbs_`).
 - High blast radius, research these deepest: bpg/proxmox and Omni.
-- Nothing in `infrastructure/` applies on merge: CI only runs `tofu validate` and cannot reach PVE or PBS, so there is no plan, and `tofu apply` runs by hand. Every VM has `protection = true`, so a provider change that would replace a VM is a breaking change.
-- Versions in `infrastructure/templates/30-cloud-init/` (Omni, its Proxmox infra provider, docker-volume-backup, static curl) reach a VM only through cloud-init at its first boot; the VM ignores later changes (`ignore_changes = [initialization]`). A bump takes effect at that VM's next rebuild, together with every bump since the last one.
+- Nothing in `infrastructure/` applies on merge: CI only runs `tofu validate` in every root and cannot reach PVE or PBS, so there is no plan, and `tofu apply` runs by hand. Every VM has `protection = true`, so a provider change that would replace a VM is a breaking change.
+- Versions in `infrastructure/proxmox/templates/30-cloud-init/` (Omni, its Proxmox infra provider, docker-volume-backup, static curl) reach a VM only through cloud-init at its first boot; the VM ignores later changes (`ignore_changes = [initialization]`). A bump takes effect at that VM's next rebuild, together with every bump since the last one.
 
 ## Step 5: compare the provider docs
 

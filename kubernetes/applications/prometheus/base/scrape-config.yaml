@@ -38,7 +38,7 @@ metadata:
     release: prometheus
 
 spec:
-  # smartctl_exporter runs on the Proxmox host (infrastructure/, 10-pve-node-core): the Talos VMs see no physical disks.
+  # smartctl_exporter runs on the Proxmox host (infrastructure/proxmox/, 10-pve-node-core): the Talos VMs see no physical disks.
   staticConfigs:
     - targets: ["pve-01.zimmermann.eu.com:9633"]
   scheme: HTTP

@@ -48,7 +48,7 @@ vars:
 includes:
   infra:
     taskfile: ./tasks/infrastructure.tasks.yaml
-    dir: ./infrastructure
+    dir: ./infrastructure/proxmox
   k8s:
     taskfile: ./tasks/kubernetes.tasks.yaml
   cluster:

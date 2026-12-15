@@ -111,11 +111,15 @@ jobs:
       - name: OpenTofu Format Check
         run: tofu fmt -check -recursive
 
-      - name: OpenTofu Init
-        run: tofu init -upgrade -backend=false
-
-      - name: OpenTofu Validate
-        run: tofu validate
+      # Every folder under infrastructure/ is one root
+      - name: OpenTofu Init and Validate
+        run: |
+          for root in */; do
+            echo "::group::${root%/}"
+            tofu -chdir="$root" init -upgrade -backend=false
+            tofu -chdir="$root" validate
+            echo "::endgroup::"
+          done
 
   # 4. Identify which K8s Workload has been modified
   resolve-workload:
