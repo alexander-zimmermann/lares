@@ -67,16 +67,16 @@ kubernetes/
 </a>
 </p>
 
-Secrets are encrypted with [Sealed Secrets](https://github.com/bitnami-labs/sealed-secrets) — the master key lives in `components/sealed-secrets-controller/base/master-key.yaml` and is **not** in git (it's seeded once per cluster via `task k8s:init`). Every `secret.yaml` in the tree has a matching `sealed-secret.yaml` that Argo applies; the controller decrypts it in-cluster. When a Secret changes, [Reloader](https://github.com/stakater/Reloader) rolls each workload that reads it and carries `reloader.stakater.com/auto: "true"`: every `application`-chart app by default, third-party charts that read their Secrets only at start by opt-in. A ConfigMap change rolls its workload through the kustomize content-hash name; a ConfigMap with a fixed name, as every one Kyverno clones to another namespace has, rolls its readers through Reloader as well.
+Secrets are encrypted with [Sealed Secrets](https://github.com/bitnami-labs/sealed-secrets) — the master key lives in `components/sealed-secrets-controller/base/master-key.sops.yaml`, encrypted with SOPS ([Secrets in git](../README.md#secrets-in-git)). `task k8s:init` decrypts it and seeds it once per cluster; no `kustomization.yaml` lists it, so Argo CD never applies it. Every `secret.yaml` in the tree has a matching `sealed-secret.yaml` that Argo applies; the controller decrypts it in-cluster. When a Secret changes, [Reloader](https://github.com/stakater/Reloader) rolls each workload that reads it and carries `reloader.stakater.com/auto: "true"`: every `application`-chart app by default, third-party charts that read their Secrets only at start by opt-in. A ConfigMap change rolls its workload through the kustomize content-hash name; a ConfigMap with a fixed name, as every one Kyverno clones to another namespace has, rolls its readers through Reloader as well.
 
 ### Key material
 
-Two files are required for `task k8s:init` and exist only outside of git:
+`task k8s:init` needs two things the repo does not hold in the clear:
 
-- `components/sealed-secrets-controller/base/master-key.yaml` — the sealed-secrets master key. **Losing it makes every `sealed-secret.yaml` in this tree unrecoverable**; keep an offline copy in the password manager and treat it like a root credential.
-- `components/sealed-secrets-controller/base/secret.yaml` — the DHI registry pull credentials.
+- The **age key**. It opens `components/sealed-secrets-controller/base/master-key.sops.yaml`, the sealed-secrets master key. **Losing the age key makes the master key, and with it every `sealed-secret.yaml` in this tree, unrecoverable**; it has a copy in the Passwords app, treat it like a root credential.
+- `components/sealed-secrets-controller/base/secret.yaml`, the DHI registry pull credentials, which is not in git.
 
-When rebuilding from scratch, restore both files from the password manager before running `task k8s:init`. `task k8s:unseal -- <sealed-secret.yaml>` can regenerate any plain `secret.yaml` from the repo as long as the master key is present.
+When rebuilding from scratch, put the age key into the login keychain first. `task k8s:unseal -- <sealed-secret.yaml>` then writes any plain `secret.yaml` from its sealed copy in the repo, the DHI one included.
 
 ### Domain conventions
 
@@ -98,7 +98,7 @@ From the repo root (uses [go-task](https://taskfile.dev)):
 | `task k8s:status`                               | Show nodes, pods (all namespaces), and Cilium status.                                                       |
 | `task k8s:show`                                 | Print the Argo CD admin password.                                                                           |
 | `task k8s:seal -- path/to/secret.yaml`          | Encrypt a plain secret for git. Writes `sealed-secret.yaml` next to it.                                     |
-| `task k8s:unseal -- path/to/sealed-secret.yaml` | Decrypt back to `secret.yaml` (needs local master key).                                                     |
+| `task k8s:unseal -- path/to/sealed-secret.yaml` | Decrypt back to `secret.yaml` (needs the age key).                                                     |
 | `task k8s:delete`                               | **Wipe every managed namespace** (prompted). Useful before re-bootstrapping.                                |
 
 ## Adding a new app

@@ -12,6 +12,10 @@ Each folder here is one OpenTofu root, named after the product it manages. A roo
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | [`proxmox/`](proxmox/README.md) | Proxmox VE and the Proxmox Backup Server: cluster settings, nodes, images, templates, the VM/LXC fleet, the PBS configuration |
 
+## Inputs
+
+A root keeps its inputs, the credentials and keys it cannot work without, in `secrets.tfvars.sops`: in git, encrypted as a whole with SOPS ([Secrets in git](../README.md#secrets-in-git)). The tasks hand tofu the decrypted file for one command at a time.
+
 ## Usage
 
 The `task infra:*` tasks work on `proxmox/`; its README lists them.

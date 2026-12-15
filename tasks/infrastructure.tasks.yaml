@@ -40,10 +40,12 @@ tasks:
     preconditions:
       - sh: command -v tofu
         msg: "OpenTofu (tofu) is not installed"
+      - sh: command -v sops
+        msg: "sops is not installed"
     deps: [init]
     prompt: "Are you sure you want to destroy the infrastructure?"
     cmds:
-      - tofu destroy -auto-approve
+      - sops exec-file secrets.tfvars.sops 'tofu destroy -auto-approve -var-file={}'
 
   status:
     desc: "show infrastructure drift"
@@ -54,10 +56,13 @@ tasks:
     preconditions:
       - sh: command -v tofu
         msg: "OpenTofu (tofu) is not installed"
+      - sh: command -v sops
+        msg: "sops is not installed"
     deps: [init]
     cmds:
-      - tofu refresh -concise > /dev/null
-      - tofu plan -concise -out tfplan
+      # sops hands tofu the decrypted inputs as a pipe, for this one command
+      - sops exec-file secrets.tfvars.sops 'tofu refresh -concise -var-file={} > /dev/null'
+      - sops exec-file secrets.tfvars.sops 'tofu plan -concise -var-file={} -out tfplan'
 
   show:
     desc: "show infrastructure outputs"
