@@ -15,7 +15,7 @@ The review tells the person who merges one of three things: merge it, do somethi
 
 Three independent layers, one top-level folder each. Each layer has its own file beside this one, with its context and its parts of steps 5 and 6 and of After merge:
 
-- Layer 1 — `infrastructure/` · Proxmox IaC: `infrastructure.md`
+- Layer 1 — `infrastructure/` · everything below the cluster, one OpenTofu root per product: `infrastructure.md`
 - Layer 2 — `cluster/` · Omni + Talos: `cluster.md`
 - Layer 3 — `kubernetes/` · Argo CD + Manifests: `kubernetes.md`
 

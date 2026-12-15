@@ -47,16 +47,16 @@ The part I'm most proud of is how the repo is **split into three independent lay
 
 ## The three layers
 
-### 🧱 Layer 1 — `infrastructure/` · Proxmox IaC
+### 🧱 Layer 1 — `infrastructure/` · Everything below the cluster
 
 [![OpenTofu](https://img.shields.io/badge/OpenTofu-1.11+-844FBA?style=flat-square&logo=opentofu&logoColor=white)](https://opentofu.org/)
 [![Proxmox](https://img.shields.io/badge/Proxmox%20VE-9.0-E57000?style=flat-square&logo=proxmox&logoColor=white)](https://www.proxmox.com/)
 
-[OpenTofu](https://opentofu.org/) with the [`bpg/proxmox`](https://github.com/bpg/terraform-provider-proxmox) provider, driven by split YAML manifests. Manages the Proxmox cluster settings, node config including VLANs, OS images, templates, and the entire VM/LXC fleet — including Windows 11 VMs with TPM/Secure Boot, a dedicated management VM that hosts Omni, and a [Proxmox Backup Server](https://www.proxmox.com/en/products/proxmox-backup-server/overview) VM that a second provider, [`rfdrew/pbs`](https://github.com/rfdrew/terraform-provider-pbs), configures through its API.
+[OpenTofu](https://opentofu.org/), one root per product, each with its own state. Today there is one, [`proxmox/`](infrastructure/proxmox/README.md): the [`bpg/proxmox`](https://github.com/bpg/terraform-provider-proxmox) provider, driven by split YAML manifests. It manages the Proxmox cluster settings, node config including VLANs, OS images, templates, and the entire VM/LXC fleet — including Windows 11 VMs with TPM/Secure Boot, a dedicated management VM that hosts Omni, and a [Proxmox Backup Server](https://www.proxmox.com/en/products/proxmox-backup-server/overview) VM that a second provider, [`rfdrew/pbs`](https://github.com/rfdrew/terraform-provider-pbs), configures through its API.
 
-**This layer has nothing to do with Kubernetes.** I could throw away everything above it and still have a clean, reproducible "Proxmox managed by code" setup.
+**This layer has nothing to do with Kubernetes.** Each root stands on its own: an apply in one never touches another.
 
-**Swap-out**: any IaC for any hypervisor. Replace `bpg/proxmox` with `libvirt`, `vsphere`, or a cloud provider and rewrite the `pve_*` and `pbs_*` modules. The manifest structure and cloud-init plumbing stay.
+**Swap-out**: any IaC for any hypervisor. In `proxmox/`, replace `bpg/proxmox` with `libvirt`, `vsphere`, or a cloud provider and rewrite the `pve_*` and `pbs_*` modules. The manifest structure and cloud-init plumbing stay.
 
 → [Full docs](infrastructure/README.md)
 
@@ -192,7 +192,7 @@ A quick taste of what's running — full catalog in [`kubernetes/README.md`](kub
 
 ```
 lares/
-├── infrastructure/   # Layer 1 — Proxmox IaC (OpenTofu + bpg/proxmox)
+├── infrastructure/   # Layer 1 — everything below the cluster, one OpenTofu root per product
 ├── cluster/          # Layer 2 — Omni cluster templates + machine classes
 ├── kubernetes/       # Layer 3 — Argo CD-reconciled manifests
 │

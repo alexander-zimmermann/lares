@@ -4,7 +4,7 @@ metadata:
   labels:
     blueprints.goauthentik.io/instantiate: "true"
 entries:
-  # OAuth2/OIDC Provider for the PBS `authentik` realm (infrastructure/manifest/60-pbs).
+  # OAuth2/OIDC Provider for the PBS `authentik` realm (infrastructure/proxmox/manifest/60-pbs).
   # Own client and secret: the PBS provider keeps the secret in OpenTofu state.
   # PBS sends its web UI origin as redirect_uri - no path, no trailing slash.
   - model: authentik_providers_oauth2.oauth2provider

@@ -86,7 +86,7 @@ Underlying command for `create` is `omnictl cluster template sync --file homelab
 
 ## Bootstrap sequence
 
-This only makes sense in combination with [Layer 1 (infrastructure)](../infrastructure/README.md):
+This only makes sense in combination with the [Proxmox root of Layer 1](../infrastructure/proxmox/README.md):
 
 1. **Infra up** — `task infra:create` brings the Proxmox VMs online. They boot a Talos image pre-baked with the Omni join token.
 2. **Omni sees them** — Machines register automatically and land in Omni as unassigned.

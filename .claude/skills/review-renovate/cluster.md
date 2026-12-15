@@ -6,7 +6,7 @@
 - Machine config patches sit in `cluster/patches/*.yaml`, the machine classes in `cluster/homelab-machine-classes.yaml`.
 - Nothing applies on merge: `task cluster:create` (`omnictl cluster template sync`) runs by hand, and Omni then upgrades the nodes one at a time. Until then the nodes run what `https://kromgo.zimmermann.sh/talos_version` and `https://kromgo.zimmermann.sh/kubernetes_version` show.
 - Renovate bounds the Kubernetes version before each run: at most the newest one the pinned Talos supports, and at most one minor above the current one, which is all Omni accepts per sync.
-- A Talos minor also needs an Omni that supports it; Omni's version sits in `infrastructure/templates/30-cloud-init/cluster-mgmt/omni-bootstrap.conf.tftpl`.
+- A Talos minor also needs an Omni that supports it; Omni's version sits in `infrastructure/proxmox/templates/30-cloud-init/cluster-mgmt/omni-bootstrap.conf.tftpl`.
 - High blast radius: every bump here reaches every node.
 
 ## Step 5: compare the machine config and the APIs
