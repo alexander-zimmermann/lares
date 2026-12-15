@@ -9,7 +9,8 @@ DECLARE
     cagg         RECORD;
 BEGIN
     -- Ingest user — INSERT + SELECT on the tables Redpanda Connect writes,
-    -- and on nothing else. Deliberately without default privileges, unlike
+    -- UPDATE and DELETE where a pipeline upserts, and nothing else.
+    -- Deliberately without default privileges, unlike
     -- the read-only roles below: a table added to the schema grants it
     -- nothing until it is named here, and the revoke above the list takes
     -- back whatever a table taken out of it still holds.
@@ -31,13 +32,24 @@ BEGIN
             'midea_environment', 'midea_state',
             'miele_state', 'miele_eco',
             'ruuvi',
-            'unifi_events']
+            'unifi_events',
+            'mcp_forecasts', 'satellite_radiation', 'pv_expected_yield']
         LOOP
             IF EXISTS (SELECT 1 FROM pg_tables
                         WHERE schemaname = 'public' AND tablename = ingest_table) THEN
                 EXECUTE format('GRANT INSERT, SELECT ON public.%I TO connect', ingest_table);
             END IF;
         END LOOP;
+
+        -- What the diagnostics engine publishes is upserted, not appended:
+        -- a later pull overwrites an instant, and the expectation loses
+        -- the rows a run no longer computes.
+        IF EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'mcp_forecasts')
+           AND EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'satellite_radiation')
+           AND EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'pv_expected_yield') THEN
+            GRANT UPDATE ON mcp_forecasts, satellite_radiation, pv_expected_yield TO connect;
+            GRANT DELETE ON pv_expected_yield TO connect;
+        END IF;
     END IF;
 
     -- Read-only roles. Each gets SELECT on every public table plus SELECT on
