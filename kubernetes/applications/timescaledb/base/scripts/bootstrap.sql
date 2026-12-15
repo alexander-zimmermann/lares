@@ -186,7 +186,7 @@ FROM solaredge_battery GROUP BY bucket, inverter_id WITH NO DATA;
 -- solaredge2mqtt's own PV forecast: each publish (every 10 min) carries the
 -- expected energy of every hour of today and tomorrow. Every publish is kept,
 -- one row per hour, so a comparison chooses its own lead time. 90 days, as
--- mcp_forecasts keeps Forecast.Solar.
+-- the table forecast keeps Forecast.Solar.
 -- =========================================================
 CREATE TABLE solaredge_forecast (
     time          TIMESTAMPTZ NOT NULL,
@@ -825,14 +825,14 @@ SELECT k.time, k.ga, k.knx_main, k.knx_middle, k.knx_sub, k.dpt, k.value,
 FROM knx k LEFT JOIN ga_catalog n USING (ga);
 
 -- =========================================================
--- mcp_forecasts — what the diagnostics engine's forecast pulls predict:
+-- forecast — what the diagnostics engine's forecast pulls predict:
 -- Forecast.Solar's power curve and Open-Meteo's weather hours. The engine
 -- publishes each pull on forecast.*.series and the forecast pipeline
 -- stores one row per instant and metric; a later pull overwrites it, and
 -- created_at is the time of the pull that wrote the row.
 -- Written by connect, read by the read-only roles.
 -- =========================================================
-CREATE TABLE IF NOT EXISTS mcp_forecasts (
+CREATE TABLE IF NOT EXISTS forecast (
     forecast_for    TIMESTAMPTZ      NOT NULL,
     created_at      TIMESTAMPTZ      NOT NULL DEFAULT now(),
     source          TEXT             NOT NULL,
@@ -843,9 +843,9 @@ CREATE TABLE IF NOT EXISTS mcp_forecasts (
     forecast_upper  DOUBLE PRECISION,
     PRIMARY KEY (forecast_for, source, metric, model)
 );
-SELECT create_hypertable('mcp_forecasts', 'forecast_for', chunk_time_interval => INTERVAL '7 days');
-CREATE INDEX ON mcp_forecasts (model, forecast_for DESC);
-SELECT add_retention_policy('mcp_forecasts', INTERVAL '90 days');
+SELECT create_hypertable('forecast', 'forecast_for', chunk_time_interval => INTERVAL '7 days');
+CREATE INDEX ON forecast (model, forecast_for DESC);
+SELECT add_retention_policy('forecast', INTERVAL '90 days');
 
 -- =========================================================
 -- satellite_radiation — what the sky delivered over the site: the global

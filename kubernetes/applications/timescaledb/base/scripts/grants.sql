@@ -33,7 +33,7 @@ BEGIN
             'miele_state', 'miele_eco',
             'ruuvi',
             'unifi_events',
-            'mcp_forecasts', 'satellite_radiation', 'pv_expected_yield']
+            'forecast', 'satellite_radiation', 'pv_expected_yield']
         LOOP
             IF EXISTS (SELECT 1 FROM pg_tables
                         WHERE schemaname = 'public' AND tablename = ingest_table) THEN
@@ -44,10 +44,10 @@ BEGIN
         -- What the diagnostics engine publishes is upserted, not appended:
         -- a later pull overwrites an instant, and the expectation loses
         -- the rows a run no longer computes.
-        IF EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'mcp_forecasts')
+        IF EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'forecast')
            AND EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'satellite_radiation')
            AND EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'pv_expected_yield') THEN
-            GRANT UPDATE ON mcp_forecasts, satellite_radiation, pv_expected_yield TO connect;
+            GRANT UPDATE ON forecast, satellite_radiation, pv_expected_yield TO connect;
             GRANT DELETE ON pv_expected_yield TO connect;
         END IF;
     END IF;
@@ -99,8 +99,8 @@ BEGIN
     -- as this role, which reads no application table unless it is named here.
     IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'cnpg_metrics_exporter')
        AND EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'satellite_radiation')
-       AND EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'mcp_forecasts') THEN
-        GRANT SELECT ON satellite_radiation, mcp_forecasts TO cnpg_metrics_exporter;
+       AND EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'forecast') THEN
+        GRANT SELECT ON satellite_radiation, forecast TO cnpg_metrics_exporter;
     END IF;
 
     -- Episode writer — lares_diagnostics_engine_rw keeps open episodes current

@@ -1,6 +1,6 @@
 # The diagnostics engine's forecast pulls -> TimescaleDB + parquet cold archive.
 #
-#   forecast.weather.series, forecast.pv.series -> mcp_forecasts
+#   forecast.weather.series, forecast.pv.series -> forecast
 #
 # One message per pull: every instant it covers, with the metrics forecast
 # for it. The scalars on forecast.pv.* do not match the subject filter.
@@ -33,14 +33,14 @@ output:
           # created_at is the time of the pull: a later pull overwrites an
           # instant, a message delivered again after it does not
           query: |
-            INSERT INTO mcp_forecasts (forecast_for, created_at, source, metric, model, forecast_value)
+            INSERT INTO forecast (forecast_for, created_at, source, metric, model, forecast_value)
             SELECT instant.key::timestamptz, $1::timestamptz, $2::text, metric.key, $3::text,
                    metric.value::double precision
             FROM jsonb_each($4::jsonb) AS instant, jsonb_each_text(instant.value) AS metric
             ON CONFLICT (forecast_for, source, metric, model) DO UPDATE
             SET forecast_value = EXCLUDED.forecast_value,
                 created_at     = EXCLUDED.created_at
-            WHERE mcp_forecasts.created_at <= EXCLUDED.created_at
+            WHERE forecast.created_at <= EXCLUDED.created_at
           args_mapping: |
             root = [
               this.time,

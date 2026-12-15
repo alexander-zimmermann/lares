@@ -149,10 +149,10 @@ data:
         - last_hour_timestamp_seconds:
             usage: GAUGE
             description: Newest stored hour of satellite irradiance for the model
-    mcp_forecasts:
+    forecast:
       query: |
         SELECT model, extract(epoch FROM max(created_at)) AS last_created_timestamp_seconds
-        FROM public.mcp_forecasts
+        FROM public.forecast
         GROUP BY model
       primary: true
       target_databases:
