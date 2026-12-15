@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: nats
 resources:
   - ./streams/
+  - ./buckets/
   - ./consumers/
   - ./certificate.yaml
   - ./ingress-route-tcp.yaml
