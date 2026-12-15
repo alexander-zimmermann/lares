@@ -95,6 +95,7 @@ pdb:
   minAvailable: 1
 
 # LoadBalancer with BGP advertisement via Cilium — static IP injected per environment via overlay
+# open on purpose: NTP has no sign-in, IoT LAN and Outdoor take their time here
 service:
   enabled: true
   type: LoadBalancer

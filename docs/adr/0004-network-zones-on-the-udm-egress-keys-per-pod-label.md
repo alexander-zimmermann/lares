@@ -38,6 +38,16 @@ The LoadBalancer pool stays a BGP-routed prefix and every LAN client
 reaches every LB IP directly; `*.zimmermann.sh` keeps going through
 Cloudflare and Traefik. Dual-homing is a feature, not an artefact.
 
+An LB IP passes neither Cloudflare nor the Authentik door at Traefik, so
+each LoadBalancer Service answers for itself. A Service whose every
+listener asks for a sign-in of its own keeps its LB IP. One without
+keeps it only for a named client on the LAN, a device that cannot sign
+in or a person who needs it while the uplink is down, and says so in one
+comment line at the Service: `open on purpose: <reason>`, the reason
+naming that client. With no such client it is a ClusterIP Service. A
+listener that writes, onto the bus, into storage or out as mail, is
+never open on purpose without a narrower check of who sends.
+
 ## Considered options
 
 - **Second Traefik in a DMZ VLAN, one IngressRoute per domain** (#683):
