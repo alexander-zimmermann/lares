@@ -1,0 +1,19 @@
+# The last telegram of every KNX group address, with no age limit: stream
+# `KNX` keeps seven days. NATS fills the bucket itself by sourcing `KNX`, one
+# key per address (`1.2.3` for 1/2/3). A copied telegram is stamped with the
+# time of the copy; its own time is the payload's `ts`.
+apiVersion: jetstream.nats.io/v1beta2
+kind: KeyValue
+metadata:
+  name: knx
+  namespace: nats
+spec:
+  bucket: knx
+  history: 1
+  storage: file
+  replicas: 1
+  sources:
+    - name: KNX
+      subjectTransforms:
+        - source: knx.*.*.*
+          dest: "$KV.knx.{{wildcard(1)}}.{{wildcard(2)}}.{{wildcard(3)}}"

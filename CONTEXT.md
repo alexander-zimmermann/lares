@@ -70,6 +70,11 @@ Terms this repo uses with a specific meaning. Use these words, not synonyms.
 - **Stream** — a JetStream stream: the retained subject space of one source
   (`KNX`, `DYSON`, `WARP`, …), declared as a `Stream` CRD. Never a
   redpanda-connect stream; that is a pipeline.
+- **Key-value bucket** (never "bucket" alone, which is a time bucket) — a
+  NATS key-value store that NATS fills itself from a stream: one key per
+  subject, its value the last message, with no age limit (`knx` from
+  `KNX`). Declared as a `KeyValue` CRD. A reader of a current value reads
+  it, because the stream drops a message at its age limit.
 - **Pipeline** (avoid: connect stream, ingest stream) — one redpanda-connect
   configuration of input, processors and output, one file under
   `redpanda-connect/base/streams/`. Ingest pipelines write to TimescaleDB
