@@ -1,7 +1,7 @@
 # CronJob: hourly Forecast.Solar pull. Personal-Plus tier with both
 # PV planes (east + west) in a single request → 24 calls/day, well
 # under the 150/day quota. Publishes the power curve as one message on
-# forecast.pv.series; the forecast pipeline stores it in `mcp_forecasts`,
+# forecast.pv.series; the forecast pipeline stores it in `forecast`,
 # where the get_pv_forecast MCP tool reads it. Four scalars derived from
 # it go out on forecast.pv.* for the knx-nats-bridge GA mappings → KNX
 # 15/4/70..73.

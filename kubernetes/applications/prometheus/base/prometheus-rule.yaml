@@ -497,13 +497,13 @@ spec:
         - alert: ForecastStale
           # The newest pull stored per forecast model; both pull jobs publish
           # their whole horizon every hour.
-          expr: time() - max by (model) (cnpg_mcp_forecasts_last_created_timestamp_seconds) > 3 * 3600
+          expr: time() - max by (model) (cnpg_forecast_last_created_timestamp_seconds) > 3 * 3600
           for: 15m
           labels:
             severity: warning
           annotations:
             summary: "Forecast {{ $labels.model }} stopped being written"
-            description: "The newest mcp_forecasts row of model {{ $labels.model }} comes from a pull {{ $value | humanizeDuration }} ago; the pull runs hourly. The prognosis addresses and the forecast tools of the MCP bridge answer from stale rows. Check the lares-diagnostics-engine-forecast-solar / -forecast-weather CronJob, the API behind it and the redpanda-connect forecast pipeline (consumer redpanda-connect-forecast on FORECAST)."
+            description: "The newest forecast row of model {{ $labels.model }} comes from a pull {{ $value | humanizeDuration }} ago; the pull runs hourly. The prognosis addresses and the forecast tools of the MCP bridge answer from stale rows. Check the lares-diagnostics-engine-forecast-solar / -forecast-weather CronJob, the API behind it and the redpanda-connect forecast pipeline (consumer redpanda-connect-forecast on FORECAST)."
 
         - alert: SatelliteRadiationMetricsAbsent
           # The exporter drops a failing custom query silently, which would blind
@@ -517,13 +517,13 @@ spec:
             description: "cnpg_satellite_radiation_last_hour_timestamp_seconds has not been scraped for 2h, so SatelliteRadiationStale is blind. Check the exporter log of the timescaledb-db primary for the satellite_radiation query, that timescaledb-apply-grants ran and that the table holds rows."
 
         - alert: ForecastMetricsAbsent
-          expr: absent(cnpg_mcp_forecasts_last_created_timestamp_seconds)
+          expr: absent(cnpg_forecast_last_created_timestamp_seconds)
           for: 2h
           labels:
             severity: warning
           annotations:
             summary: "Forecast metrics absent"
-            description: "cnpg_mcp_forecasts_last_created_timestamp_seconds has not been scraped for 2h, so ForecastStale is blind. Check the exporter log of the timescaledb-db primary for the mcp_forecasts query and that timescaledb-apply-grants ran."
+            description: "cnpg_forecast_last_created_timestamp_seconds has not been scraped for 2h, so ForecastStale is blind. Check the exporter log of the timescaledb-db primary for the forecast query and that timescaledb-apply-grants ran."
 
     - name: argocd-alerts
       rules:
