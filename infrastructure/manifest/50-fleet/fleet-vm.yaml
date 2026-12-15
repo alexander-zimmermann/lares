@@ -24,8 +24,6 @@ fleet_vm:
     additional_nics:
       - vlan_tag: 8
     disks:
-      - disk_interface: scsi1
-        disk_size: 256
       - disk_interface: scsi2
         disk_size: 8
 

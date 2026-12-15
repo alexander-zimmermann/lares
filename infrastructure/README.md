@@ -138,6 +138,17 @@ Check the [Omni dashboard](https://omni.siderolabs.com/). Probably machine class
 **A secret in cloud-init needs to change without rebuilding the VM.**
 Cloud-init values are embedded at VM creation time. For post-boot secret rotation, use a real config-management path (Ansible, SSM, etc.) — this layer isn't the right tool.
 
+**The Backup Server VM needs a rebuild.**
+Its only datastore lives on the UNAS share, so a rebuild loses no backups. From `infrastructure/`, replace the VM on its own, then apply the rest; the second apply finds the PBS objects gone and creates them again, adopts the chunk store on the share and reruns the subscription-nag patch:
+
+```sh
+tofu apply -replace='module.fleet_vm["backup_server_01"].proxmox_virtual_environment_vm.vm' -target='module.fleet_vm["backup_server_01"]'
+tofu apply -replace='module.pbs_core.terraform_data.pbs_core'
+task infra:sync-pbs-tokens
+```
+
+PBS issues new API tokens on a rebuild; the task copies them into the sealed secrets of the apps that use them.
+
 ## License
 
 See [../LICENSE](../LICENSE).

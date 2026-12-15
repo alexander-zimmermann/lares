@@ -1,37 +1,17 @@
-## Verify, prune and sync jobs on the PBS (Datastore -> Verify/Prune & GC
-## and Sync Jobs in the PBS UI).
+## Verify and prune jobs on the PBS (Datastore -> Verify/Prune & GC in the
+## PBS UI).
 pbs_jobs:
   verify:
     verify-datastore-primary:
       store: "datastore-primary"
       schedule: "daily"
-    verify-datastore-secondary:
-      store: "datastore-secondary"
-      schedule: "daily"
 
   prune:
-    ## The primary keeps the last few; the secondary keeps the history, which
-    ## needs the sync below to leave vanished snapshots alone
     prune-datastore-primary:
       store: "datastore-primary"
-      schedule: "daily"
-      keep:
-        last: 5
-    prune-datastore-secondary:
-      store: "datastore-secondary"
       schedule: "daily"
       keep:
         daily: 7
         weekly: 4
         monthly: 6
         yearly: 1
-
-  sync:
-    ## Local pull from NVMe to NFS, the morning after the nightly PVE backup
-    ## (23:00). Snapshots the primary prunes stay on the secondary until its
-    ## own prune job lets them go; groups of deleted VMs need a hand
-    pull-from-primary:
-      store: "datastore-secondary"
-      remote_store: "datastore-primary"
-      schedule: "*-*-* 05:00"
-      remove_vanished: false
