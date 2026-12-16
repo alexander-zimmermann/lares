@@ -9,6 +9,7 @@ updateStrategy:
 
 # Expose the UniFi Protect webhook port (stream `unifi_webhook` binds 4196).
 # Service type is patched to LoadBalancer + Cilium BGP labels in kustomization.yaml.
+# open on purpose: UniFi Protect on the UDM posts its alarm webhook here; the UDM decides which zones reach it
 service:
   extraPorts:
     - name: unifi-webhook
