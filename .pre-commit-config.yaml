@@ -120,6 +120,13 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
+      - id: infra-validate-state-keys
+        name: infra:validate-state-keys
+        entry: task infra:validate-state-keys
+        language: system
+        pass_filenames: false
+        # Every root, so a new one is checked, and the check itself.
+        files: ^(infrastructure/|tasks/infrastructure\.tasks\.yaml$)
       - id: k8s-validate-sealed-templates
         name: k8s:validate-sealed-templates
         entry: task k8s:validate-sealed-templates

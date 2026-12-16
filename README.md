@@ -211,7 +211,7 @@ What a public repo must not show and what cannot be a SealedSecret is encrypted 
 - the inputs of an OpenTofu root that needs credentials, `infrastructure/<root>/secrets.tfvars.sops`: the whole file, so not even a variable name shows
 - the Sealed Secrets master key, `kubernetes/components/sealed-secrets-controller/base/master-key.sops.yaml`: only the key and the certificate, the file stays YAML
 
-The tasks decrypt a file for the one command that reads it, so neither file lies decrypted in the repo. Plaintext that still reaches the disk, all of it git-ignored: `tfplan`, the saved plan between `task infra:status` and `task infra:create` of a root that does not encrypt its plan yet (`proxmox/`), and the `secret.yaml` files that `task k8s:seal` seals. [`.sops.yaml`](.sops.yaml) names the age key every new file is encrypted for.
+The tasks decrypt a file for the one command that reads it, so neither file lies decrypted in the repo. Plaintext that still reaches the disk, git-ignored: the `secret.yaml` files that `task k8s:seal` seals. The state and the saved plan of an OpenTofu root are encrypted with a key from AWS KMS ([State](infrastructure/README.md#state)). [`.sops.yaml`](.sops.yaml) names the age key every new file is encrypted for.
 
 That leaves one secret, the age key. Whoever holds it can read everything encrypted here.
 

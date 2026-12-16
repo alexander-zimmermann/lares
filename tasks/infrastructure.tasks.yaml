@@ -95,12 +95,40 @@ tasks:
     cmds:
       - if [ -f secrets.tfvars.sops ]; then sops exec-file secrets.tfvars.sops 'TF_CLI_ARGS=-var-file={} {{.CMD}}'; else {{.CMD}}; fi
 
+  validate-state-keys:
+    summary: |
+      Check that every root under infrastructure/ has a state.tf whose backend key
+      is <root>/terraform.tfstate. A root that kept the key of the root it was
+      copied from would read that root's state and plan to destroy what it
+      manages. Called by the pre-commit hook.
+    silent: true
+    cmds:
+      - |
+        fail=0
+        for dir in infrastructure/*/; do
+          root=$(basename "$dir")
+          if [ ! -f "${dir}state.tf" ]; then
+            echo "infrastructure/$root/state.tf is missing: copy infrastructure/aws/state.tf and set key = \"$root/terraform.tfstate\""
+            fail=1
+          elif ! grep -Eq "^[[:space:]]*key[[:space:]]*=[[:space:]]*\"$root/terraform\.tfstate\"" "${dir}state.tf"; then
+            echo "infrastructure/$root/state.tf: key must be \"$root/terraform.tfstate\""
+            fail=1
+          fi
+        done
+        exit $fail
+
   sync-pbs-tokens:
     desc: "seal the PBS tokens of the state into the apps that use them"
     summary: |
       Copies each PBS API token from the OpenTofu state into the local secret.yaml
       of the app that uses it and seals that file. An app whose secret.yaml already
       holds the token of the state is left alone.
+    preconditions:
+      # The state lies in the bucket (infrastructure/proxmox/state.tf)
+      - sh: command -v aws
+        msg: "the AWS CLI (aws) is not installed"
+      - sh: aws sts get-caller-identity --profile lares > /dev/null 2>&1
+        msg: "no AWS session: aws sso login --profile lares"
     cmds:
       - task: sync-pbs-token
         vars:

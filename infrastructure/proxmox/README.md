@@ -33,6 +33,7 @@ infrastructure/proxmox/
 ├── variables.tf            # Input variables (credentials, secrets)
 ├── outputs.tf
 ├── providers.tf            # Provider configuration (PVE API endpoints)
+├── state.tf                # State in the bucket of the aws root, encrypted
 ├── versions.tf             # OpenTofu + provider versions
 ├── secrets.tfvars.sops     # Inputs, SOPS-encrypted
 ├── terraform.tfvars.example
@@ -91,6 +92,7 @@ From the repo root (uses [go-task](https://taskfile.dev)):
 - **DHCP** on the VM network (MAC addresses are deterministic, IPs come from your router).
 - **OpenTofu** ≥ 1.11 on your workstation (`omnictl`/`talosctl` are only needed from [Layer 2](../../cluster/README.md) on).
 - **[SOPS](https://github.com/getsops/sops) and the age key** ([Secrets in git](../../README.md#secrets-in-git)): the tasks decrypt the inputs with it.
+- **An AWS session** (`aws sso login --profile lares`): the state lies in the bucket of [`aws/`](../aws/README.md), encrypted with its key ([State](../README.md#state)).
 - **`secrets.tfvars.sops`**, the inputs, encrypted as a whole. Decrypted, it is a tfvars file:
 
   ```hcl
@@ -141,7 +143,7 @@ Check the [Omni dashboard](https://omni.siderolabs.com/). Probably machine class
 Cloud-init values are embedded at VM creation time. For post-boot secret rotation, use a real config-management path (Ansible, SSM, etc.) — this layer isn't the right tool.
 
 **The Backup Server VM needs a rebuild.**
-Its only datastore lives on the UNAS share, so a rebuild loses no backups. From `infrastructure/proxmox/`, replace the VM on its own, then apply the rest, each time with the inputs from SOPS (`SOPS_AGE_KEY_CMD` set as in [Secrets in git](../../README.md#secrets-in-git)); the second apply finds the PBS objects gone and creates them again, adopts the chunk store on the share and reruns the subscription-nag patch:
+Its only datastore lives on the UNAS share, so a rebuild loses no backups. From `infrastructure/proxmox/`, replace the VM on its own, then apply the rest, each time with the inputs from SOPS (`SOPS_AGE_KEY_CMD` set as in [Secrets in git](../../README.md#secrets-in-git)) and an AWS session; the second apply finds the PBS objects gone and creates them again, adopts the chunk store on the share and reruns the subscription-nag patch:
 
 ```sh
 sops exec-file secrets.tfvars.sops 'tofu apply -var-file={} -replace=module.fleet_vm[\"backup_server_01\"].proxmox_virtual_environment_vm.vm -target=module.fleet_vm[\"backup_server_01\"]'
