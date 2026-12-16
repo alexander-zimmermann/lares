@@ -30,3 +30,7 @@ labels:
   - includeSelectors: false
     pairs:
       lares.app: alloy
+
+# The ApplicationSet copies this onto the Application: Argo diffs alloy server-side, so a field removed from Git shows as drift
+commonAnnotations:
+  argocd.argoproj.io/compare-options: ServerSideDiff=true
