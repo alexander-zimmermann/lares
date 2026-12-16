@@ -202,7 +202,39 @@ lares/
 └── Taskfile.yaml     # Top-level entry point — `task --list`
 ```
 
-First-time setup: `task initialize` installs the whole toolchain via Homebrew (kubectl, kustomize, helm, opentofu, omnictl, kubeseal, GNU sed/coreutils, OrbStack, …) and registers the pre-commit hooks. The validate hooks install the sidecar loaders from GitHub at the deployed tags, so they need network and a uv recent enough for the Python version the bridge requires (`brew upgrade uv`). The hook on the policy gateway's rules runs Open Policy Agent from the image the app deploys, so a commit of the rules or of the GA catalog needs OrbStack running.
+First-time setup: `task initialize` installs the whole toolchain via Homebrew (kubectl, kustomize, helm, opentofu, omnictl, kubeseal, sops, age, GNU sed/coreutils, OrbStack, …) and registers the pre-commit hooks. The validate hooks install the sidecar loaders from GitHub at the deployed tags, so they need network and a uv recent enough for the Python version the bridge requires (`brew upgrade uv`). The hook on the policy gateway's rules runs Open Policy Agent from the image the app deploys, so a commit of the rules or of the GA catalog needs OrbStack running.
+
+### Secrets in git
+
+What a public repo must not show and what cannot be a SealedSecret is encrypted with [SOPS](https://github.com/getsops/sops) and [age](https://github.com/FiloSottile/age):
+
+- the inputs of each OpenTofu root, `infrastructure/<root>/secrets.tfvars.sops`: the whole file, so not even a variable name shows
+- the Sealed Secrets master key, `kubernetes/components/sealed-secrets-controller/base/master-key.sops.yaml`: only the key and the certificate, the file stays YAML
+
+The tasks decrypt a file for the one command that reads it, so neither file lies decrypted in the repo. Plaintext that still reaches the disk, all of it git-ignored: `tfplan`, the saved plan between `task infra:status` and `task infra:create`, and the `secret.yaml` files that `task k8s:seal` seals. [`.sops.yaml`](.sops.yaml) names the age key every new file is encrypted for.
+
+That leaves one secret, the age key. Whoever holds it can read everything encrypted here.
+
+- **Working copy** in the login keychain, where the Taskfile reads it (`SOPS_AGE_KEY_CMD`), so no key file sits on disk. On a new machine, put the key from the second copy there:
+
+  ```sh
+  security add-generic-password -s sops-age -a lares -w '<key>'
+  ```
+
+- **Second copy** as an entry in the Passwords app: the login keychain does not sync through iCloud, the Passwords app does.
+
+A new key comes from `age-keygen`, straight into the keychain without showing on screen:
+
+```sh
+security add-generic-password -s sops-age -a lares -w "$(age-keygen 2>/dev/null | grep '^AGE-SECRET-KEY-')"
+```
+
+To change an encrypted file outside a task, give `sops` the same command:
+
+```sh
+export SOPS_AGE_KEY_CMD='security find-generic-password -s sops-age -a lares -w'
+sops edit infrastructure/proxmox/secrets.tfvars.sops
+```
 
 ### Tasks and hooks
 

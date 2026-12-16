@@ -1,7 +1,8 @@
 version: "3"
 
 vars:
-  MASTER_KEY: "kubernetes/components/sealed-secrets-controller/base/master-key.yaml"
+  # SOPS-encrypted in git; every task decrypts it for the one command that reads it
+  MASTER_KEY: "kubernetes/components/sealed-secrets-controller/base/master-key.sops.yaml"
 
 tasks:
   init:
@@ -9,13 +10,15 @@ tasks:
     summary: |
       Initialize cluster prerequisites:
       - Creates the sealed-secrets-controller namespace
-      - Injects the Sealed Secrets master key
+      - Decrypts the Sealed Secrets master key and injects it
       - Injects DHI registry credentials into sealed-secrets-controller and kube-system
     preconditions:
       - sh: command -v kubectl
         msg: "kubectl is not installed"
-      - sh: test -f {{.MASTER_KEY}}
-        msg: "{{.MASTER_KEY}} not found. Cluster bootstrap requires sealed secrets key."
+      - sh: command -v sops
+        msg: "sops is not installed"
+      - sh: sops decrypt --extract '["items"][0]["metadata"]["name"]' {{.MASTER_KEY}} > /dev/null
+        msg: "cannot decrypt {{.MASTER_KEY}}: is the age key in the login keychain? (README: Secrets in git)"
       - sh: test -f kubernetes/components/sealed-secrets-controller/base/secret.yaml
         msg: "kubernetes/components/sealed-secrets-controller/base/secret.yaml not found. Cluster bootstrap requires DHI credentials."
     cmds:
@@ -24,7 +27,7 @@ tasks:
       # ensure namespace exists before injecting secrets
       - kubectl create namespace sealed-secrets-controller --dry-run=client -o yaml | kubectl apply -f -
       # inject sealed secrets master key
-      - kubectl apply -f {{.MASTER_KEY}}
+      - sops decrypt {{.MASTER_KEY}} | kubectl apply -f -
       # inject dhi registry credentials (needed for sealed-secrets-controller bootstrap)
       - kubectl apply -f kubernetes/components/sealed-secrets-controller/base/secret.yaml
       - kubectl annotate secret dhi-registry-secret -n sealed-secrets-controller sealedsecrets.bitnami.com/managed="true" --overwrite
@@ -107,19 +110,19 @@ tasks:
       DIR:
         sh: dirname "{{.INPUT}}"
       CERT:
-        sh: yq '.items[0].data["tls.crt"]' {{.MASTER_KEY}} | base64 -d
+        sh: sops decrypt --extract '["items"][0]["data"]["tls.crt"]' {{.MASTER_KEY}} | base64 -d
     requires:
       vars:
         - INPUT
     preconditions:
       - sh: command -v kubeseal
         msg: "kubeseal is not installed"
-      - sh: command -v yq
-        msg: "yq is not installed"
+      - sh: command -v sops
+        msg: "sops is not installed"
       - sh: command -v gsed
         msg: "gsed is not installed (brew install gnu-sed); BSD sed cannot run the cleanup expression"
-      - sh: test -f {{.MASTER_KEY}}
-        msg: "master-key.yaml not found"
+      - sh: sops decrypt --extract '["items"][0]["metadata"]["name"]' {{.MASTER_KEY}} > /dev/null
+        msg: "cannot decrypt {{.MASTER_KEY}}: is the age key in the login keychain? (README: Secrets in git)"
       - sh: test -f "{{.INPUT}}"
         msg: "'{{.INPUT}}' not found"
     cmds:
@@ -143,12 +146,12 @@ tasks:
     preconditions:
       - sh: command -v kubeseal
         msg: "kubeseal is not installed"
-      - sh: command -v yq
-        msg: "yq is not installed"
+      - sh: command -v sops
+        msg: "sops is not installed"
       - sh: command -v gcsplit
         msg: "gcsplit is not installed (brew install coreutils); BSD csplit lacks the -z/-b flags"
-      - sh: test -f {{.MASTER_KEY}}
-        msg: "master-key.yaml not found"
+      - sh: sops decrypt --extract '["items"][0]["metadata"]["name"]' {{.MASTER_KEY}} > /dev/null
+        msg: "cannot decrypt {{.MASTER_KEY}}: is the age key in the login keychain? (README: Secrets in git)"
       - sh: test -f "{{.INPUT}}"
         msg: "'{{.INPUT}}' not found"
     cmds:
@@ -158,7 +161,7 @@ tasks:
         SPLIT=$(mktemp -d -t sealed-unseal-split.XXXXXX)
         trap 'rm -f "$KEY"; rm -rf "$SPLIT"' EXIT
         # bare PEM key: handed the master-key list YAML, kubeseal falls back to the cluster
-        yq '.items[0].data["tls.key"]' {{.MASTER_KEY}} \
+        sops decrypt --extract '["items"][0]["data"]["tls.key"]' {{.MASTER_KEY}} \
           | base64 -d > "$KEY"
         gcsplit -sz -f "$SPLIT/doc_" -b "%02d.yaml" "{{.INPUT}}" '/^---$/' '{*}'
         OUT="{{.DIR}}/secret.yaml"

@@ -9,6 +9,8 @@ env:
   # with its own `requires-python` floor; uv's own interpreters are always a
   # patch release it can download to meet one.
   UV_PYTHON_PREFERENCE: only-managed
+  # The age key that opens every SOPS-encrypted file sits in the login keychain, so no key file is on disk
+  SOPS_AGE_KEY_CMD: security find-generic-password -s sops-age -a lares -w
 
 vars:
   SCRIPTS_DIR: "{{.ROOT_DIR}}/scripts"
@@ -98,6 +100,8 @@ tasks:
         jq
         uv
         kubeseal
+        sops
+        age
         gnu-sed
         coreutils
         orbstack
