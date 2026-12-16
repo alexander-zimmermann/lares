@@ -166,6 +166,7 @@ collectors:
       - tempo
     # The operator applies its Service through Helm, which merges ports by number and drops 601/udp beside 601/tcp.
     # extraService is rendered by this chart instead and applied server-side by Argo (ports keyed by number and protocol).
+    # open on purpose: UniFi gear, EMS-ESP and the Verso send syslog, Proxmox sends OTLP, none can sign in; the prod overlay names their zones
     service:
       enabled: false
       type: LoadBalancer
