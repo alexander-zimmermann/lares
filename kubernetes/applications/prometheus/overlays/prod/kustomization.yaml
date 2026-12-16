@@ -174,15 +174,3 @@ patches:
             env:
               - name: GOMEMLIMIT
                 value: "966787072"
-
-  # Prometheus service with static IP and BGP advertisement
-  - target:
-      kind: Service
-      name: prometheus-prometheus
-    patch: |-
-      - op: test
-        path: /spec/type
-        value: LoadBalancer
-      - op: add
-        path: /metadata/annotations/io.cilium~1lb-ipam-ips
-        value: "192.168.10.227"

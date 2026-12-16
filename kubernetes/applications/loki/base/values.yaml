@@ -14,11 +14,9 @@ gateway:
   # Gateway metrics need an access-log exporter sidecar; Loki's own metrics cover the requests
   metrics:
     enabled: false
-  # Expose Loki Gateway service via Cilium/BGP-announced LoadBalancer
+  # ClusterIP only: no sign-in of its own; on the LAN it is read through Grafana, which has one
   service:
-    type: LoadBalancer
-    labels:
-      bgp.cilium.io/advertise-service: default
+    type: ClusterIP
 
 # Scalability settings for distributed components
 write:
