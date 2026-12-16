@@ -30,7 +30,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: fetcher
-              image: ghcr.io/alexander-zimmermann/lares-diagnostics-engine:1.66.0
+              image: ghcr.io/alexander-zimmermann/lares-diagnostics-engine:1.67.0
               command: ["lares-diagnostics-engine", "forecast-solar"]
               env:
                 - name: MCP_DB_HOST
