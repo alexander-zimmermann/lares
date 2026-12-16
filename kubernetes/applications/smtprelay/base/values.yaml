@@ -54,6 +54,7 @@ deployment:
     fsGroup: 65534
 
 # LoadBalancer with BGP advertisement via Cilium — static IP injected per environment via overlay
+# open on purpose: the Telenot sends its alarm mail here; the UDM decides which zones reach it
 service:
   enabled: true
   type: LoadBalancer
