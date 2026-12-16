@@ -2,12 +2,27 @@ version: "3"
 
 tasks:
   init:
-    desc: "initialize tofu modules"
+    desc: "initialize tofu modules <root>"
     summary: |
       Initialize OpenTofu modules.
+      Arguments: <root>, a folder under infrastructure/
+    vars:
+      # The root a task works on is its first argument: task infra:status -- proxmox
+      ROOT: "{{if .CLI_ARGS_LIST}}{{index .CLI_ARGS_LIST 0}}{{end}}"
+    dir: "{{.ROOT_DIR}}/infrastructure/{{.ROOT}}"
     preconditions:
+      - sh: test -f versions.tf
+        msg: "name the root as the argument, a folder under infrastructure/, for example: task infra:status -- proxmox"
       - sh: command -v tofu
         msg: "OpenTofu (tofu) is not installed"
+      # A root with secret inputs (secrets.tfvars.sops) needs sops
+      - sh: test ! -f secrets.tfvars.sops || command -v sops
+        msg: "sops is not installed"
+      # A root with its state in the bucket (state.tf) needs the AWS CLI and a session
+      - sh: test ! -f state.tf || command -v aws
+        msg: "the AWS CLI (aws) is not installed"
+      - sh: test ! -f state.tf || aws sts get-caller-identity --profile lares > /dev/null 2>&1
+        msg: "no AWS session: aws sso login --profile lares"
     sources:
       - versions.tf
       - providers.tf
@@ -18,62 +33,67 @@ tasks:
       - tofu init -upgrade
 
   create:
-    desc: "apply infrastructure resources"
+    desc: "apply infrastructure resources <root>"
     summary: |
       Create or update infrastructure resources.
+      Arguments: <root>, a folder under infrastructure/
+    vars:
+      ROOT: "{{if .CLI_ARGS_LIST}}{{index .CLI_ARGS_LIST 0}}{{end}}"
+    dir: "{{.ROOT_DIR}}/infrastructure/{{.ROOT}}"
     sources:
       - tfplan
-    generates:
-      - terraform.tfstate
-    preconditions:
-      - sh: command -v tofu
-        msg: "OpenTofu (tofu) is not installed"
     deps: [status]
     aliases: [update]
     cmds:
       - tofu apply -auto-approve tfplan
 
   delete:
-    desc: "destroy infrastructure resources"
+    desc: "destroy infrastructure resources <root>"
     summary: |
       Destroy all infrastructure resources.
-    preconditions:
-      - sh: command -v tofu
-        msg: "OpenTofu (tofu) is not installed"
-      - sh: command -v sops
-        msg: "sops is not installed"
+      Arguments: <root>, a folder under infrastructure/
+    vars:
+      ROOT: "{{if .CLI_ARGS_LIST}}{{index .CLI_ARGS_LIST 0}}{{end}}"
     deps: [init]
-    prompt: "Are you sure you want to destroy the infrastructure?"
+    prompt: "Are you sure you want to destroy the infrastructure of {{.ROOT}}?"
     cmds:
-      - sops exec-file secrets.tfvars.sops 'tofu destroy -auto-approve -var-file={}'
+      - task: tofu
+        vars: { CMD: "tofu destroy -auto-approve" }
 
   status:
-    desc: "show infrastructure drift"
+    desc: "show infrastructure drift <root>"
     summary: |
       Check for configuration drift.
-    generates:
-      - tfplan
-    preconditions:
-      - sh: command -v tofu
-        msg: "OpenTofu (tofu) is not installed"
-      - sh: command -v sops
-        msg: "sops is not installed"
+      Arguments: <root>, a folder under infrastructure/
     deps: [init]
     cmds:
-      # sops hands tofu the decrypted inputs as a pipe, for this one command
-      - sops exec-file secrets.tfvars.sops 'tofu refresh -concise -var-file={} > /dev/null'
-      - sops exec-file secrets.tfvars.sops 'tofu plan -concise -var-file={} -out tfplan'
+      - task: tofu
+        vars: { CMD: "tofu refresh -concise > /dev/null" }
+      - task: tofu
+        vars: { CMD: "tofu plan -concise -out tfplan" }
 
   show:
-    desc: "show infrastructure outputs"
+    desc: "show infrastructure outputs <root>"
     summary: |
       Display infrastructure outputs.
-    preconditions:
-      - sh: command -v tofu
-        msg: "OpenTofu (tofu) is not installed"
+      Arguments: <root>, a folder under infrastructure/
+    vars:
+      ROOT: "{{if .CLI_ARGS_LIST}}{{index .CLI_ARGS_LIST 0}}{{end}}"
+    dir: "{{.ROOT_DIR}}/infrastructure/{{.ROOT}}"
     deps: [init]
     cmds:
       - tofu output
+
+  # Runs one tofu command in the root. For a root with secret inputs, sops decrypts secrets.tfvars.sops into a pipe and tofu reads it as a var file, for this one command.
+  tofu:
+    internal: true
+    vars:
+      ROOT: "{{if .CLI_ARGS_LIST}}{{index .CLI_ARGS_LIST 0}}{{end}}"
+    dir: "{{.ROOT_DIR}}/infrastructure/{{.ROOT}}"
+    requires:
+      vars: [CMD]
+    cmds:
+      - if [ -f secrets.tfvars.sops ]; then sops exec-file secrets.tfvars.sops 'TF_CLI_ARGS=-var-file={} {{.CMD}}'; else {{.CMD}}; fi
 
   sync-pbs-tokens:
     desc: "seal the PBS tokens of the state into the apps that use them"
@@ -103,6 +123,7 @@ tasks:
 
   sync-pbs-token:
     internal: true
+    dir: "{{.ROOT_DIR}}/infrastructure/proxmox"
     vars:
       FILE: "{{.ROOT_DIR}}/kubernetes/applications/{{.APP}}/base/secret.yaml"
       # Shell commands that print the token of the state and the one of the local file; Task prints what it runs, so no variable holds a token itself

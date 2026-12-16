@@ -88,7 +88,7 @@ Underlying command for `create` is `omnictl cluster template sync --file homelab
 
 This only makes sense in combination with the [Proxmox root of Layer 1](../infrastructure/proxmox/README.md):
 
-1. **Infra up** — `task infra:create` brings the Proxmox VMs online. They boot a Talos image pre-baked with the Omni join token.
+1. **Infra up** — `task infra:create -- proxmox` brings the Proxmox VMs online. They boot a Talos image pre-baked with the Omni join token.
 2. **Omni sees them** — Machines register automatically and land in Omni as unassigned.
 3. **Register classes** — `task cluster:init` pushes [`homelab-machine-classes.yaml`](homelab-machine-classes.yaml) to Omni.
 4. **Create the cluster** — `task cluster:create` syncs the template. Omni assigns machines to roles based on their specs matching the classes, hands out Talos configs, bootstraps etcd, signs certs.

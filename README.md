@@ -52,7 +52,7 @@ The part I'm most proud of is how the repo is **split into three independent lay
 [![OpenTofu](https://img.shields.io/badge/OpenTofu-1.11+-844FBA?style=flat-square&logo=opentofu&logoColor=white)](https://opentofu.org/)
 [![Proxmox](https://img.shields.io/badge/Proxmox%20VE-9.0-E57000?style=flat-square&logo=proxmox&logoColor=white)](https://www.proxmox.com/)
 
-[OpenTofu](https://opentofu.org/), one root per product, each with its own state. Today there is one, [`proxmox/`](infrastructure/proxmox/README.md): the [`bpg/proxmox`](https://github.com/bpg/terraform-provider-proxmox) provider, driven by split YAML manifests. It manages the Proxmox cluster settings, node config including VLANs, OS images, templates, and the entire VM/LXC fleet — including Windows 11 VMs with TPM/Secure Boot, a dedicated management VM that hosts Omni, and a [Proxmox Backup Server](https://www.proxmox.com/en/products/proxmox-backup-server/overview) VM that a second provider, [`rfdrew/pbs`](https://github.com/rfdrew/terraform-provider-pbs), configures through its API.
+[OpenTofu](https://opentofu.org/), one root per product, each with its own state. [`aws/`](infrastructure/aws/README.md) holds the bucket for the state of the roots and the key that encrypts it. [`proxmox/`](infrastructure/proxmox/README.md) is the big one: the [`bpg/proxmox`](https://github.com/bpg/terraform-provider-proxmox) provider, driven by split YAML manifests. It manages the Proxmox cluster settings, node config including VLANs, OS images, templates, and the entire VM/LXC fleet — including Windows 11 VMs with TPM/Secure Boot, a dedicated management VM that hosts Omni, and a [Proxmox Backup Server](https://www.proxmox.com/en/products/proxmox-backup-server/overview) VM that a second provider, [`rfdrew/pbs`](https://github.com/rfdrew/terraform-provider-pbs), configures through its API.
 
 **This layer has nothing to do with Kubernetes.** Each root stands on its own: an apply in one never touches another.
 
@@ -202,16 +202,16 @@ lares/
 └── Taskfile.yaml     # Top-level entry point — `task --list`
 ```
 
-First-time setup: `task initialize` installs the whole toolchain via Homebrew (kubectl, kustomize, helm, opentofu, omnictl, kubeseal, sops, age, GNU sed/coreutils, OrbStack, …) and registers the pre-commit hooks. The validate hooks install the sidecar loaders from GitHub at the deployed tags, so they need network and a uv recent enough for the Python version the bridge requires (`brew upgrade uv`). The hook on the policy gateway's rules runs Open Policy Agent from the image the app deploys, so a commit of the rules or of the GA catalog needs OrbStack running.
+First-time setup: `task initialize` installs the whole toolchain via Homebrew (kubectl, kustomize, helm, opentofu, the AWS CLI, omnictl, kubeseal, sops, age, GNU sed/coreutils, OrbStack, …) and registers the pre-commit hooks. The validate hooks install the sidecar loaders from GitHub at the deployed tags, so they need network and a uv recent enough for the Python version the bridge requires (`brew upgrade uv`). The hook on the policy gateway's rules runs Open Policy Agent from the image the app deploys, so a commit of the rules or of the GA catalog needs OrbStack running.
 
 ### Secrets in git
 
 What a public repo must not show and what cannot be a SealedSecret is encrypted with [SOPS](https://github.com/getsops/sops) and [age](https://github.com/FiloSottile/age):
 
-- the inputs of each OpenTofu root, `infrastructure/<root>/secrets.tfvars.sops`: the whole file, so not even a variable name shows
+- the inputs of an OpenTofu root that needs credentials, `infrastructure/<root>/secrets.tfvars.sops`: the whole file, so not even a variable name shows
 - the Sealed Secrets master key, `kubernetes/components/sealed-secrets-controller/base/master-key.sops.yaml`: only the key and the certificate, the file stays YAML
 
-The tasks decrypt a file for the one command that reads it, so neither file lies decrypted in the repo. Plaintext that still reaches the disk, all of it git-ignored: `tfplan`, the saved plan between `task infra:status` and `task infra:create`, and the `secret.yaml` files that `task k8s:seal` seals. [`.sops.yaml`](.sops.yaml) names the age key every new file is encrypted for.
+The tasks decrypt a file for the one command that reads it, so neither file lies decrypted in the repo. Plaintext that still reaches the disk, all of it git-ignored: `tfplan`, the saved plan between `task infra:status` and `task infra:create` of a root that does not encrypt its plan yet (`proxmox/`), and the `secret.yaml` files that `task k8s:seal` seals. [`.sops.yaml`](.sops.yaml) names the age key every new file is encrypted for.
 
 That leaves one secret, the age key. Whoever holds it can read everything encrypted here.
 
