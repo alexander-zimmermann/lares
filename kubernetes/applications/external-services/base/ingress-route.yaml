@@ -14,10 +14,9 @@ metadata:
       group: Infrastructure
       url: https://PLACEHOLDER/_gatus
       interval: 60s
-      client:
-        headers:
-          CF-Access-Client-Id: "${CF_ACCESS_CLIENT_ID}"
-          CF-Access-Client-Secret: "${CF_ACCESS_CLIENT_SECRET}"
+      headers:
+        CF-Access-Client-Id: "${CF_ACCESS_CLIENT_ID}"
+        CF-Access-Client-Secret: "${CF_ACCESS_CLIENT_SECRET}"
       conditions:
         - "[STATUS] < 500"
         - "[RESPONSE_TIME] < 1500"
@@ -69,10 +68,9 @@ metadata:
       group: Infrastructure
       url: https://PLACEHOLDER/_gatus
       interval: 60s
-      client:
-        headers:
-          CF-Access-Client-Id: "${CF_ACCESS_CLIENT_ID}"
-          CF-Access-Client-Secret: "${CF_ACCESS_CLIENT_SECRET}"
+      headers:
+        CF-Access-Client-Id: "${CF_ACCESS_CLIENT_ID}"
+        CF-Access-Client-Secret: "${CF_ACCESS_CLIENT_SECRET}"
       conditions:
         - "[STATUS] < 500"
         - "[RESPONSE_TIME] < 1500"
@@ -120,10 +118,9 @@ metadata:
       group: Infrastructure
       url: https://PLACEHOLDER/_gatus
       interval: 60s
-      client:
-        headers:
-          CF-Access-Client-Id: "${CF_ACCESS_CLIENT_ID}"
-          CF-Access-Client-Secret: "${CF_ACCESS_CLIENT_SECRET}"
+      headers:
+        CF-Access-Client-Id: "${CF_ACCESS_CLIENT_ID}"
+        CF-Access-Client-Secret: "${CF_ACCESS_CLIENT_SECRET}"
       conditions:
         - "[STATUS] < 500"
         - "[RESPONSE_TIME] < 1500"
@@ -174,10 +171,9 @@ metadata:
       group: Infrastructure
       url: https://PLACEHOLDER/_gatus
       interval: 60s
-      client:
-        headers:
-          CF-Access-Client-Id: "${CF_ACCESS_CLIENT_ID}"
-          CF-Access-Client-Secret: "${CF_ACCESS_CLIENT_SECRET}"
+      headers:
+        CF-Access-Client-Id: "${CF_ACCESS_CLIENT_ID}"
+        CF-Access-Client-Secret: "${CF_ACCESS_CLIENT_SECRET}"
       conditions:
         - "[STATUS] < 500"
         - "[RESPONSE_TIME] < 1500"
@@ -398,10 +394,9 @@ metadata:
       group: Smart Home Integration
       url: https://PLACEHOLDER/_gatus
       interval: 60s
-      client:
-        headers:
-          CF-Access-Client-Id: "${CF_ACCESS_CLIENT_ID}"
-          CF-Access-Client-Secret: "${CF_ACCESS_CLIENT_SECRET}"
+      headers:
+        CF-Access-Client-Id: "${CF_ACCESS_CLIENT_ID}"
+        CF-Access-Client-Secret: "${CF_ACCESS_CLIENT_SECRET}"
       conditions:
         - "[STATUS] < 500"
 spec:
@@ -448,10 +443,9 @@ metadata:
       group: Networking
       url: https://PLACEHOLDER/_gatus
       interval: 60s
-      client:
-        headers:
-          CF-Access-Client-Id: "${CF_ACCESS_CLIENT_ID}"
-          CF-Access-Client-Secret: "${CF_ACCESS_CLIENT_SECRET}"
+      headers:
+        CF-Access-Client-Id: "${CF_ACCESS_CLIENT_ID}"
+        CF-Access-Client-Secret: "${CF_ACCESS_CLIENT_SECRET}"
       conditions:
         - "[STATUS] < 500"
 
@@ -497,10 +491,9 @@ metadata:
       group: Smart Home Integration
       url: https://PLACEHOLDER/_gatus
       interval: 60s
-      client:
-        headers:
-          CF-Access-Client-Id: "${CF_ACCESS_CLIENT_ID}"
-          CF-Access-Client-Secret: "${CF_ACCESS_CLIENT_SECRET}"
+      headers:
+        CF-Access-Client-Id: "${CF_ACCESS_CLIENT_ID}"
+        CF-Access-Client-Secret: "${CF_ACCESS_CLIENT_SECRET}"
       conditions:
         - "[STATUS] < 500"
 
