@@ -174,7 +174,7 @@ patches:
           - name: GOMEMLIMIT
             value: "241591910"
 
-  # Alloy Receiver service (chart extraService) with static IP, answering only the zones its senders sit in
+  # Alloy Receiver service (chart extraService) with static IP
   - target:
       kind: Service
       name: alloy-alloy-receiver
@@ -185,11 +185,3 @@ patches:
       - op: add
         path: /metadata/annotations/io.cilium~1lb-ipam-ips
         value: "192.168.10.200"
-      # Outdoor, Infrastructure, IoT LAN, Kubernetes
-      - op: add
-        path: /spec/loadBalancerSourceRanges
-        value:
-          - 192.168.3.0/24
-          - 192.168.5.0/24
-          - 192.168.6.0/24
-          - 192.168.10.0/24
