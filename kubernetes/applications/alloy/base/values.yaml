@@ -166,12 +166,14 @@ collectors:
       - tempo
     # The operator applies its Service through Helm, which merges ports by number and drops 601/udp beside 601/tcp.
     # extraService is rendered by this chart instead and applied server-side by Argo (ports keyed by number and protocol).
+    # Argo also diffs it server-side, so a field removed from Git shows as drift and is synced away.
     # open on purpose: UniFi gear, EMS-ESP and the Verso send syslog, Proxmox sends OTLP, none can sign in; the UDM decides which zones reach it
     service:
       enabled: false
       type: LoadBalancer
       annotations:
         argocd.argoproj.io/sync-options: ServerSideApply=true
+        argocd.argoproj.io/compare-options: ServerSideDiff=true
     extraService:
       enabled: true
       fullname: alloy-alloy-receiver
