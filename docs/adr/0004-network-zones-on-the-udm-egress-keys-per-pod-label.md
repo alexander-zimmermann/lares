@@ -46,7 +46,8 @@ in or a person who needs it while the uplink is down, and says so in one
 comment line at the Service: `open on purpose: <reason>`, the reason
 naming that client. With no such client it is a ClusterIP Service. A
 listener that writes, onto the bus, into storage or out as mail, is
-never open on purpose without a narrower check of who sends.
+never open on purpose without a narrower check of who sends; the UDM
+makes that check, as it does at every zone border.
 
 ## Considered options
 
