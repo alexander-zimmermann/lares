@@ -76,14 +76,14 @@ image:
 
 From the repo root (uses [go-task](https://taskfile.dev)):
 
-| Task                         | What it does                                                                                                                     |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `task infra:init`            | `tofu init` — download providers. Run once or after provider updates.                                                            |
-| `task infra:status`          | `tofu plan` — dry-run, drift check.                                                                                              |
-| `task infra:create`          | `tofu apply` — zero-to-hero. Builds everything declared in the manifests.                                                        |
-| `task infra:delete`          | `tofu destroy` — tears everything down.                                                                                          |
-| `task infra:show`            | Print OpenTofu outputs.                                                                                                          |
-| `task infra:sync-pbs-tokens` | Copy the PBS tokens from the state into the secrets of the apps that use them and seal those. Run after PBS issued a token anew. |
+| Task                           | What it does                                                                                                                     |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| `task infra:init -- proxmox`   | `tofu init` — download providers. Run once or after provider updates.                                                            |
+| `task infra:status -- proxmox` | `tofu plan` — dry-run, drift check.                                                                                              |
+| `task infra:create -- proxmox` | `tofu apply` — zero-to-hero. Builds everything declared in the manifests.                                                        |
+| `task infra:delete -- proxmox` | `tofu destroy` — tears everything down.                                                                                          |
+| `task infra:show -- proxmox`   | Print OpenTofu outputs.                                                                                                          |
+| `task infra:sync-pbs-tokens`   | Copy the PBS tokens from the state into the secrets of the apps that use them and seal those. Run after PBS issued a token anew. |
 
 ## Prerequisites
 
@@ -135,7 +135,7 @@ Is it a weekend project? Yes. Is it doable? Also yes.
 Check the [Omni dashboard](https://omni.siderolabs.com/). Probably machine classes aren't registered yet — run `task cluster:init`.
 
 **`tofu taint` doesn't trigger a rebuild.**
-`task infra:status` generates a plan file (`tfplan`). `task infra:create` applies that file. If you ran `taint` after generating the plan, rerun `task infra:status` first.
+`task infra:status -- proxmox` generates a plan file (`tfplan`). `task infra:create -- proxmox` applies that file. If you ran `taint` after generating the plan, rerun `task infra:status -- proxmox` first.
 
 **A secret in cloud-init needs to change without rebuilding the VM.**
 Cloud-init values are embedded at VM creation time. For post-boot secret rotation, use a real config-management path (Ansible, SSM, etc.) — this layer isn't the right tool.

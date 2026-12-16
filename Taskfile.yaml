@@ -50,7 +50,6 @@ vars:
 includes:
   infra:
     taskfile: ./tasks/infrastructure.tasks.yaml
-    dir: ./infrastructure/proxmox
   k8s:
     taskfile: ./tasks/kubernetes.tasks.yaml
   cluster:
@@ -90,6 +89,7 @@ tasks:
         helm
         argocd
         opentofu
+        awscli
         cilium-cli
         kubectl-cnpg
         siderolabs/tap/sidero-tools
