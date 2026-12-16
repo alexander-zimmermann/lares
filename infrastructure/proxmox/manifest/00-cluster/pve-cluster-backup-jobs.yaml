@@ -7,6 +7,5 @@ pve_cluster_backup_jobs:
     # Throttle the vzdump: it reads the NVMe that holds etcd
     zstd: 1
     max_workers: 2
-    bwlimit: 102400 # KiB/s = 100 MiB/s
     vmids:
       - 1100 # windows_01
