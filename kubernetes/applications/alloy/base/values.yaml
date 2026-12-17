@@ -176,9 +176,15 @@ collectors:
       enabled: true
       fullname: alloy-alloy-receiver
     alloy:
-      # Syslog: the port names the format, 514 = RFC3164, 601 = RFC5424. OTLP HTTP: 4318 (rustfs metrics, redpanda-connect traces).
+      # The raw syslog format on 1514 is an experimental feature of loki.source.syslog
+      stabilityLevel: experimental
+      # Syslog: the port names the format, 514 = RFC3164, 601 = RFC5424, 1514 = raw (the 2N Verso, which sends neither). OTLP HTTP: 4318 (rustfs metrics, redpanda-connect traces).
       # OTLP gRPC: 4317 (grafana-mcp traces, it exports nothing else).
       extraPorts:
+        - name: syslog-udp-raw
+          port: 1514
+          targetPort: 1514
+          protocol: UDP
         - name: syslog-tcp-5424
           port: 601
           targetPort: 601
@@ -297,6 +303,60 @@ collectors:
       loki.process "syslog_noise" {
           stage.drop {
               expression = "dnsmasq-dhcp\\[\\d+\\]: (BOOTP\\(br2\\) .* no address configured|no address range available for DHCP request via br2)"
+          }
+
+          forward_to = [loki.write.loki.receiver]
+      }
+
+      // The 2N Verso sends "<PRI> YYYY-MM-DD hh:mm:ss.mmm  MODULE  function  text", neither RFC 3164 nor RFC 5424.
+      // The raw listener reads only the PRI; its own port names the sender, as Alloy sees only the node address.
+      discovery.relabel "verso" {
+          targets = []
+
+          rule {
+              source_labels = ["__syslog_message_severity"]
+              target_label  = "level"
+          }
+
+          rule {
+              source_labels = ["__syslog_message_facility"]
+              target_label  = "facility"
+          }
+      }
+
+      loki.source.syslog "verso" {
+          listener {
+              address       = "0.0.0.0:1514"
+              protocol      = "udp"
+              syslog_format = "raw"
+              labels        = {
+                  job       = "syslog",
+                  component = "loki.source.syslog",
+                  protocol  = "udp",
+                  host      = "verso",
+                  hostname  = "verso",
+              }
+          }
+
+          forward_to    = [loki.process.verso.receiver]
+          relabel_rules = discovery.relabel.verso.rules
+      }
+
+      // The module becomes the application label, the line keeps function and text.
+      // A line in another shape passes unchanged.
+      loki.process "verso" {
+          stage.regex {
+              expression = "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}\\.\\d{3}\\s+(?P<application>\\S+)\\s+(?P<message>.*)$"
+          }
+
+          stage.labels {
+              values = {
+                  application = "",
+              }
+          }
+
+          stage.output {
+              source = "message"
           }
 
           forward_to = [loki.write.loki.receiver]
