@@ -95,7 +95,7 @@ tests:
         type: log
         log_fields:
           host: 192.168.10.62
-          message: "Dec 17 10:51:48 2026-12-17T10:51:48.700Z UDM-Pro CEF:0|Ubiquiti|UniFi Network|9.3.33|401|WiFi Client Disconnected|2|UNIFIcategory=Monitoring UNIFIsubCategory=WiFi UNIFIhost=Office UDM Pro UNIFIclientAlias=Apple Watch 0d:87 UNIFIwifiName=Employee WiFi msg=Apple Watch 0d:87 disconnected from Employee WiFi. Time Connected: 6m 22s."
+          message: "Dec 17 18:02:52 2026-12-17T17:02:52.438Z UDM-Pro CEF:0|Ubiquiti|UniFi Network|11.1.65|403|Wired Client Connected|1|UNIFIcategory=Client Devices UNIFIhost=UDM-Pro UNIFIconnectedToDeviceName=USW Pro 48 PoE UNIFIconnectedToDevicePort=20 UNIFIclientAlias=DALI gateway UNIFIlinkSpeed=FE UNIFInetworkName=IoT LAN UNIFIutcTime=2026-12-17T17:02:52.438Z msg=DALI gateway connected to IoT LAN on USW Pro 48 PoE Port 20. Link Speed: FE."
     outputs:
       - extract_from: parse
         conditions:
@@ -103,9 +103,9 @@ tests:
             source: |
               assert_eq!(.labels, {
                 "job": "syslog", "protocol": "udp", "host": "UDM-Pro", "hostname": "UDM-Pro",
-                "application": "UniFi Network", "category": "Monitoring", "subcategory": "WiFi"
+                "application": "UniFi Network", "category": "Client Devices"
               })
-              assert_eq!(.message, "CEF:0|Ubiquiti|UniFi Network|9.3.33|401|WiFi Client Disconnected|2|UNIFIcategory=Monitoring UNIFIsubCategory=WiFi UNIFIhost=Office UDM Pro UNIFIclientAlias=Apple Watch 0d:87 UNIFIwifiName=Employee WiFi msg=Apple Watch 0d:87 disconnected from Employee WiFi. Time Connected: 6m 22s.")
+              assert_eq!(.message, "CEF:0|Ubiquiti|UniFi Network|11.1.65|403|Wired Client Connected|1|UNIFIcategory=Client Devices UNIFIhost=UDM-Pro UNIFIconnectedToDeviceName=USW Pro 48 PoE UNIFIconnectedToDevicePort=20 UNIFIclientAlias=DALI gateway UNIFIlinkSpeed=FE UNIFInetworkName=IoT LAN UNIFIutcTime=2026-12-17T17:02:52.438Z msg=DALI gateway connected to IoT LAN on USW Pro 48 PoE Port 20. Link Speed: FE.")
 
   - name: a line in no known shape arrives whole and says so
     inputs:
@@ -180,7 +180,7 @@ tests:
             source: |
               assert_eq!(.labels, {
                 "job": "syslog", "protocol": "udp",
-                "application": "UniFi Network", "category": "System", "subcategory": "Admin"
+                "application": "UniFi Network", "category": "System"
               })
               assert_eq!(.message, "CEF:0|Ubiquiti|UniFi Network|9.3.33|544|Admin Accessed UniFi Network|1|UNIFIcategory=System UNIFIsubCategory=Admin msg=Craig accessed UniFi Network using the web.")
 

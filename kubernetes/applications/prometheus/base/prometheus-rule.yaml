@@ -1045,6 +1045,16 @@ spec:
             summary: "Vector component {{ $labels.component_id }} failing ({{ $labels.error_type }})"
             description: "{{ $labels.component_id }} has reported errors for 15 minutes on end. On the loki sink the syslog of UniFi gear, EMS-ESP and the Verso is not reaching Loki; on a transform a VRL program fails on real lines. Check the vector pod's log for the component's error."
 
+        - alert: VectorSyslogSilent
+          # The UDM alone sends a few thousand lines an hour and EMS-ESP a mark every minute
+          expr: (sum(rate(vector_component_received_events_total{namespace="vector", component_id="syslog"}[15m])) or vector(0)) == 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "No syslog reaches Vector"
+            description: "Vector has received no syslog line for 30 minutes, from no device. Either Vector is not running, its LoadBalancer IP is not announced, or the UDM no longer lets the senders through. Check the vector pod, then the UDM rules to syslog.zimmermann.eu.com on UDP 514."
+
         - alert: VectorDiscardingEvents
           # The noise filter's own drops count as intentional
           expr: sum by (component_id) (increase(vector_component_discarded_events_total{namespace="vector", intentional="false"}[5m])) > 0

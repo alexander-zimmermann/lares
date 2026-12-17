@@ -154,7 +154,7 @@ patches:
           - name: GOMEMLIMIT
             value: "241591910"
 
-  # Alloy Receiver: syslog and OTLP ingress
+  # Alloy Receiver: OTLP ingress
   - target:
       kind: Alloy
       name: alloy-alloy-receiver

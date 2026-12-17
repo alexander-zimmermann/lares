@@ -153,20 +153,19 @@ collectors:
       - filesystem-log-reader
       - daemonset
 
-  # Alloy Receiver: Opens receivers for external data sources (syslog, OTLP)
+  # Alloy Receiver: Opens the OTLP receiver for external data sources
   alloy-receiver:
     # Single writer: VIP-fronted push receiver must not fan remote_write across pods (out-of-order rejects)
     controller:
       type: deployment
       replicas: 1
-    # loki for syslog, prometheus for OTLP metrics, tempo for OTLP traces
+    # prometheus for OTLP metrics, tempo for OTLP traces
     includeDestinations:
-      - loki
       - prometheus
       - tempo
-    # The operator applies its Service through Helm, which merges ports by number and drops 601/udp beside 601/tcp.
+    # The operator applies its Service through Helm, which keys ports by number only.
     # extraService is rendered by this chart instead and applied server-side by Argo (ports keyed by number and protocol).
-    # open on purpose: UniFi gear, EMS-ESP and the Verso send syslog, Proxmox sends OTLP, none can sign in; the UDM decides which zones reach it
+    # open on purpose: Proxmox sends OTLP and cannot sign in; the UDM decides which zones reach it
     service:
       enabled: false
       type: LoadBalancer
@@ -176,31 +175,8 @@ collectors:
       enabled: true
       fullname: alloy-alloy-receiver
     alloy:
-      # The raw syslog format on 1514 is an experimental feature of loki.source.syslog
-      stabilityLevel: experimental
-      # Syslog: the port names the format, 514 = RFC3164, 601 = RFC5424, 1514 = raw (the 2N Verso, which sends neither). OTLP HTTP: 4318 (rustfs metrics, redpanda-connect traces).
-      # OTLP gRPC: 4317 (grafana-mcp traces, it exports nothing else).
+      # OTLP HTTP: 4318 (rustfs metrics, redpanda-connect traces). OTLP gRPC: 4317 (grafana-mcp traces, it exports nothing else).
       extraPorts:
-        - name: syslog-udp-raw
-          port: 1514
-          targetPort: 1514
-          protocol: UDP
-        - name: syslog-tcp-5424
-          port: 601
-          targetPort: 601
-          protocol: TCP
-        - name: syslog-udp-5424
-          port: 601
-          targetPort: 601
-          protocol: UDP
-        - name: syslog-tcp-3164
-          port: 514
-          targetPort: 514
-          protocol: TCP
-        - name: syslog-udp-3164
-          port: 514
-          targetPort: 514
-          protocol: UDP
         - name: otlp-http
           port: 4318
           targetPort: 4318
@@ -210,158 +186,6 @@ collectors:
           targetPort: 4317
           protocol: TCP
     extraConfig: |
-      discovery.relabel "syslog" {
-          targets = []
-
-          rule {
-              source_labels = ["__syslog_message_hostname"]
-              target_label  = "host"
-          }
-
-          rule {
-              source_labels = ["__syslog_message_hostname"]
-              target_label  = "hostname"
-          }
-
-          rule {
-              source_labels = ["__syslog_message_severity"]
-              target_label  = "level"
-          }
-
-          rule {
-              source_labels = ["__syslog_message_app_name"]
-              target_label  = "application"
-          }
-
-          rule {
-              source_labels = ["__syslog_message_facility"]
-              target_label  = "facility"
-          }
-
-          rule {
-              source_labels = ["__syslog_connection_hostname"]
-              target_label  = "connection_hostname"
-          }
-      }
-
-      loki.source.syslog "syslog" {
-          listener {
-              address             = "0.0.0.0:601"
-              protocol            = "tcp"
-              idle_timeout        = "0s"
-              use_rfc5424_message = true
-              labels              = {
-                  job       = "syslog",
-                  component = "loki.source.syslog",
-                  protocol  = "tcp",
-              }
-          }
-
-          // EMS-ESP sends RFC5424 over UDP only.
-          listener {
-              address             = "0.0.0.0:601"
-              protocol            = "udp"
-              idle_timeout        = "0s"
-              use_rfc5424_message = true
-              labels              = {
-                  job       = "syslog",
-                  component = "loki.source.syslog",
-                  protocol  = "udp",
-              }
-          }
-
-          listener {
-              address       = "0.0.0.0:514"
-              protocol      = "tcp"
-              idle_timeout  = "0s"
-              syslog_format = "rfc3164"
-              labels        = {
-                  job       = "syslog",
-                  component = "loki.source.syslog",
-                  protocol  = "tcp",
-              }
-          }
-
-          // UDM traffic logging (CyberSecure) and UniFi devices send BSD syslog over UDP.
-          listener {
-              address       = "0.0.0.0:514"
-              protocol      = "udp"
-              idle_timeout  = "0s"
-              syslog_format = "rfc3164"
-              labels        = {
-                  job       = "syslog",
-                  component = "loki.source.syslog",
-                  protocol  = "udp",
-              }
-          }
-
-          forward_to    = [loki.process.syslog_noise.receiver]
-          relabel_rules = discovery.relabel.syslog.rules
-      }
-
-      // CobraNet devices ask via BOOTP every few seconds and never get an address.
-      loki.process "syslog_noise" {
-          stage.drop {
-              expression = "dnsmasq-dhcp\\[\\d+\\]: (BOOTP\\(br2\\) .* no address configured|no address range available for DHCP request via br2)"
-          }
-
-          forward_to = [loki.write.loki.receiver]
-      }
-
-      // The 2N Verso sends "<PRI> YYYY-MM-DD hh:mm:ss.mmm [sequence]  MODULE  function  text", neither RFC 3164 nor RFC 5424.
-      // The raw listener reads only the PRI; its own port names the sender, as Alloy sees only the node address.
-      discovery.relabel "verso" {
-          targets = []
-
-          rule {
-              source_labels = ["__syslog_message_severity"]
-              target_label  = "level"
-          }
-
-          rule {
-              source_labels = ["__syslog_message_facility"]
-              target_label  = "facility"
-          }
-      }
-
-      loki.source.syslog "verso" {
-          listener {
-              address       = "0.0.0.0:1514"
-              protocol      = "udp"
-              syslog_format = "raw"
-              labels        = {
-                  job       = "syslog",
-                  component = "loki.source.syslog",
-                  protocol  = "udp",
-                  host      = "verso",
-                  hostname  = "verso",
-              }
-          }
-
-          forward_to    = [loki.process.verso.receiver]
-          relabel_rules = discovery.relabel.verso.rules
-      }
-
-      // The module becomes the application label, the line keeps function and text; the sequence number goes.
-      // A line in another shape passes unchanged.
-      loki.process "verso" {
-          stage.regex {
-              expression = "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}\\.\\d{3}\\s+(?:\\[\\d+\\]\\s+)?(?P<application>\\S+)\\s+(?P<message>.*)$"
-          }
-
-          stage.labels {
-              values = {
-                  application = "",
-              }
-          }
-
-          stage.output {
-              source = "message"
-          }
-
-          forward_to = [loki.write.loki.receiver]
-      }
-
       // OTLP receiver for external push sources (rustfs and PVE/PBS
       // metrics, redpanda-connect traces over HTTP, grafana-mcp traces over
       // gRPC). The chart renders
