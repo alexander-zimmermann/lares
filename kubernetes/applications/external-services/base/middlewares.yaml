@@ -21,3 +21,15 @@ spec:
   headers:
     customRequestHeaders:
       Cookie: ""
+
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+
+metadata:
+  name: probe-root
+
+spec:
+  # Proxmox answers an unknown path such as /_gatus with 500; the status probe asks for its start page
+  replacePath:
+    path: /

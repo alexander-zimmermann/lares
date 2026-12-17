@@ -43,6 +43,7 @@ spec:
       middlewares:
         - name: chain-standard
           namespace: ingress-controller
+        - name: probe-root
       services:
         - kind: Service
           name: proxmox
