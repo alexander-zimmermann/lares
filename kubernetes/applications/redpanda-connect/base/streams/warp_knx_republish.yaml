@@ -2,7 +2,7 @@
 #
 # The raw WARP data is unusable by the bridge as-is: `warp.meters.0.values` is a
 # float ARRAY whose order is defined by `warp.meters.0.value_ids`, and the
-# bridge can only read named JSON fields, no array indices. This stream pulls
+# bridge can only read named JSON fields, no array indices. This pipeline pulls
 # the values we route to KNX out of the array and onto two clean subjects.
 #
 # value_ids index -> MeterValueID (current meter config of the wallbox):
@@ -68,7 +68,8 @@ pipeline:
             deleted()
           }
         } else if $subj == "warp.charge_tracker.current_charge" {
-          if $evt.meter_start != null {
+          # user_id -1 is WARP's mark for no charge running (meter_start then 0); a null meter_start means no meter at the start
+          if $evt.user_id != -1 && $evt.meter_start != null {
             { "zaehlerstand_ladebeginn": ($evt.meter_start * 1000).round() }
           } else {
             deleted()
@@ -79,8 +80,7 @@ pipeline:
         meta knx_subject = if $subj == "warp.meters.0.values" { "wallbox.knx.meter" } else { "wallbox.knx.charge" }
 
 output:
-  # Core NATS publish — the bridge writer uses a core subscription, and
-  # `wallbox.>` is not bound to any JetStream, so nothing archives it.
+  # Core NATS publish for the bridge writer's core subscription; WALLBOX_KNX archives wallbox.knx.> for its seed_on_start
   nats:
     urls: ["nats://nats.nats.svc:4222"]
     auth:
