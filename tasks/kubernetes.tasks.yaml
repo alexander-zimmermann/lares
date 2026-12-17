@@ -193,3 +193,23 @@ tasks:
       gate. Called by the pre-commit hook. No cluster; uv fetches PyYAML once.
     cmds:
       - uv run --no-project --with pyyaml python -m scripts.kubernetes.validate_sealed_templates
+
+  validate-vector:
+    summary: |
+      Check Vector's syslog pipeline with Vector itself, from the image the app
+      deploys: `vector validate` compiles the config and every VRL program in
+      it, `vector test` runs the tests beside it (config/vector_test.yaml), one
+      per line shape a sender uses. A line that parses wrong fails nowhere: it
+      lands in Loki under wrong labels. Called by the pre-commit hook.
+      Needs a running Docker: OrbStack, which task initialize installs.
+    vars:
+      VECTOR_DIR: "{{.ROOT_DIR}}/kubernetes/applications/vector/base"
+      VECTOR_IMAGE:
+        sh: yq '.image | .repository + ":" + .tag' "{{.VECTOR_DIR}}/values.yaml"
+      VECTOR: >-
+        docker run --rm
+        --volume "{{.VECTOR_DIR}}/config:/etc/vector:ro"
+        {{.VECTOR_IMAGE}}
+    cmds:
+      - "{{.VECTOR}} validate --no-environment /etc/vector/vector.yaml"
+      - "{{.VECTOR}} test /etc/vector/vector.yaml /etc/vector/vector_test.yaml"

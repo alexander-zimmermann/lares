@@ -1,0 +1,37 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: vector
+resources:
+  - ./namespace.yaml
+
+helmCharts:
+  - name: vector
+    repo: https://helm.vector.dev
+    releaseName: vector
+    version: 0.64.0
+    valuesFile: values.yaml
+    namespace: vector
+    apiVersions:
+      - monitoring.coreos.com/v1
+
+# The tests beside the config (vector_test.yaml) stay out of the ConfigMap
+configMapGenerator:
+  - name: vector-config
+    files:
+      - config/vector.yaml
+
+patches:
+  # Add the Cilium BGP label to the chart-rendered Service (the chart has no value for Service labels)
+  - target:
+      kind: Service
+      name: vector
+    patch: |-
+      - op: add
+        path: /metadata/labels/bgp.cilium.io~1advertise-service
+        value: default
+
+labels:
+  - includeSelectors: false
+    pairs:
+      lares.app: vector
