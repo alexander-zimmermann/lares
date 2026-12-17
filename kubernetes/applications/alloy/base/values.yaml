@@ -308,7 +308,7 @@ collectors:
           forward_to = [loki.write.loki.receiver]
       }
 
-      // The 2N Verso sends "<PRI> YYYY-MM-DD hh:mm:ss.mmm  MODULE  function  text", neither RFC 3164 nor RFC 5424.
+      // The 2N Verso sends "<PRI> YYYY-MM-DD hh:mm:ss.mmm [sequence]  MODULE  function  text", neither RFC 3164 nor RFC 5424.
       // The raw listener reads only the PRI; its own port names the sender, as Alloy sees only the node address.
       discovery.relabel "verso" {
           targets = []
@@ -342,11 +342,11 @@ collectors:
           relabel_rules = discovery.relabel.verso.rules
       }
 
-      // The module becomes the application label, the line keeps function and text.
+      // The module becomes the application label, the line keeps function and text; the sequence number goes.
       // A line in another shape passes unchanged.
       loki.process "verso" {
           stage.regex {
-              expression = "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}\\.\\d{3}\\s+(?P<application>\\S+)\\s+(?P<message>.*)$"
+              expression = "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}\\.\\d{3}\\s+(?:\\[\\d+\\]\\s+)?(?P<application>\\S+)\\s+(?P<message>.*)$"
           }
 
           stage.labels {
