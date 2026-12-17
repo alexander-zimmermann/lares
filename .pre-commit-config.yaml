@@ -142,3 +142,10 @@ repos:
         pass_filenames: false
         # The pipeline with its tests, and the image they run in.
         files: ^kubernetes/applications/vector/base/(config/.*\.yaml|values\.yaml)$
+      - id: k8s-validate-pipelines
+        name: k8s:validate-pipelines
+        entry: task k8s:validate-pipelines
+        language: system
+        pass_filenames: false
+        # The pipelines with their tests, and the image they run in.
+        files: ^kubernetes/applications/redpanda-connect/base/(streams/.*\.yaml|values\.yaml)$

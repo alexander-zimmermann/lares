@@ -15,6 +15,7 @@ helmCharts:
     namespace: redpanda-connect
 
 configMapGenerator:
+  # One by one, so the tests beside the pipelines stay out of the ConfigMap
   - name: redpanda-connect-streams
     files:
       - streams/knx.yaml
