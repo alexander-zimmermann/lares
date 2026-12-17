@@ -1,0 +1,9 @@
+tests:
+  - name: the grid power goes to the wallbox as a one-element array of watts
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"ga":"15/1/24","name":"Versorgungstechnik.Energiezähler.Strom.Wirkleistung-Gesamt","dpt":"14.056","value":1775.0,"source":"1.1.160","ts":"2026-12-17T19:37:55.416208Z"}'
+        metadata:
+          nats_subject: knx.15.1.24
+    output_batches:
+      - - content_equals: '[1775.0]'
