@@ -19,11 +19,9 @@ A root that needs credentials or keys keeps them in `secrets.tfvars.sops`: in gi
 
 ## State
 
-`aws/` keeps its state in the S3 bucket `lares-tofu-state` under `aws/terraform.tfstate`. It encrypts state and plan with a key from AWS KMS before they leave the laptop, and a lock file in the bucket keeps two runs apart. Bucket and key belong to [`aws/`](aws/README.md) itself; its `state.tf` is the pattern for a new root.
+Every root keeps its state in the S3 bucket `lares-tofu-state` under `<root>/terraform.tfstate`, as its `state.tf` says. A root encrypts state and plan with a key from AWS KMS before it writes them, and a lock file in the bucket keeps two runs apart. Bucket and key belong to [`aws/`](aws/README.md).
 
-Reading or writing that state needs the AWS session: `aws sso login --profile lares` ([Login](aws/README.md#login)).
-
-`proxmox/` still keeps its state on the laptop.
+Reading or writing a state needs the AWS session: `aws sso login --profile lares` ([Login](aws/README.md#login)). No state lies on the laptop; the saved plan `tfplan` does, encrypted.
 
 ## Usage
 
@@ -38,7 +36,7 @@ Each root's README lists the tasks that apply to it. `task infra:sync-pbs-tokens
 
 ## Adding a root
 
-Create a folder named after the product. Copy [`aws/state.tf`](aws/state.tf) into it and change `key` to `<root>/terraform.tfstate`, so the root starts with its state in the bucket, encrypted. CI runs `tofu fmt`, `tofu init` and `tofu validate` on every folder here, so a new root needs no workflow change, and the tasks take the new folder as their argument.
+Create a folder named after the product. Copy [`aws/state.tf`](aws/state.tf) into it and change `key` to `<root>/terraform.tfstate`, so the root starts with its state in the bucket, encrypted. A pre-commit hook (`infra:validate-state-keys`) stops a commit in which a root has no `state.tf` or a `key` that does not name its folder. CI runs `tofu fmt`, `tofu init` and `tofu validate` on every folder here, so a new root needs no workflow change, and the tasks take the new folder as their argument.
 
 ## License
 

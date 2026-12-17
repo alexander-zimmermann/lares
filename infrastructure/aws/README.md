@@ -8,9 +8,7 @@
 ## What this does
 
 - **The state bucket** `lares-tofu-state`: versioned, closed to the public, old versions gone after 90 days. A root keeps its state there under `<root>/terraform.tfstate`.
-- **The state key** `alias/lares-tofu-state` in KMS: a root encrypts its state and its plan with it before they leave the laptop. AWS rotates it once a year.
-
-Today this root is the only one that does; `proxmox/` still keeps its state on the laptop.
+- **The state key** `alias/lares-tofu-state` in KMS: a root encrypts its state and its plan with it before it writes them. AWS rotates it once a year.
 
 Bucket and key cannot be destroyed from here (`prevent_destroy`), so `task infra:delete -- aws` stops with an error.
 
