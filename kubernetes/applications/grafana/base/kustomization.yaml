@@ -16,7 +16,7 @@ helmCharts:
   - name: grafana
     repo: oci://ghcr.io/grafana-community/helm-charts
     releaseName: grafana
-    version: 15.3.0
+    version: 15.4.0
     valuesFile: values.yaml
     namespace: grafana
 
