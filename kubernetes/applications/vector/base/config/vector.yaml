@@ -1,0 +1,107 @@
+data_dir: /vector-data-dir
+
+sources:
+  # One syslog port for every sender and every format
+  syslog:
+    type: socket
+    mode: udp
+    address: 0.0.0.0:5514
+    # A datagram is one message per line, with or without a newline at its end
+    framing:
+      method: newline_delimited
+
+  internal_metrics:
+    type: internal_metrics
+
+transforms:
+  # CobraNet devices on br2 ask for BOOTP addresses nobody hands out; the UDM logs each request
+  drop_noise:
+    type: filter
+    inputs: [syslog]
+    condition: |-
+      !match(string!(.message), r'dnsmasq-dhcp\[\d+\]: (BOOTP\(br2\) .* no address configured|no address range available for DHCP request via br2)')
+
+  # The line's shape picks the parser: CEF first, as the syslog parser reads CEF's timestamp as a host.
+  # No call in here can abort, so no line leaves with the socket's host field, which is a node's address.
+  parse:
+    type: remap
+    inputs: [drop_noise]
+    source: |
+      del(.host)
+      raw = string(.message) ?? ""
+      host = null
+      level = null
+      facility = null
+      application = null
+      category = null
+      subcategory = null
+      format = null
+
+      cef, cef_err = parse_cef(raw)
+      # The 2N Verso: "<PRI> YYYY-MM-DD hh:mm:ss.mmm [sequence] MODULE function text", with no hostname in it
+      verso, verso_err = parse_regex(raw, r'^<(?P<pri>\d{1,3})>\s*\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}\s+(?:\[\d+\]\s+)?(?P<module>\S+)\s+(?P<text>.*)$')
+
+      if cef_err == null {
+        # Whatever precedes "CEF:" ends with the host
+        line = parse_regex(raw, r'(?:(?P<host>\S+) )?(?P<text>CEF:.*)$') ?? {"text": raw}
+        host = line.host
+        application = cef.deviceProduct
+        category = cef.UNIFIcategory
+        subcategory = cef.UNIFIsubCategory
+        .message = line.text
+      } else if match(raw, r'CEF:\d+\|') {
+        # A CEF header that does not parse: the syslog parser would make labels of its fragments
+        format = "unknown"
+      } else if verso_err == null {
+        pri = to_int(verso.pri) ?? 0
+        host = "verso"
+        level = to_syslog_level(mod(pri, 8)) ?? null
+        facility = to_syslog_facility(to_int(floor(pri / 8))) ?? null
+        application = verso.module
+        .message = verso.text
+      } else {
+        # RFC 3164 and RFC 5424, read leniently
+        syslog, syslog_err = parse_syslog(raw)
+        if syslog_err == null {
+          host = syslog.hostname
+          level = syslog.severity
+          facility = syslog.facility
+          application = syslog.appname
+          .message = syslog.message
+        } else {
+          format = "unknown"
+        }
+      }
+
+      # Levels by their long names, as in the streams Loki already holds
+      level_names = {"emerg": "emergency", "crit": "critical", "err": "error", "info": "informational"}
+      long_name = get(level_names, [level]) ?? null
+      if long_name != null { level = long_name }
+
+      .labels = compact({
+        "job": "syslog",
+        "protocol": "udp",
+        "host": host,
+        "hostname": host,
+        "level": level,
+        "facility": facility,
+        "application": application,
+        "category": category,
+        "subcategory": subcategory,
+        "format": format,
+      })
+
+sinks:
+  loki:
+    type: loki
+    inputs: [parse]
+    endpoint: http://loki-gateway.loki.svc.cluster.local
+    encoding:
+      codec: text
+    labels:
+      "*": "{{ labels }}"
+
+  prometheus:
+    type: prometheus_exporter
+    inputs: [internal_metrics]
+    address: 0.0.0.0:9598

@@ -1,0 +1,201 @@
+tests:
+  - name: a UniFi access point's line carries the parsed header as labels
+    inputs:
+      - insert_at: drop_noise
+        type: log
+        log_fields:
+          host: 192.168.10.61
+          message: "<14>Dec 17 14:43:35 U7ProEG1 58d61fa62f0f,U7-Pro-8.8.16+20189: wevent[7960]: wevent.rrm_scan(): scan radio=wifi0 band=2g ch=11"
+    outputs:
+      - extract_from: parse
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.labels, {
+                "job": "syslog", "protocol": "udp", "host": "U7ProEG1", "hostname": "U7ProEG1",
+                "level": "informational", "facility": "user", "application": "58d61fa62f0f,U7-Pro-8.8.16+20189"
+              })
+              assert_eq!(.message, "wevent[7960]: wevent.rrm_scan(): scan radio=wifi0 band=2g ch=11")
+
+  - name: a UDM firewall hit keeps the policy line whole, for logfmt
+    inputs:
+      - insert_at: drop_noise
+        type: log
+        log_fields:
+          host: 192.168.10.62
+          message: "<13>Dec 17 12:12:51 UDM-Pro UDM-Pro [LAN_LOCAL-A-40003] DESCR=\"log-internal-to-gateway\" IN=br0 OUT= MAC=45:00:00:20:32:25 SRC=192.168.1.1 DST=255.255.255.255 LEN=32 PROTO=UDP SPT=53446 DPT=10001 "
+    outputs:
+      - extract_from: parse
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.labels, {
+                "job": "syslog", "protocol": "udp", "host": "UDM-Pro", "hostname": "UDM-Pro",
+                "level": "notice", "facility": "user", "application": "UDM-Pro"
+              })
+              assert_eq!(.message, "[LAN_LOCAL-A-40003] DESCR=\"log-internal-to-gateway\" IN=br0 OUT= MAC=45:00:00:20:32:25 SRC=192.168.1.1 DST=255.255.255.255 LEN=32 PROTO=UDP SPT=53446 DPT=10001")
+
+  - name: a UDM daemon's line starts with the process
+    inputs:
+      - insert_at: drop_noise
+        type: log
+        log_fields:
+          host: 192.168.10.62
+          message: "<30>Dec 17 14:43:09 UDM-Pro UDM-Pro earlyoom[2081]: mem avail:  1046 of  3946 MiB (26.51%), swap free: 3013 of 3889 MiB (77.48%)"
+    outputs:
+      - extract_from: parse
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.labels, {
+                "job": "syslog", "protocol": "udp", "host": "UDM-Pro", "hostname": "UDM-Pro",
+                "level": "informational", "facility": "daemon", "application": "UDM-Pro"
+              })
+              assert_eq!(.message, "earlyoom[2081]: mem avail:  1046 of  3946 MiB (26.51%), swap free: 3013 of 3889 MiB (77.48%)")
+
+  - name: EMS-ESP's RFC 5424 line arrives on the same port
+    inputs:
+      - insert_at: drop_noise
+        type: log
+        log_fields:
+          host: 192.168.10.63
+          message: "<46>1 2026-12-17T14:43:32+01:00 ems-esp syslog - - - 020+02:32:53.605 I 28975: -- MARK --"
+    outputs:
+      - extract_from: parse
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.labels, {
+                "job": "syslog", "protocol": "udp", "host": "ems-esp", "hostname": "ems-esp",
+                "level": "informational", "facility": "syslog", "application": "syslog"
+              })
+              assert_eq!(.message, "020+02:32:53.605 I 28975: -- MARK --")
+
+  - name: the Verso's own format gives module, level and facility, without date and sequence number
+    inputs:
+      - insert_at: drop_noise
+        type: log
+        log_fields:
+          host: 192.168.10.61
+          message: "<134> 2026-12-17 11:15:37.225 [100640] HIP.APP              _trace_heap_stat                 os heap 69% used (alloc=31091, total=45056, largest=31075) KiB"
+    outputs:
+      - extract_from: parse
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.labels, {
+                "job": "syslog", "protocol": "udp", "host": "verso", "hostname": "verso",
+                "level": "informational", "facility": "local0", "application": "HIP.APP"
+              })
+              assert_eq!(.message, "_trace_heap_stat                 os heap 69% used (alloc=31091, total=45056, largest=31075) KiB")
+
+  - name: a UDM system log event in CEF, sent without a PRI, is labelled by its category
+    inputs:
+      - insert_at: drop_noise
+        type: log
+        log_fields:
+          host: 192.168.10.62
+          message: "Dec 17 10:51:48 2026-12-17T10:51:48.700Z UDM-Pro CEF:0|Ubiquiti|UniFi Network|9.3.33|401|WiFi Client Disconnected|2|UNIFIcategory=Monitoring UNIFIsubCategory=WiFi UNIFIhost=Office UDM Pro UNIFIclientAlias=Apple Watch 0d:87 UNIFIwifiName=Employee WiFi msg=Apple Watch 0d:87 disconnected from Employee WiFi. Time Connected: 6m 22s."
+    outputs:
+      - extract_from: parse
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.labels, {
+                "job": "syslog", "protocol": "udp", "host": "UDM-Pro", "hostname": "UDM-Pro",
+                "application": "UniFi Network", "category": "Monitoring", "subcategory": "WiFi"
+              })
+              assert_eq!(.message, "CEF:0|Ubiquiti|UniFi Network|9.3.33|401|WiFi Client Disconnected|2|UNIFIcategory=Monitoring UNIFIsubCategory=WiFi UNIFIhost=Office UDM Pro UNIFIclientAlias=Apple Watch 0d:87 UNIFIwifiName=Employee WiFi msg=Apple Watch 0d:87 disconnected from Employee WiFi. Time Connected: 6m 22s.")
+
+  - name: a line in no known shape arrives whole and says so
+    inputs:
+      - insert_at: drop_noise
+        type: log
+        log_fields:
+          host: 192.168.10.61
+          message: "something else entirely"
+    outputs:
+      - extract_from: parse
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.labels, {"job": "syslog", "protocol": "udp", "format": "unknown"})
+              assert_eq!(.message, "something else entirely")
+
+  - name: a line that names CEF without being CEF arrives whole and says so
+    inputs:
+      - insert_at: drop_noise
+        type: log
+        log_fields:
+          host: 192.168.10.62
+          message: "Dec 17 10:51:48 UDM-Pro CEF:0|Ubiquiti|UniFi OS"
+    outputs:
+      - extract_from: parse
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.labels, {"job": "syslog", "protocol": "udp", "format": "unknown"})
+              assert_eq!(.message, "Dec 17 10:51:48 UDM-Pro CEF:0|Ubiquiti|UniFi OS")
+
+  - name: the UDM's BOOTP noise from the CobraNet VLAN is dropped
+    inputs:
+      - insert_at: drop_noise
+        type: log
+        log_fields:
+          host: 192.168.10.62
+          message: "<30>Dec 17 14:43:09 UDM-Pro UDM-Pro dnsmasq-dhcp[3456]: BOOTP(br2) 00:60:2b:aa:bb:cc no address configured"
+      - insert_at: drop_noise
+        type: log
+        log_fields:
+          host: 192.168.10.62
+          message: "<30>Dec 17 14:43:10 UDM-Pro UDM-Pro dnsmasq-dhcp[3456]: no address range available for DHCP request via br2"
+    no_outputs_from: [parse]
+
+  - name: severity err is labelled error, the long name the stored streams use
+    inputs:
+      - insert_at: drop_noise
+        type: log
+        log_fields:
+          host: 192.168.10.62
+          message: "<27>Dec 17 14:43:09 UDM-Pro UDM-Pro ubios-udapi-server[2200]: wireguard: failed to resolve peer"
+    outputs:
+      - extract_from: parse
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.labels.level, "error")
+              assert_eq!(.labels.facility, "daemon")
+
+  - name: CEF with a PRI directly before it is still CEF, and carries no address of a node
+    inputs:
+      - insert_at: drop_noise
+        type: log
+        log_fields:
+          host: 192.168.10.62
+          message: "<13>CEF:0|Ubiquiti|UniFi Network|9.3.33|544|Admin Accessed UniFi Network|1|UNIFIcategory=System UNIFIsubCategory=Admin msg=Craig accessed UniFi Network using the web."
+    outputs:
+      - extract_from: parse
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.labels, {
+                "job": "syslog", "protocol": "udp",
+                "application": "UniFi Network", "category": "System", "subcategory": "Admin"
+              })
+              assert_eq!(.message, "CEF:0|Ubiquiti|UniFi Network|9.3.33|544|Admin Accessed UniFi Network|1|UNIFIcategory=System UNIFIsubCategory=Admin msg=Craig accessed UniFi Network using the web.")
+
+  - name: a syslog line that merely mentions CEF is read as syslog
+    inputs:
+      - insert_at: drop_noise
+        type: log
+        log_fields:
+          host: 192.168.10.61
+          message: "<14>Dec 17 14:43:35 U7ProEG1 58d61fa62f0f,U7-Pro-8.8.16+20189: hostapd: note CEF: x"
+    outputs:
+      - extract_from: parse
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.labels.host, "U7ProEG1")
+              assert_eq!(.labels.format, null)
+              assert_eq!(.message, "hostapd: note CEF: x")

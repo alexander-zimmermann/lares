@@ -135,3 +135,10 @@ repos:
         # Every SealedSecret, the templates beside it, every manifest and values file that
         # reads a key of one, and the check itself.
         files: ^(kubernetes/.*\.yaml|scripts/kubernetes/validate_sealed_templates\.py)$
+      - id: k8s-validate-vector
+        name: k8s:validate-vector
+        entry: task k8s:validate-vector
+        language: system
+        pass_filenames: false
+        # The pipeline with its tests, and the image they run in.
+        files: ^kubernetes/applications/vector/base/(config/.*\.yaml|values\.yaml)$

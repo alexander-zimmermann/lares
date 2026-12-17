@@ -1032,6 +1032,29 @@ spec:
             summary: "Loki ruler has no rules loaded"
             description: "loki_prometheus_rule_group_rules has been absent for 15m — the ruler found nothing under /rules/fake. Check that the loki-alert-rules ConfigMap exists and the loki-sc-rules container wrote it. Every log-content alert is blind until this clears."
 
+    # What Vector cannot deliver to Loki is gone, and the pod stays ready.
+    # A Loki restart is over within the 15 minutes.
+    - name: vector-alerts
+      rules:
+        - alert: VectorComponentFailing
+          expr: sum by (component_id, error_type) (increase(vector_component_errors_total{namespace="vector"}[5m])) > 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Vector component {{ $labels.component_id }} failing ({{ $labels.error_type }})"
+            description: "{{ $labels.component_id }} has reported errors for 15 minutes on end. On the loki sink the syslog of UniFi gear, EMS-ESP and the Verso is not reaching Loki; on a transform a VRL program fails on real lines. Check the vector pod's log for the component's error."
+
+        - alert: VectorDiscardingEvents
+          # The noise filter's own drops count as intentional
+          expr: sum by (component_id) (increase(vector_component_discarded_events_total{namespace="vector", intentional="false"}[5m])) > 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Vector discards events at {{ $labels.component_id }}"
+            description: "{{ $labels.component_id }} has thrown syslog lines away for 15 minutes on end — these lines are lost. Check the vector pod's log for the reason; on the loki sink it is a request Loki refuses."
+
     # Tempo fails quietly: the pod stays ready while it stores nothing.
     - name: tempo-alerts
       rules:

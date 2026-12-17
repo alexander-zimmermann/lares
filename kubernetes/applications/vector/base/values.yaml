@@ -1,0 +1,51 @@
+# A Deployment without disk: syslog over UDP is not replayed, so there is nothing to buffer across a restart
+role: Stateless-Aggregator
+replicas: 1
+
+# Named here so that the hook k8s:validate-vector tests with the image that runs
+image:
+  repository: timberio/vector
+  tag: 0.64.0-distroless-libc
+
+# config/vector.yaml through the kustomize configMapGenerator; ports and data directory follow from it by hand
+existingConfigMaps:
+  - vector-config
+dataDir: /vector-data-dir
+
+containerPorts:
+  # Unprivileged in the container, 514 on the Service
+  - name: syslog
+    containerPort: 5514
+    protocol: UDP
+  - name: prom-exporter
+    containerPort: 9598
+    protocol: TCP
+
+securityContext:
+  runAsUser: 65534
+  runAsGroup: 65534
+  runAsNonRoot: true
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+
+# LoadBalancer with BGP advertisement via Cilium — static IP injected per environment via overlay
+# open on purpose: UniFi gear, the UDM, EMS-ESP and the Verso send syslog and cannot sign in; the UDM decides which zones reach it
+service:
+  enabled: true
+  type: LoadBalancer
+  ports:
+    - name: syslog
+      port: 514
+      targetPort: syslog
+      protocol: UDP
+
+serviceHeadless:
+  enabled: false
+
+podMonitor:
+  enabled: true
+  additionalLabels:
+    release: prometheus
