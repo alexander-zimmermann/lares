@@ -30,6 +30,7 @@ metadata:
         CF-Access-Client-Secret: "${CF_ACCESS_CLIENT_SECRET}"
       conditions:
         - "[STATUS] < 500"
+        - "[STATUS] != 403"
         - "[RESPONSE_TIME] < 1500"
 
 spec:
