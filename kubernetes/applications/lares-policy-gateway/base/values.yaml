@@ -5,7 +5,7 @@ deployment:
   # Open Policy Agent with Envoy's external authorization built in
   image:
     repository: openpolicyagent/opa
-    tag: 1.23.2-envoy-static
+    tag: 1.23.3-envoy-static
     pullPolicy: IfNotPresent
 
   replicas: 1
