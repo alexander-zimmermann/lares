@@ -24,3 +24,16 @@ tests:
             pv: false
             pvmin: false
             fast: true
+
+  - name: Min+PV raises the pvmin flag alone
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '[3]'
+        metadata:
+          nats_subject: warp.charge_manager.charge_modes
+    output_batches:
+      - - json_equals:
+            mode: 3
+            pv: false
+            pvmin: true
+            fast: false

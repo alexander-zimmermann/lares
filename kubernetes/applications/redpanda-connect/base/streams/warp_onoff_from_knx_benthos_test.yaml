@@ -1,0 +1,22 @@
+tests:
+  - name: switching the release on starts charging
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"ga":"15/6/20","name":"Versorgungstechnik.Wallbox.Ein-Freigabe","dpt":"1.001","value":true,"source":"1.1.160","ts":"2026-12-17T18:14:53.059015Z"}'
+        metadata:
+          nats_subject: knx.15.6.20
+    output_batches:
+      - - content_equals: 'null'
+          metadata_equals:
+            topic: warp/evse/start_charging
+
+  - name: switching the release off stops charging
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"ga":"15/6/20","name":"Versorgungstechnik.Wallbox.Ein-Freigabe","dpt":"1.001","value":false,"source":"1.1.160","ts":"2026-12-17T18:14:49.566348Z"}'
+        metadata:
+          nats_subject: knx.15.6.20
+    output_batches:
+      - - content_equals: 'null'
+          metadata_equals:
+            topic: warp/evse/stop_charging
