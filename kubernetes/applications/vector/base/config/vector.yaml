@@ -34,7 +34,6 @@ transforms:
       facility = null
       application = null
       category = null
-      subcategory = null
       format = null
 
       cef, cef_err = parse_cef(raw)
@@ -47,7 +46,6 @@ transforms:
         host = line.host
         application = cef.deviceProduct
         category = cef.UNIFIcategory
-        subcategory = cef.UNIFIsubCategory
         .message = line.text
       } else if match(raw, r'CEF:\d+\|') {
         # A CEF header that does not parse: the syslog parser would make labels of its fragments
@@ -87,7 +85,6 @@ transforms:
         "facility": facility,
         "application": application,
         "category": category,
-        "subcategory": subcategory,
         "format": format,
       })
 
