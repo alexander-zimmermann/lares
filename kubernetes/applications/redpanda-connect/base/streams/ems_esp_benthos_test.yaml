@@ -1,0 +1,52 @@
+tests:
+  - name: a boiler report becomes one row, timed by JetStream, topic from the subject
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"reset":"","chimneysweeper":"","heatingoff":0,"heatingactive":1,"tapwateractive":0,"selflowtemp":36,"heatingpumpmod":0,"outdoortemp":7.5,"curflowtemp":53.3,"rettemp":49.3,"switchtemp":33.3,"syspress":2,"burngas":1,"burngas2":0,"fanwork":1,"ignwork":0,"oilpreheat":0,"burnmaxpower":100,"burnminperiod":3,"boilhyston":-5,"boilhystoff":0,"heatingactivated":1,"heatingtemp":64,"heatingpump":1,"pumpmodmax":100,"pumpmodmin":10,"pumpmode":"prop.high","pumpdelay":3,"selburnpow":100,"curburnpow":39,"burnstarts":310784,"burnworkmin":1704629,"burn2workmin":0,"heatworkmin":1575157,"heatstarts":162624,"ubauptime":3354612,"lastcode":"EA(49) 02.11.2015 14:38 (0 min)","servicecodenumber":0,"maintenancemessage":"H08","maintenance":"date","maintenancetime":2300,"maintenancedate":"10.10.2024","nompower":30,"nrgtotal":54272.97,"nrgheat":46809.26}'
+        metadata:
+          nats_subject: ems-esp.boiler_data
+          nats_timestamp_unix_nano: "1797527598943949000"
+    output_batches:
+      - - json_contains:
+            # Seconds as float64 drop the last microsecond of the JetStream time (...943949)
+            time: "2026-12-17T17:13:18.943948Z"
+            topic: boiler_data
+            curflowtemp: 53.3
+            rettemp: 49.3
+            outdoortemp: 7.5
+            switchtemp: 33.3
+            syspress: 2
+            curburnpow: 39
+            heatingactive: 1
+            heatingpump: 1
+            tapwateractive: 0
+            selflowtemp: 36
+            selburnpow: 100
+            heatingtemp: 64
+            heatingpumpmod: 0
+            nompower: 30
+            nrgtotal: 54272.97
+            nrgheat: 46809.26
+            ubauptime: 3354612
+            burngas: 1
+            burngas2: 0
+            ignwork: 0
+            fanwork: 1
+            oilpreheat: 0
+            servicecodenumber: 0
+            boilhyston: -5
+            boilhystoff: 0
+            burnminperiod: 3
+            # Thermostat fields the boiler does not report
+            seltemp: null
+            dampedoutdoortemp: null
+          bloblang: 'this.raw.lastcode == "EA(49) 02.11.2015 14:38 (0 min)"'
+
+  - name: a bare number is dropped, boiler_data carries the same state
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '0'
+        metadata:
+          nats_subject: ems-esp.heating_active
+          nats_timestamp_unix_nano: "1797527625423739000"
+    output_batches: []

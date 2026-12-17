@@ -213,3 +213,24 @@ tasks:
     cmds:
       - "{{.VECTOR}} validate --no-environment /etc/vector/vector.yaml"
       - "{{.VECTOR}} test /etc/vector/vector.yaml /etc/vector/vector_test.yaml"
+
+  validate-pipelines:
+    summary: |
+      Run the tests of the Redpanda Connect pipelines with Connect itself, from
+      the image the app deploys: `connect test` feeds each message of a
+      <pipeline>_benthos_test.yaml into the processors of the pipeline beside
+      it and compares what comes out. A wrong mapping fails nowhere: the
+      pipeline keeps running and writes wrong or no values, or sends the wrong
+      command. Pipelines without a test file are skipped. Called by the
+      pre-commit hook.
+      Needs a running Docker: OrbStack, which task initialize installs.
+    vars:
+      CONNECT_DIR: "{{.ROOT_DIR}}/kubernetes/applications/redpanda-connect/base"
+      CONNECT_IMAGE:
+        sh: yq '.image | .repository + ":" + .tag' "{{.CONNECT_DIR}}/values.yaml"
+    cmds:
+      - >-
+        docker run --rm
+        --volume "{{.CONNECT_DIR}}/streams:/streams:ro"
+        --workdir /streams
+        {{.CONNECT_IMAGE}} test --disable-telemetry ./...

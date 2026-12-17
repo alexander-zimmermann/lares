@@ -1,3 +1,8 @@
+# Named here so that the hook k8s:validate-pipelines tests with the image that runs
+image:
+  repository: docker.redpanda.com/redpandadata/connect
+  tag: 4.118.0
+
 # Pipeline definitions in streams/*.yaml, mounted via configMapGenerator
 streams:
   enabled: true
