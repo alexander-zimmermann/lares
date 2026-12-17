@@ -1,0 +1,34 @@
+tests:
+  - name: a meter reading while charging gives the active phase's current in mA, the power, and the lifetime count in Wh
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '[228.9700012,0,0,16.02000046,0,0,3665,0,0,0.999000072,0,0,3665,0.999000072,7819.589844,0,3668.668457,0,0,164.021347,0,0,0.044723466,0,0,16.02000046,76.32333374,5.340000153,16.02000046,3668.668457,null,0.044723466,7819.589844,7819.589844,7819.589844,0,49.96300125,16.02000046,0,0]'
+        metadata:
+          nats_subject: warp.meters.0.values
+    output_batches:
+      - - json_equals:
+            ladestrom: 16020
+            ladeleistung: 3665
+            zaehlerstand_aktuell: 7819590
+          metadata_equals:
+            knx_subject: wallbox.knx.meter
+
+  - name: the start of a charge gives the meter count at its start in Wh
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"user_id":0,"meter_start":7790.369629,"evse_uptime_start":1575518619,"timestamp_minutes":29955963,"authorization_type":0,"authorization_info":null,"charger_name":"WARP 3"}'
+        metadata:
+          nats_subject: warp.charge_tracker.current_charge
+    output_batches:
+      - - json_equals:
+            zaehlerstand_ladebeginn: 7790370
+          metadata_equals:
+            knx_subject: wallbox.knx.charge
+
+  - name: the end of a charge leaves the count at its start alone
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"user_id":-1,"meter_start":0,"evse_uptime_start":0,"timestamp_minutes":0,"authorization_type":0,"authorization_info":null,"charger_name":"WARP 3"}'
+        metadata:
+          nats_subject: warp.charge_tracker.current_charge
+    output_batches: []

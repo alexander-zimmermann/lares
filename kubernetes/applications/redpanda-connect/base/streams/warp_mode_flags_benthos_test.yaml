@@ -1,0 +1,26 @@
+tests:
+  - name: PV raises the pv flag alone
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '[2]'
+        metadata:
+          nats_subject: warp.charge_manager.charge_modes
+    output_batches:
+      - - json_equals:
+            mode: 2
+            pv: true
+            pvmin: false
+            fast: false
+
+  - name: Schnell raises the fast flag alone
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '[0]'
+        metadata:
+          nats_subject: warp.charge_manager.charge_modes
+    output_batches:
+      - - json_equals:
+            mode: 0
+            pv: false
+            pvmin: false
+            fast: true
