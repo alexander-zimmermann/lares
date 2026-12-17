@@ -81,7 +81,7 @@ Every entry starts from a change you read and goes in exactly one section. The s
 | Section | Holds | Verdict |
 |---|---|---|
 | **Breaking changes**, **Deprecations** | A change that breaks something lares does today, at the line the entry names. | `REQUEST_CHANGES` |
-| **Before merge** | A step by hand outside this repo that has to come first, after which the PR merges as it is: a backup before a one-way data migration, an image tag that does not exist yet. What needs a change in lares, or has no fix yet, is a breaking change. | `COMMENT` |
+| **Before merge** | A step by hand outside this repo that has to come first, after which the PR merges as it is: a backup before a one-way data migration, an image tag that does not exist yet, a look at state only the cluster holds when the wrong answer breaks something at merge. What needs a change in lares, or has no fix yet, is a breaking change. | `COMMENT` |
 | **Known issues** | An open upstream bug the new version has and the old one did not, that could reach what lares sets. | `COMMENT` |
 | **Worth adopting** | A change that helps lares as it runs today, shown by an upstream line (PR description, doc or test), that lares has to switch on at the line the entry names. | `COMMENT` |
 | **Blocked** | A question about an item of the list that a call failed to answer. Three kinds, below. | `COMMENT` |
@@ -103,7 +103,7 @@ Every entry starts from a change you read and goes in exactly one section. The s
 Where the rest goes:
 
 - **A search that returns nothing** is an answer: Sources, with the query.
-- **A question only the running cluster can answer** (data on a volume, how long a migration takes, what the next plan shows) goes under After merge as what to look at, when a change you read names that state. Lares is GitOps: a resource, dashboard or alert the repo search does not find does not exist.
+- **A question only the running cluster can answer** (data on a volume, how long a migration takes, what the next plan shows) goes under After merge as what to look at, when a change you read names that state. When the wrong answer breaks something at merge, such as a setting in an app's database that the new version refuses or a table the new image queries, the look comes first: Before merge, with what to look at and which answer lets the PR merge. Lares is GitOps: a resource, dashboard or alert the repo search does not find does not exist.
 - **A change upstream marks as breaking that lares does not depend on**, such as an error where the old version silently did the wrong thing: Not applicable. What it fixes for lares goes in the box's last line.
 - **A gain that needs no change in lares**, such as a new argument of a tool lares already allows: the box's last line. A feature lares might use some day: Not applicable.
 - **A bug the old version already has:** Not applicable, with the version it dates back to.
