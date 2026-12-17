@@ -80,7 +80,7 @@ Every entry starts from a change you read and goes in exactly one section. The s
 
 | Section | Holds | Verdict |
 |---|---|---|
-| **Breaking changes**, **Deprecations** | A change that breaks something lares does today, at the line the entry names. | `REQUEST_CHANGES` |
+| **Breaking changes** | A change that breaks something lares does today, at the line the entry names. | `REQUEST_CHANGES` |
 | **Before merge** | A step by hand outside this repo that has to come first, after which the PR merges as it is: a backup before a one-way data migration, an image tag that does not exist yet, a look at state only the cluster holds when the wrong answer breaks something at merge. What needs a change in lares, or has no fix yet, is a breaking change. | `COMMENT` |
 | **Known issues** | An open upstream bug the new version has and the old one did not, that could reach what lares sets. | `COMMENT` |
 | **Worth adopting** | A change that helps lares as it runs today, shown by an upstream line (PR description, doc or test), that lares has to switch on at the line the entry names. | `COMMENT` |
@@ -90,9 +90,9 @@ Every entry starts from a change you read and goes in exactly one section. The s
 | **Not applicable** | An upstream change that reaches nothing lares sets, with its proof. | none |
 | **Sources** | What you read, and each search with its result. | none |
 
-- `REQUEST_CHANGES`, box `[!CAUTION]` **DO NOT MERGE**: Breaking changes or Deprecations has an entry.
-- `COMMENT`, box `[!WARNING]` **READ FIRST**: none of those, but Before merge, Known issues, Worth adopting or Blocked has one.
-- `APPROVED`, box `[!TIP]` **SAFE TO MERGE**: none of the six has an entry.
+- `REQUEST_CHANGES`, box `[!CAUTION]` **DO NOT MERGE**: Breaking changes has an entry.
+- `COMMENT`, box `[!WARNING]` **READ FIRST**: Breaking changes has none, but Before merge, Known issues, Worth adopting or Blocked has one.
+- `APPROVED`, box `[!TIP]` **SAFE TO MERGE**: none of the five has an entry.
 
 **Blocked** has three kinds, and each entry carries its proof:
 
@@ -107,6 +107,7 @@ Where the rest goes:
 - **A change upstream marks as breaking that lares does not depend on**, such as an error where the old version silently did the wrong thing: Not applicable. What it fixes for lares goes in the box's last line.
 - **A gain that needs no change in lares**, such as a new argument of a tool lares already allows: the box's last line. A feature lares might use some day: Not applicable.
 - **A bug the old version already has:** Not applicable, with the version it dates back to.
+- **A deprecation** of something lares sets still works: Checked, with the version that removes it when the notes name one. The removal is a breaking change of the PR that brings it.
 - **A fix** is named only when the new key or value is confirmed in the upstream diff or in the upstream file at the new tag. An unconfirmed fix goes under After merge as something to check: a wrong fix that gets applied does more harm than none.
 
 ## Review format
@@ -120,9 +121,6 @@ The workflow puts a `## Claude Review` heading above the review. Keep only the s
 
 **Breaking changes**
 - <what changed>, since <version>. Affects [`<path>:LINE`](<link>). Fix: <one line>.
-
-**Deprecations**
-- <same detail as a breaking change>
 
 **Before merge**
 - <the step by hand>, because <the change that needs it>.
