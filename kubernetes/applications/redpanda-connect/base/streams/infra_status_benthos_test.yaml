@@ -1,3 +1,4 @@
+# Case 1 is a real Alertmanager answer; the others are made-up alerts in its format
 tests:
   - name: alerts of single devices touch none of the six states
     target_processors: /pipeline/processors
@@ -9,27 +10,156 @@ tests:
       - content: |-
           [{"annotations":{"description":"This is an alert meant to ensure that the entire alerting pipeline is functional.\nThis alert is always firing, therefore it should always be firing in Alertmanager\nand always fire against a receiver. There are integrations with various notification\nmechanisms that send a notification when this alert is not firing. For example the\n\"DeadMansSnitch\" integration in PagerDuty.\n","runbook_url":"https://runbooks.prometheus-operator.dev/runbooks/general/watchdog","summary":"An alert that should always be firing to certify that Alertmanager is working properly."},"endsAt":"2026-01-01T00:00:25.458Z","fingerprint":"099c72b2c812d5d7","receivers":[{"name":"watchdog"}],"startsAt":"2026-01-01T00:00:00.458Z","status":{"inhibitedBy":[],"mutedBy":[],"silencedBy":[],"state":"active"},"updatedAt":"2026-01-01T00:00:21.461Z","generatorURL":"http://prometheus-prometheus.prometheus:9090/graph?g0.expr=vector%281%29\u0026g0.tab=1","labels":{"alertname":"Watchdog","prometheus":"prometheus/prometheus","severity":"none"}},{"annotations":{"description":"The bridge has not held a connection for 30m — device unplugged, moved, or off the WLAN.","summary":"Dehumidifier entfeuchter-kg5 unreachable"},"endsAt":"2026-01-01T00:00:26.744Z","fingerprint":"5cc55012fa4cb4df","receivers":[{"name":"devices-warning"}],"startsAt":"2026-01-01T00:00:08.744Z","status":{"inhibitedBy":[],"mutedBy":[],"silencedBy":[],"state":"active"},"updatedAt":"2026-01-01T00:00:22.746Z","generatorURL":"http://prometheus-prometheus.prometheus:9090/graph?g0.expr=midea_connected+%3D%3D+0\u0026g0.tab=1","labels":{"alertname":"MideaDeviceDisconnected","container":"midea-nats-bridge","device":"entfeuchter-kg5","endpoint":"metrics","instance":"10.244.4.14:9090","job":"midea-nats-bridge","namespace":"midea-nats-bridge","pod":"midea-nats-bridge-5c748f8788-fh7gh","prometheus":"prometheus/prometheus","service":"midea-nats-bridge","severity":"warning"}},{"annotations":{"description":"1 command(s) have been waiting 15m for entfeuchter-kg5 — the humidity alarm may be switching a device that never hears it.","summary":"Dehumidifier entfeuchter-kg5 has not received a command"},"endsAt":"2026-01-01T00:00:27.744Z","fingerprint":"72883e1926257866","receivers":[{"name":"devices-warning"}],"startsAt":"2026-01-01T00:00:10.744Z","status":{"inhibitedBy":[],"mutedBy":[],"silencedBy":[],"state":"active"},"updatedAt":"2026-01-01T00:00:23.747Z","generatorURL":"http://prometheus-prometheus.prometheus:9090/graph?g0.expr=midea_pending_commands+%3E+0\u0026g0.tab=1","labels":{"alertname":"MideaCommandNotDelivered","container":"midea-nats-bridge","device":"entfeuchter-kg5","endpoint":"metrics","instance":"10.244.4.14:9090","job":"midea-nats-bridge","namespace":"midea-nats-bridge","pod":"midea-nats-bridge-5c748f8788-fh7gh","prometheus":"prometheus/prometheus","service":"midea-nats-bridge","severity":"warning"}},{"annotations":{"description":"No heartbeat on bordbar.state for 25m. Check the ESP32's WLAN and the NATS MQTT gateway; a clean death would have dropped the availability GA via the last will. RF-send health is not remotely observable.","summary":"Bordbar ESP32 delivering nothing"},"endsAt":"2026-01-01T00:00:28.707Z","fingerprint":"86ac795bbc2759b7","receivers":[{"name":"devices-warning"}],"startsAt":"2026-01-01T00:00:01.707Z","status":{"inhibitedBy":[],"mutedBy":[],"silencedBy":[],"state":"active"},"updatedAt":"2026-01-01T00:00:24.710Z","generatorURL":"http://prometheus-prometheus.prometheus:9090/graph?g0.expr=sum%28rate%28nats_stream_last_seq%7Bstream_name%3D%22BORDBAR%22%7D%5B15m%5D%29%29+%3D%3D+0\u0026g0.tab=1","labels":{"alert_group":"bridge-delivery","alertname":"BordbarBridgeSilent","bridge":"bordbar","prometheus":"prometheus/prometheus","severity":"warning"}}]
     output_batches:
-      - - json_equals:
-            value: 1
-          metadata_equals:
-            nats_subject: infra.status.infrastruktur
-        - json_equals:
-            value: 1
-          metadata_equals:
-            nats_subject: infra.status.internet
-        - json_equals:
-            value: 1
-          metadata_equals:
-            nats_subject: infra.status.netzwerk
-        - json_equals:
-            value: 1
-          metadata_equals:
-            nats_subject: infra.status.server
-        - json_equals:
-            value: 1
-          metadata_equals:
-            nats_subject: infra.status.speicher
-        - json_equals:
-            value: 1
-          metadata_equals:
-            nats_subject: infra.status.kubernetes
+      - - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.infrastruktur}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.internet}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.netzwerk}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.server}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.speicher}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.kubernetes}}
+
+  - name: GatusWanDown disturbs Internet
+    target_processors: /pipeline/processors
+    mocks:
+      /pipeline/processors/0:
+        mapping: root = this
+    input_batch:
+      - content: |-
+          [{"annotations":{"description":"None of the external reference endpoints (Cloudflare DNS, GitHub, Pushover API) are reachable — the uplink or WAN path is down, not the individual services.","summary":"WAN uplink down"},"endsAt":"2026-01-01T00:04:00.000Z","fingerprint":"0000000000000001","receivers":[{"name":"gatus-critical"}],"startsAt":"2026-01-01T00:00:00.000Z","status":{"inhibitedBy":[],"mutedBy":[],"silencedBy":[],"state":"active"},"updatedAt":"2026-01-01T00:00:00.000Z","generatorURL":"http://prometheus-prometheus.prometheus:9090/graph?g0.expr=max%28gatus_results_endpoint_success%7Bgroup%3D%22External%22%7D%29+%3D%3D+0\u0026g0.tab=1","labels":{"alertname":"GatusWanDown","prometheus":"prometheus/prometheus","severity":"critical"}}]
+    output_batches:
+      - - {json_equals: {value: 0}, metadata_equals: {nats_subject: infra.status.infrastruktur}}
+        - {json_equals: {value: 0}, metadata_equals: {nats_subject: infra.status.internet}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.netzwerk}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.server}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.speicher}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.kubernetes}}
+
+  - name: an unreachable UniFi disturbs Netzwerk
+    target_processors: /pipeline/processors
+    mocks:
+      /pipeline/processors/0:
+        mapping: root = this
+    input_batch:
+      - content: |-
+          [{"annotations":{"description":"Gatus has seen only failed checks for Networking/UniFi for 3 minutes.","summary":"Endpoint UniFi unreachable"},"endsAt":"2026-01-01T00:04:00.000Z","fingerprint":"0000000000000002","receivers":[{"name":"gatus-critical"}],"startsAt":"2026-01-01T00:00:00.000Z","status":{"inhibitedBy":[],"mutedBy":[],"silencedBy":[],"state":"active"},"updatedAt":"2026-01-01T00:00:00.000Z","generatorURL":"http://prometheus-prometheus.prometheus:9090/graph?g0.expr=gatus_results_endpoint_success%7Bgroup%21%3D%22External%22%7D+%3D%3D+0\u0026g0.tab=1","labels":{"alertname":"GatusEndpointDown","group":"Networking","job":"gatus","key":"networking_unifi","name":"UniFi","prometheus":"prometheus/prometheus","severity":"critical","type":"HTTP"}}]
+    output_batches:
+      - - {json_equals: {value: 0}, metadata_equals: {nats_subject: infra.status.infrastruktur}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.internet}}
+        - {json_equals: {value: 0}, metadata_equals: {nats_subject: infra.status.netzwerk}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.server}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.speicher}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.kubernetes}}
+
+  - name: an unreachable Proxmox disturbs Server
+    target_processors: /pipeline/processors
+    mocks:
+      /pipeline/processors/0:
+        mapping: root = this
+    input_batch:
+      - content: |-
+          [{"annotations":{"description":"Gatus has seen only failed checks for Infrastructure/Proxmox for 3 minutes.","summary":"Endpoint Proxmox unreachable"},"endsAt":"2026-01-01T00:04:00.000Z","fingerprint":"0000000000000003","receivers":[{"name":"gatus-critical"}],"startsAt":"2026-01-01T00:00:00.000Z","status":{"inhibitedBy":[],"mutedBy":[],"silencedBy":[],"state":"active"},"updatedAt":"2026-01-01T00:00:00.000Z","generatorURL":"http://prometheus-prometheus.prometheus:9090/graph?g0.expr=gatus_results_endpoint_success%7Bgroup%21%3D%22External%22%7D+%3D%3D+0\u0026g0.tab=1","labels":{"alertname":"GatusEndpointDown","group":"Infrastructure","job":"gatus","key":"infrastructure_proxmox","name":"Proxmox","prometheus":"prometheus/prometheus","severity":"critical","type":"HTTP"}}]
+    output_batches:
+      - - {json_equals: {value: 0}, metadata_equals: {nats_subject: infra.status.infrastruktur}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.internet}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.netzwerk}}
+        - {json_equals: {value: 0}, metadata_equals: {nats_subject: infra.status.server}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.speicher}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.kubernetes}}
+
+  - name: an unreachable Backup disturbs Speicher, not Server
+    target_processors: /pipeline/processors
+    mocks:
+      /pipeline/processors/0:
+        mapping: root = this
+    input_batch:
+      - content: |-
+          [{"annotations":{"description":"Gatus has seen only failed checks for Infrastructure/Backup for 3 minutes.","summary":"Endpoint Backup unreachable"},"endsAt":"2026-01-01T00:04:00.000Z","fingerprint":"0000000000000004","receivers":[{"name":"gatus-critical"}],"startsAt":"2026-01-01T00:00:00.000Z","status":{"inhibitedBy":[],"mutedBy":[],"silencedBy":[],"state":"active"},"updatedAt":"2026-01-01T00:00:00.000Z","generatorURL":"http://prometheus-prometheus.prometheus:9090/graph?g0.expr=gatus_results_endpoint_success%7Bgroup%21%3D%22External%22%7D+%3D%3D+0\u0026g0.tab=1","labels":{"alertname":"GatusEndpointDown","group":"Infrastructure","job":"gatus","key":"infrastructure_backup","name":"Backup","prometheus":"prometheus/prometheus","severity":"critical","type":"HTTP"}}]
+    output_batches:
+      - - {json_equals: {value: 0}, metadata_equals: {nats_subject: infra.status.infrastruktur}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.internet}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.netzwerk}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.server}}
+        - {json_equals: {value: 0}, metadata_equals: {nats_subject: infra.status.speicher}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.kubernetes}}
+
+  - name: a stale PBS backup disturbs Speicher
+    target_processors: /pipeline/processors
+    mocks:
+      /pipeline/processors/0:
+        mapping: root = this
+    input_batch:
+      - content: |-
+          [{"annotations":{"description":"Last backup of VM vm-1 (id 100) in datastore store-1 is older than 2 days.","summary":"PBS backup of vm-1 stale"},"endsAt":"2026-01-01T00:04:00.000Z","fingerprint":"0000000000000005","receivers":[{"name":"cluster-warning"}],"startsAt":"2026-01-01T00:00:00.000Z","status":{"inhibitedBy":[],"mutedBy":[],"silencedBy":[],"state":"active"},"updatedAt":"2026-01-01T00:00:00.000Z","generatorURL":"http://prometheus-prometheus.prometheus:9090/graph?g0.expr=time%28%29+-+pbs_snapshot_vm_last_timestamp+%3E+2+%2A+86400\u0026g0.tab=1","labels":{"alertname":"PbsBackupStale","datastore":"store-1","prometheus":"prometheus/prometheus","severity":"warning","vm_id":"100","vm_name":"vm-1"}}]
+    output_batches:
+      - - {json_equals: {value: 0}, metadata_equals: {nats_subject: infra.status.infrastruktur}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.internet}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.netzwerk}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.server}}
+        - {json_equals: {value: 0}, metadata_equals: {nats_subject: infra.status.speicher}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.kubernetes}}
+
+  - name: an offline RustFS drive disturbs Speicher
+    target_processors: /pipeline/processors
+    mocks:
+      /pipeline/processors/0:
+        mapping: root = this
+    input_batch:
+      - content: |-
+          [{"annotations":{"description":"Health-state machine flipped /data/rustfs0 to offline — every S3 op will fail (rustfs#2601 class regression).","summary":"RustFS drive /data/rustfs0 marked offline"},"endsAt":"2026-01-01T00:04:00.000Z","fingerprint":"0000000000000006","receivers":[{"name":"cluster-critical"}],"startsAt":"2026-01-01T00:00:00.000Z","status":{"inhibitedBy":[],"mutedBy":[],"silencedBy":[],"state":"active"},"updatedAt":"2026-01-01T00:00:00.000Z","generatorURL":"http://prometheus-prometheus.prometheus:9090/graph?g0.expr=max+by+%28endpoint%29+%28rustfs_drive_runtime_state%7Bstate%3D%22offline%22%7D%29+%3E+0\u0026g0.tab=1","labels":{"alertname":"RustfsDriveOffline","endpoint":"/data/rustfs0","prometheus":"prometheus/prometheus","severity":"critical"}}]
+    output_batches:
+      - - {json_equals: {value: 0}, metadata_equals: {nats_subject: infra.status.infrastruktur}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.internet}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.netzwerk}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.server}}
+        - {json_equals: {value: 0}, metadata_equals: {nats_subject: infra.status.speicher}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.kubernetes}}
+
+  - name: a node that is not ready disturbs Kubernetes
+    target_processors: /pipeline/processors
+    mocks:
+      /pipeline/processors/0:
+        mapping: root = this
+    input_batch:
+      - content: |-
+          [{"annotations":{"description":"node-1 has been unready for more than 15 minutes.","runbook_url":"https://runbooks.prometheus-operator.dev/runbooks/kubernetes/kubenodenotready","summary":"Node is not ready."},"endsAt":"2026-01-01T00:04:00.000Z","fingerprint":"0000000000000007","receivers":[{"name":"cluster-warning"}],"startsAt":"2026-01-01T00:00:00.000Z","status":{"inhibitedBy":[],"mutedBy":[],"silencedBy":[],"state":"active"},"updatedAt":"2026-01-01T00:00:00.000Z","generatorURL":"http://prometheus-prometheus.prometheus:9090/graph?g0.expr=kube_node_status_condition%7Bcondition%3D%22Ready%22%2Cjob%3D%22kube-state-metrics%22%2Cstatus%3D%22true%22%7D+%3D%3D+0\u0026g0.tab=1","labels":{"alertname":"KubeNodeNotReady","condition":"Ready","job":"kube-state-metrics","node":"node-1","prometheus":"prometheus/prometheus","severity":"warning","status":"true"}}]
+    output_batches:
+      - - {json_equals: {value: 0}, metadata_equals: {nats_subject: infra.status.infrastruktur}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.internet}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.netzwerk}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.server}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.speicher}}
+        - {json_equals: {value: 0}, metadata_equals: {nats_subject: infra.status.kubernetes}}
+
+  - name: per-workload and info alerts leave every state ok
+    target_processors: /pipeline/processors
+    mocks:
+      /pipeline/processors/0:
+        mapping: root = this
+    input_batch:
+      - content: |-
+          [{"annotations":{"description":"Pod app/app-0 (app) is in waiting state (reason: \"CrashLoopBackOff\").","runbook_url":"https://runbooks.prometheus-operator.dev/runbooks/kubernetes/kubepodcrashlooping","summary":"Pod is crash looping."},"endsAt":"2026-01-01T00:04:00.000Z","fingerprint":"0000000000000008","receivers":[{"name":"cluster-warning"}],"startsAt":"2026-01-01T00:00:00.000Z","status":{"inhibitedBy":[],"mutedBy":[],"silencedBy":[],"state":"active"},"updatedAt":"2026-01-01T00:00:00.000Z","generatorURL":"http://prometheus-prometheus.prometheus:9090/graph?g0.expr=max_over_time%28kube_pod_container_status_waiting_reason%7Breason%3D%22CrashLoopBackOff%22%7D%5B5m%5D%29+%3E%3D+1\u0026g0.tab=1","labels":{"alertname":"KubePodCrashLooping","container":"app","namespace":"app","pod":"app-0","prometheus":"prometheus/prometheus","reason":"CrashLoopBackOff","severity":"warning"}},
+           {"annotations":{"description":"The PersistentVolume claimed by data-app-0 in Namespace app is only 2.5% free.","runbook_url":"https://runbooks.prometheus-operator.dev/runbooks/kubernetes/kubepersistentvolumefillingup","summary":"PersistentVolume is filling up."},"endsAt":"2026-01-01T00:04:00.000Z","fingerprint":"0000000000000009","receivers":[{"name":"cluster-warning"}],"startsAt":"2026-01-01T00:00:00.000Z","status":{"inhibitedBy":[],"mutedBy":[],"silencedBy":[],"state":"active"},"updatedAt":"2026-01-01T00:00:00.000Z","generatorURL":"http://prometheus-prometheus.prometheus:9090/graph?g0.expr=kubelet_volume_stats_available_bytes+%2F+kubelet_volume_stats_capacity_bytes+%3C+0.03\u0026g0.tab=1","labels":{"alertname":"KubePersistentVolumeFillingUp","namespace":"app","persistentvolumeclaim":"data-app-0","prometheus":"prometheus/prometheus","severity":"warning"}},
+           {"annotations":{"description":"app has been OutOfSync for more than 15m — no sync operation failed, so no ArgoCD notification was sent.","summary":"ArgoCD application app out of sync"},"endsAt":"2026-01-01T00:04:00.000Z","fingerprint":"000000000000000a","receivers":[{"name":"argocd-warning"}],"startsAt":"2026-01-01T00:00:00.000Z","status":{"inhibitedBy":[],"mutedBy":[],"silencedBy":[],"state":"active"},"updatedAt":"2026-01-01T00:00:00.000Z","generatorURL":"http://prometheus-prometheus.prometheus:9090/graph?g0.expr=argocd_app_info%7Bsync_status%21%3D%22Synced%22%7D+%3D%3D+1\u0026g0.tab=1","labels":{"alertname":"ArgoCDAppOutOfSync","name":"app","prometheus":"prometheus/prometheus","severity":"warning","sync_status":"OutOfSync"}},
+           {"annotations":{"description":"Namespace app is using 92% of its pods quota.","runbook_url":"https://runbooks.prometheus-operator.dev/runbooks/kubernetes/kubequotaalmostfull","summary":"Namespace quota is going to be full."},"endsAt":"2026-01-01T00:04:00.000Z","fingerprint":"000000000000000b","receivers":[{"name":"cluster-warning"}],"startsAt":"2026-01-01T00:00:00.000Z","status":{"inhibitedBy":[],"mutedBy":[],"silencedBy":[],"state":"active"},"updatedAt":"2026-01-01T00:00:00.000Z","generatorURL":"http://prometheus-prometheus.prometheus:9090/graph?g0.expr=kube_resourcequota%7Btype%3D%22used%22%7D+%2F+kube_resourcequota%7Btype%3D%22hard%22%7D+%3E+0.9\u0026g0.tab=1","labels":{"alertname":"KubeQuotaAlmostFull","namespace":"app","prometheus":"prometheus/prometheus","resource":"pods","severity":"info"}}]
+    output_batches:
+      - - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.infrastruktur}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.internet}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.netzwerk}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.server}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.speicher}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.kubernetes}}
+
+  - name: a Gatus that is not scraped disturbs its four states but not Kubernetes
+    target_processors: /pipeline/processors
+    mocks:
+      /pipeline/processors/0:
+        mapping: root = this
+    input_batch:
+      - content: |-
+          [{"annotations":{"description":"Gatus has not been scraped by Prometheus for more than 5 minutes — external reachability monitoring is offline.","summary":"Gatus is not being scraped"},"endsAt":"2026-01-01T00:04:00.000Z","fingerprint":"000000000000000c","receivers":[{"name":"gatus-critical"}],"startsAt":"2026-01-01T00:00:00.000Z","status":{"inhibitedBy":[],"mutedBy":[],"silencedBy":[],"state":"active"},"updatedAt":"2026-01-01T00:00:00.000Z","generatorURL":"http://prometheus-prometheus.prometheus:9090/graph?g0.expr=absent%28up%7Bjob%3D%22gatus%22%7D%29+%3D%3D+1\u0026g0.tab=1","labels":{"alertname":"GatusDown","job":"gatus","prometheus":"prometheus/prometheus","severity":"critical"}}]
+    output_batches:
+      - - {json_equals: {value: 0}, metadata_equals: {nats_subject: infra.status.infrastruktur}}
+        - {json_equals: {value: 0}, metadata_equals: {nats_subject: infra.status.internet}}
+        - {json_equals: {value: 0}, metadata_equals: {nats_subject: infra.status.netzwerk}}
+        - {json_equals: {value: 0}, metadata_equals: {nats_subject: infra.status.server}}
+        - {json_equals: {value: 0}, metadata_equals: {nats_subject: infra.status.speicher}}
+        - {json_equals: {value: 1}, metadata_equals: {nats_subject: infra.status.kubernetes}}
