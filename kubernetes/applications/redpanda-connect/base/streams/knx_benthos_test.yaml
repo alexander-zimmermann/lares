@@ -1,0 +1,49 @@
+tests:
+  - name: a switch telegram becomes 1.0, the address split into its three parts
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"ga":"15/6/20","name":"Versorgungstechnik.Wallbox.Ein-Freigabe","dpt":"1.001","value":true,"source":"1.1.160","ts":"2026-12-17T18:14:53.059015Z"}'
+        metadata:
+          nats_subject: knx.15.6.20
+    output_batches:
+      - - json_contains:
+            time: "2026-12-17T18:14:53.059015Z"
+            ga: 15/6/20
+            knx_main: 15
+            knx_middle: 6
+            knx_sub: 20
+            knx_name: Versorgungstechnik.Wallbox.Ein-Freigabe
+            dpt: "1.001"
+            value: 1
+
+  - name: a switch telegram off becomes 0.0
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"ga":"15/6/20","name":"Versorgungstechnik.Wallbox.Ein-Freigabe","dpt":"1.001","value":false,"source":"1.1.160","ts":"2026-12-17T18:14:49.566348Z"}'
+        metadata:
+          nats_subject: knx.15.6.20
+    output_batches:
+      - - json_contains:
+            ga: 15/6/20
+            value: 0
+
+  - name: a number keeps its value
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"ga":"15/1/24","name":"Versorgungstechnik.Energiezähler.Strom.Wirkleistung-Gesamt","dpt":"14.056","value":1775.0,"source":"1.1.160","ts":"2026-12-17T19:37:55.416208Z"}'
+        metadata:
+          nats_subject: knx.15.1.24
+    output_batches:
+      - - json_contains:
+            time: "2026-12-17T19:37:55.416208Z"
+            ga: 15/1/24
+            dpt: "14.056"
+          bloblang: 'this.value == 1775.0'
+
+  - name: a date and time arrives as text and is dropped
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"ga":"0/0/227","name":"Allgemein.Zentral.Anwesen.Datum-Uhrzeit","dpt":"19.001","value":"KNXDateTime(year=2026, month=12, day=17, hour=21, minutes=52, seconds=19, day_of_week=<KNXDayOfWeek.THURSDAY: 4>, fault=False, working_day=None, dst=False, external_sync=True, source_reliable=False)","source":"1.1.160","ts":"2026-12-17T20:52:27.692505Z"}'
+        metadata:
+          nats_subject: knx.0.0.227
+    output_batches: []

@@ -1,0 +1,89 @@
+tests:
+  - name: the list of finished charges becomes one row per charge
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '[{"timestamp_minutes":29849266,"charge_duration":55794,"user_id":0,"energy_charged":55.54003906,"charger_name":"2auU"},{"timestamp_minutes":29850403,"charge_duration":81006,"user_id":0,"energy_charged":6.319824219,"charger_name":"2auU"},{"timestamp_minutes":29851866,"charge_duration":67876,"user_id":0,"energy_charged":10.29003906,"charger_name":"2auU"},{"timestamp_minutes":29854887,"charge_duration":15787,"user_id":0,"energy_charged":2.470214844,"charger_name":"2auU"},{"timestamp_minutes":29863593,"charge_duration":12379,"user_id":0,"energy_charged":0.219726563,"charger_name":"2auU"},{"timestamp_minutes":29865970,"charge_duration":83623,"user_id":0,"energy_charged":84.79003906,"charger_name":"2auU"},{"timestamp_minutes":29869091,"charge_duration":12382,"user_id":0,"energy_charged":6.970214844,"charger_name":"2auU"},{"timestamp_minutes":29871972,"charge_duration":71245,"user_id":0,"energy_charged":69.79003906,"charger_name":"2auU"},{"timestamp_minutes":29881433,"charge_duration":36189,"user_id":0,"energy_charged":36.52978516,"charger_name":"2auU"},{"timestamp_minutes":29882332,"charge_duration":58334,"user_id":0,"energy_charged":0.080078125,"charger_name":"2auU"},{"timestamp_minutes":29883996,"charge_duration":44759,"user_id":0,"energy_charged":44.97998047,"charger_name":"2auU"},{"timestamp_minutes":29887904,"charge_duration":17550,"user_id":0,"energy_charged":3.859863281,"charger_name":"2auU"},{"timestamp_minutes":29889075,"charge_duration":37932,"user_id":0,"energy_charged":38.78027344,"charger_name":"2auU"},{"timestamp_minutes":29890778,"charge_duration":8713,"user_id":0,"energy_charged":2.099609375,"charger_name":"2auU"},{"timestamp_minutes":29896873,"charge_duration":2887,"user_id":0,"energy_charged":2.900390625,"charger_name":"2auU"},{"timestamp_minutes":29897014,"charge_duration":41131,"user_id":0,"energy_charged":41.54980469,"charger_name":"2auU"},{"timestamp_minutes":29902628,"charge_duration":50239,"user_id":0,"energy_charged":31.58007813,"charger_name":"2auU"},{"timestamp_minutes":29906914,"charge_duration":2074,"user_id":0,"energy_charged":2.060058594,"charger_name":"2auU"},{"timestamp_minutes":29907098,"charge_duration":40822,"user_id":0,"energy_charged":41.39990234,"charger_name":"2auU"},{"timestamp_minutes":29913975,"charge_duration":11187,"user_id":0,"energy_charged":11.18994141,"charger_name":"2auU"},{"timestamp_minutes":29914338,"charge_duration":35018,"user_id":0,"energy_charged":33.06005859,"charger_name":"2auU"},{"timestamp_minutes":29915652,"charge_duration":45922,"user_id":0,"energy_charged":46.68994141,"charger_name":"2auU"},{"timestamp_minutes":29924393,"charge_duration":36839,"user_id":0,"energy_charged":37.50976563,"charger_name":"2auU"},{"timestamp_minutes":29925969,"charge_duration":32576,"user_id":0,"energy_charged":32.70019531,"charger_name":"2auU"},{"timestamp_minutes":29930918,"charge_duration":90580,"user_id":0,"energy_charged":86.66015625,"charger_name":"WARP 3"},{"timestamp_minutes":29944222,"charge_duration":51009,"user_id":0,"energy_charged":47.63964844,"charger_name":"WARP 3"},{"timestamp_minutes":29952733,"charge_duration":18913,"user_id":0,"energy_charged":11.24023438,"charger_name":"WARP 3"},{"timestamp_minutes":29953069,"charge_duration":43277,"user_id":0,"energy_charged":39.68994141,"charger_name":"WARP 3"},{"timestamp_minutes":29954597,"charge_duration":36208,"user_id":0,"energy_charged":2.08984375,"charger_name":"WARP 3"},{"timestamp_minutes":29955963,"charge_duration":51640,"user_id":0,"energy_charged":52.62011719,"charger_name":"WARP 3"}]'
+        metadata:
+          nats_subject: warp.charge_tracker.last_charges
+          nats_timestamp_unix_nano: "1797466731199899323"
+    output_batches:
+      - - json_contains:
+            sub_topic: charge_tracker.last_charges
+            timestamp_minutes: 29849266
+            charge_duration: 55794
+            energy_charged: 55.54003906
+            user_id: 0
+        - json_contains:
+            timestamp_minutes: 29850403
+        - json_contains:
+            timestamp_minutes: 29851866
+        - json_contains:
+            timestamp_minutes: 29854887
+        - json_contains:
+            timestamp_minutes: 29863593
+        - json_contains:
+            timestamp_minutes: 29865970
+        - json_contains:
+            timestamp_minutes: 29869091
+        - json_contains:
+            timestamp_minutes: 29871972
+        - json_contains:
+            timestamp_minutes: 29881433
+        - json_contains:
+            timestamp_minutes: 29882332
+        - json_contains:
+            timestamp_minutes: 29883996
+        - json_contains:
+            timestamp_minutes: 29887904
+        - json_contains:
+            timestamp_minutes: 29889075
+        - json_contains:
+            timestamp_minutes: 29890778
+        - json_contains:
+            timestamp_minutes: 29896873
+        - json_contains:
+            timestamp_minutes: 29897014
+        - json_contains:
+            timestamp_minutes: 29902628
+        - json_contains:
+            timestamp_minutes: 29906914
+        - json_contains:
+            timestamp_minutes: 29907098
+        - json_contains:
+            timestamp_minutes: 29913975
+        - json_contains:
+            timestamp_minutes: 29914338
+        - json_contains:
+            timestamp_minutes: 29915652
+        - json_contains:
+            timestamp_minutes: 29924393
+        - json_contains:
+            timestamp_minutes: 29925969
+        - json_contains:
+            timestamp_minutes: 29930918
+        - json_contains:
+            timestamp_minutes: 29944222
+        - json_contains:
+            timestamp_minutes: 29952733
+        - json_contains:
+            timestamp_minutes: 29953069
+        - json_contains:
+            timestamp_minutes: 29954597
+        - json_contains:
+            timestamp_minutes: 29955963
+
+  - name: the current charge stays one row
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"user_id":-1,"meter_start":0,"evse_uptime_start":0,"timestamp_minutes":0,"authorization_type":0,"authorization_info":null,"charger_name":"WARP 3"}'
+        metadata:
+          nats_subject: warp.charge_tracker.current_charge
+          nats_timestamp_unix_nano: "1797466731202759797"
+    output_batches:
+      - - json_contains:
+            time: "2026-12-17T00:18:51.202759Z"
+            sub_topic: charge_tracker.current_charge
+            user_id: -1
+            meter_start: 0
+            timestamp_minutes: 0
+            authorization_type: 0
