@@ -1,15 +1,16 @@
+# Telegrams and GET answer in the real format; times are made up
 tests:
   - name: Unscharf-Status 1 while the profile is disarmed confirms Unscharf without a POST
     target_processors: /pipeline/processors
     mocks:
-      # Real GET answer of 2026-12-18 14:48 UTC, cut to the profile's title and state
+      # GET answer cut to the profile's title and state
       /pipeline/processors/1/branch/processors/0:
         mapping: 'root = {"title":"Abwesend","state":"disarmed"}'
       # Tripwire: a POST would flip the state to arming and fail the test
       /pipeline/processors/2/switch/0/processors/0/branch/processors/0:
         mapping: 'root = {"state":"arming"}'
     input_batch:
-      - content: '{"ga":"14/1/21","name":"Sicherheitstechnik.EMA.Sicherungsbereich.Haus.Unscharf-Status","dpt":"1.011","value":true,"source":"1.1.150","ts":"2026-12-18T14:46:33.417829Z"}'
+      - content: '{"ga":"14/1/21","name":"Sicherheitstechnik.EMA.Sicherungsbereich.Haus.Unscharf-Status","dpt":"1.011","value":true,"source":"1.1.150","ts":"2026-01-01T00:00:00.100000Z"}'
         metadata:
           nats_subject: knx.14.1.21
     output_batches:
@@ -29,7 +30,48 @@ tests:
       /pipeline/processors/2/switch/0/processors/0/branch/processors/0:
         mapping: 'root = {"state":"arming"}'
     input_batch:
-      - content: '{"ga":"14/1/26","name":"Sicherheitstechnik.EMA.Sicherungsbereich.Haus.Extern-Scharf-Status","dpt":"1.011","value":false,"source":"1.1.150","ts":"2026-12-18T14:46:33.500751Z"}'
+      - content: '{"ga":"14/1/26","name":"Sicherheitstechnik.EMA.Sicherungsbereich.Haus.Extern-Scharf-Status","dpt":"1.011","value":false,"source":"1.1.150","ts":"2026-01-01T00:00:00.200000Z"}'
         metadata:
           nats_subject: knx.14.1.26
     output_batches: []
+
+  - name: Extern-Scharf-Status 1 while the profile is disarmed arms it
+    target_processors: /pipeline/processors
+    mocks:
+      /pipeline/processors/1/branch/processors/0:
+        mapping: 'root = {"title":"Abwesend","state":"disarmed"}'
+      # POST answer in the GET answer's format; arming is the exit delay
+      /pipeline/processors/2/switch/0/processors/0/branch/processors/0:
+        mapping: 'root = {"title":"Abwesend","state":"arming"}'
+    input_batch:
+      - content: '{"ga":"14/1/26","name":"Sicherheitstechnik.EMA.Sicherungsbereich.Haus.Extern-Scharf-Status","dpt":"1.011","value":true,"source":"1.1.150","ts":"2026-01-01T00:00:00.300000Z"}'
+        metadata:
+          nats_subject: knx.14.1.26
+    output_batches:
+      - - metadata_equals:
+            protect_action: arm
+            protect_state: arming
+            knx_scharf: "1"
+            knx_unscharf: "0"
+            sync_ok: "1"
+
+  - name: a failed arm POST keeps the read state and reports the drift
+    target_processors: /pipeline/processors
+    mocks:
+      /pipeline/processors/1/branch/processors/0:
+        mapping: 'root = {"title":"Abwesend","state":"disarmed"}'
+      /pipeline/processors/2/switch/0/processors/0/branch/processors/0:
+        mapping: 'root = throw("connection refused")'
+    input_batch:
+      - content: '{"ga":"14/1/26","name":"Sicherheitstechnik.EMA.Sicherungsbereich.Haus.Extern-Scharf-Status","dpt":"1.011","value":true,"source":"1.1.150","ts":"2026-01-01T00:00:00.400000Z"}'
+        metadata:
+          nats_subject: knx.14.1.26
+    output_batches:
+      # Not errored, so the output confirms on KNX instead of rejecting
+      - - bloblang: '!errored()'
+          metadata_equals:
+            protect_action: arm
+            protect_state: disarmed
+            knx_scharf: "0"
+            knx_unscharf: "1"
+            sync_ok: "0"

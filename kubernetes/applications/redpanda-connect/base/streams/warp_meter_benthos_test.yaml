@@ -41,3 +41,26 @@ tests:
             power_l1: null
             power_l2: null
             power_l3: null
+
+  # Made-up values in the real format; one short of the nine phase values
+  - name: a values array shorter than nine fills no phase column but keeps the time
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '[231.0400085,230.5099945,232.1199951,15.97999954,16.03000069,15.98999977,3689,3702]'
+        metadata:
+          nats_subject: warp.meters.0.values
+          nats_timestamp_unix_nano: "1767225600123456789"
+    output_batches:
+      - - json_contains:
+            time: "2026-01-01T00:00:00.123456Z"
+            sub_topic: meters.0.values
+            meter_id: 0
+            voltage_l1: null
+            voltage_l2: null
+            voltage_l3: null
+            current_l1: null
+            current_l2: null
+            current_l3: null
+            power_l1: null
+            power_l2: null
+            power_l3: null
