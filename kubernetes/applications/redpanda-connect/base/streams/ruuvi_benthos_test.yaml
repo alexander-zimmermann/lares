@@ -1,0 +1,24 @@
+tests:
+  - name: a bare reading becomes one row, room and quantity from the subject, timed by JetStream
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '21.995'
+        metadata:
+          nats_subject: ruuvi.OG.Badezimmer-Kinder.temperature
+          nats_timestamp_unix_nano: "1797540738888798167"
+    output_batches:
+      - - json_equals:
+            time: "2026-12-17T20:52:18.888798Z"
+            room: OG.Badezimmer-Kinder
+            quantity: temperature
+            value: 21.995
+            raw: "21.995"
+
+  - name: a sensor without a state sends None, which is dropped
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: 'None'
+        metadata:
+          nats_subject: ruuvi.EG.Esszimmer.rssi
+          nats_timestamp_unix_nano: "1796975551892198667"
+    output_batches: []

@@ -1,0 +1,43 @@
+tests:
+  - name: a reading while charging fills the phase columns from the first nine values
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '[229.3699951,0,0,16.01000023,0,0,3670,0,0,0.998000026,0,0,3670,0.998000026,7819.659668,0,3677.354736,0,0,232.4607544,0,0,0.063256636,0,0,16.01000023,76.45666504,5.336666584,16.01000023,3677.354736,null,0.063256636,7819.659668,7819.659668,7819.659668,0,49.96800232,16.01000023,0,0]'
+        metadata:
+          nats_subject: warp.meters.0.values
+          nats_timestamp_unix_nano: "1797386594693711711"
+    output_batches:
+      - - json_contains:
+            time: "2026-12-16T02:03:14.693711Z"
+            sub_topic: meters.0.values
+            meter_id: 0
+            voltage_l1: 229.3699951
+            voltage_l2: 0
+            voltage_l3: 0
+            current_l1: 16.01000023
+            current_l2: 0
+            current_l3: 0
+            power_l1: 3670
+            power_l2: 0
+            power_l3: 0
+
+  - name: the list of value ids fills no phase column
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '[1,2,3,13,17,21,39,48,57,353,354,355,74,356,209,211,122,130,138,82,90,98,365,366,367,25,7,29,33,154,114,368,213,214,210,212,364,14,18,22]'
+        metadata:
+          nats_subject: warp.meters.0.value_ids
+          nats_timestamp_unix_nano: "1797466731046281171"
+    output_batches:
+      - - json_contains:
+            sub_topic: meters.0.value_ids
+            meter_id: 0
+            voltage_l1: null
+            voltage_l2: null
+            voltage_l3: null
+            current_l1: null
+            current_l2: null
+            current_l3: null
+            power_l1: null
+            power_l2: null
+            power_l3: null
