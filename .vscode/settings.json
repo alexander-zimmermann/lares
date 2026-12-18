@@ -13,6 +13,12 @@
     "*.tf": "opentofu"
   },
 
+  // --- Explorer: show each Connect test folded under its pipeline ---
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.patterns": {
+    "*.yaml": "${capture}_benthos_test.yaml"
+  },
+
   // --- Material Icon Theme - Color Saturation ---
   "material-icon-theme.saturation": 0.5,
 
