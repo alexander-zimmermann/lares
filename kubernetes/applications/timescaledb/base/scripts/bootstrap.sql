@@ -478,11 +478,11 @@ GROUP BY bucket, meter_id WITH NO DATA;
 
 -- =========================================================
 -- UniFi Protect Alarm Manager events
--- (node-RED HTTP webhook /unifi-protect enriches each trigger in
---  payload.alarm.triggers[] with alarm-level context, splits, and
---  publishes one NATS message per trigger to
+-- (the redpanda-connect pipeline unifi_webhook splits
+--  payload.alarm.triggers[] and publishes one NATS message per trigger to
 --  unifi.events.<camera>.<detection_type>, where <camera> is the
---  human-readable name resolved from the device MAC.)
+--  human-readable name resolved from the device MAC; geofence triggers
+--  go to unifi.geofence.trigger.)
 -- Typed columns for fields used in queries; everything else lives in raw.
 -- Only own property recorded → no retention policy.
 -- =========================================================
@@ -494,7 +494,6 @@ CREATE TABLE IF NOT EXISTS unifi_events (
     event_type      TEXT,                    -- sourceEvent.type: motion, smartDetectZone, smartDetectLine, ...
     value           TEXT,                    -- face name / license plate / geofence phrase; NULL for plain person/motion
     event_id        TEXT,                    -- trigger.eventId (UUID, also sourceEvent.id)
-    event_link      TEXT,                    -- alarm.eventLocalLink (enriched onto trigger in node-RED before split)
     raw             JSONB
 );
 SELECT create_hypertable('unifi_events', 'time', chunk_time_interval => INTERVAL '7 days');
