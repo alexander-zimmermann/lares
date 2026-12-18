@@ -56,6 +56,7 @@
 
     // App folders with a built-in icon, reset to the default folder
     "redis": "",
+    "vector": "",
 
     // Kustomize Structure
     "base": "container",
