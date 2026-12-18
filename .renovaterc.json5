@@ -3,7 +3,8 @@
   "extends": [
     "config:recommended",
     "docker:enableMajor",
-    "helpers:pinGitHubActionDigests",
+    // A full version in the pin comment gives each action update a release date, which minimumReleaseAge needs
+    "helpers:pinGitHubActionDigestsToSemver",
     "github>alexander-zimmermann/.github//.renovate/autoMerge.json5#v1.3.2",
     "github>alexander-zimmermann/lares//.renovate/customManagers.json5",
     "github>alexander-zimmermann/lares//.renovate/grafanaDashboards.json5",
@@ -81,6 +82,13 @@
       "matchPackageNames": ["ghcr.io/cloudnative-pg/postgresql", "ghcr.io/alexander-zimmermann/cnpg-postgres-timescaledb"],
       "matchUpdateTypes": ["major"],
       "dependencyDashboardApproval": true
+    },
+    {
+      // Its tags have two parts, e.g. v3.5, which the full-version pinning would not match
+      "matchManagers": ["github-actions"],
+      "matchPackageNames": ["github/issue-labeler"],
+      "extractVersion": "^(?<version>v?\\d+\\.\\d+)$",
+      "versioning": "regex:^v?(?<major>\\d+)\\.(?<minor>\\d+)$"
     }
   ]
 }
