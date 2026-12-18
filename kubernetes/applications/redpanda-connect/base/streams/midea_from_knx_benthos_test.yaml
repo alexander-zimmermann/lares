@@ -1,0 +1,24 @@
+tests:
+  - name: Ein/Aus switches the dehumidifier in the utility room on
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"ga":"6/1/102","name":"Raumklima.KG.Hauswirtschaftsraum.Entfeuchter.Ein/Aus","dpt":"1.001","value":true,"source":"1.1.160","ts":"2026-12-12T10:42:04.473466Z"}'
+        metadata:
+          nats_subject: knx.6.1.102
+    output_batches:
+      - - json_equals:
+            value: true
+          metadata_equals:
+            midea_subject: midea.entfeuchter-kg5.command.power
+
+  - name: Ein/Aus switches the dehumidifier in the utility room off
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"ga":"6/1/102","name":"Raumklima.KG.Hauswirtschaftsraum.Entfeuchter.Ein/Aus","dpt":"1.001","value":false,"source":"1.1.160","ts":"2026-12-12T12:05:46.272322Z"}'
+        metadata:
+          nats_subject: knx.6.1.102
+    output_batches:
+      - - json_equals:
+            value: false
+          metadata_equals:
+            midea_subject: midea.entfeuchter-kg5.command.power

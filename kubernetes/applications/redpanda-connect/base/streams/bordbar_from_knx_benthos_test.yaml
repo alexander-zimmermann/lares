@@ -1,0 +1,12 @@
+tests:
+  - name: Alles-Aus in the living room switches the Bordbar off
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"ga":"0/2/61","name":"Allgemein.EG.Wohnzimmer.Alles-Aus","dpt":"1.001","value":false,"source":"1.1.160","ts":"2026-12-13T22:07:43.388866Z"}'
+        metadata:
+          nats_subject: knx.0.2.61
+    output_batches:
+      - - json_equals:
+            value: false
+          metadata_equals:
+            bordbar_subject: bordbar.command.power
