@@ -41,9 +41,6 @@ pipeline:
           # For plain person/motion it's absent.
           "value":          $evt.value.or(null),
           "event_id":       $evt.eventId.or(null),
-          # event_link comes from alarm.eventLocalLink, which the unifi_webhook
-          # stream enriches onto each trigger before splitting the alarm.
-          "event_link":     $evt.event_link.or(null),
           "raw":            $evt,
         }
 
@@ -59,10 +56,10 @@ output:
             SET timezone = 'UTC';
           query: |
             INSERT INTO unifi_events (
-              time, camera, detection_type, score, event_type, value, event_id, event_link, raw
+              time, camera, detection_type, score, event_type, value, event_id, raw
             )
             VALUES (
-              $1, $2, $3, ($4::numeric)::smallint, $5, $6, $7, $8, $9
+              $1, $2, $3, ($4::numeric)::smallint, $5, $6, $7, $8
             )
             ON CONFLICT (time, event_id, camera, detection_type) WHERE event_id IS NOT NULL DO NOTHING
           args_mapping: |
@@ -74,7 +71,6 @@ output:
               this.event_type,
               this.value,
               this.event_id,
-              this.event_link,
               this.raw,
             ]
       - aws_s3:
