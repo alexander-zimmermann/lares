@@ -8,7 +8,7 @@ on:
       - .renovaterc.json5
       - .renovate/**.json5
   schedule:
-    - cron: '0 * * * *' # Every hour
+    - cron: '17 * * * *' # Every hour, off the top of the hour where GitHub drops scheduled runs
   # Renovate Dashboard checkboxes: rebase a PR now, even with conflicts; pull_request skips conflicted PRs.
   issues:
     types:
