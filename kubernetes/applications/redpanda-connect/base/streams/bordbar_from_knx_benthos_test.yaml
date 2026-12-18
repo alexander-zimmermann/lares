@@ -10,3 +10,58 @@ tests:
             value: false
           metadata_equals:
             bordbar_subject: bordbar.command.power
+
+  - name: Ein/Aus switches the Bordbar on
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"ga":"4/2/61","name":"Beleuchtung.Einrichtung.EG.Wohnzimmer.Bordbar.Ein/Aus","dpt":"1.001","value":true,"source":"1.1.160","ts":"2026-12-18T14:12:35.020972Z"}'
+        metadata:
+          nats_subject: knx.4.2.61
+    output_batches:
+      - - json_equals:
+            value: true
+          metadata_equals:
+            bordbar_subject: bordbar.command.power
+
+  - name: a press on Helligkeit steps the brightness once
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"ga":"4/2/63","name":"Beleuchtung.Einrichtung.EG.Wohnzimmer.Bordbar.Helligkeit","dpt":"1.017","value":true,"source":"1.1.160","ts":"2026-12-18T14:12:38.481195Z"}'
+        metadata:
+          nats_subject: knx.4.2.63
+    output_batches:
+      - - json_equals:
+            value: 1
+          metadata_equals:
+            bordbar_subject: bordbar.command.brightness
+
+  - name: letting go of a button is ignored
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"ga":"4/2/63","name":"Beleuchtung.Einrichtung.EG.Wohnzimmer.Bordbar.Helligkeit","dpt":"1.017","value":false,"source":"1.1.160","ts":"2026-12-18T14:12:38.546050Z"}'
+        metadata:
+          nats_subject: knx.4.2.63
+    output_batches: []
+
+  - name: a press on Farbe steps the colour once
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"ga":"4/2/64","name":"Beleuchtung.Einrichtung.EG.Wohnzimmer.Bordbar.Farbe","dpt":"1.017","value":true,"source":"1.1.160","ts":"2026-12-18T14:12:40.680755Z"}'
+        metadata:
+          nats_subject: knx.4.2.64
+    output_batches:
+      - - json_equals:
+            value: 1
+          metadata_equals:
+            bordbar_subject: bordbar.command.color
+
+  - name: a press on Reset sends an empty reset command
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"ga":"4/2/67","name":"Beleuchtung.Einrichtung.EG.Wohnzimmer.Bordbar.Reset","dpt":"1.015","value":true,"source":"1.1.4","ts":"2026-12-18T14:16:39.807091Z"}'
+        metadata:
+          nats_subject: knx.4.2.67
+    output_batches:
+      - - json_equals: {}
+          metadata_equals:
+            bordbar_subject: bordbar.command.reset

@@ -22,3 +22,27 @@ tests:
             value: false
           metadata_equals:
             midea_subject: midea.entfeuchter-kg5.command.power
+
+  - name: Lüfterstufe sets the fan speed of the dehumidifier in the storage room
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"ga":"6/1/66","name":"Raumklima.KG.Vorratsraum.Entfeuchter.Lüfterstufe","dpt":"5.010","value":60,"source":"1.1.160","ts":"2026-12-18T12:46:48.467830Z"}'
+        metadata:
+          nats_subject: knx.6.1.66
+    output_batches:
+      - - json_equals:
+            value: 60
+          metadata_equals:
+            midea_subject: midea.entfeuchter-kg4.command.fan_speed
+
+  - name: Soll-Luftfeuchtigkeit sets the target humidity of the dehumidifier in the storage room
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"ga":"6/1/68","name":"Raumklima.KG.Vorratsraum.Entfeuchter.Soll-Luftfeuchtigkeit","dpt":"5.001","value":40,"source":"1.1.160","ts":"2026-12-18T12:47:02.020882Z"}'
+        metadata:
+          nats_subject: knx.6.1.68
+    output_batches:
+      - - json_equals:
+            value: 40
+          metadata_equals:
+            midea_subject: midea.entfeuchter-kg4.command.target_humidity
