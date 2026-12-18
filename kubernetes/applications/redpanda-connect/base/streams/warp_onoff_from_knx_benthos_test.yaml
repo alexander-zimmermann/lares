@@ -1,8 +1,9 @@
+# Real messages with made-up times
 tests:
   - name: switching the release on starts charging
     target_processors: /pipeline/processors
     input_batch:
-      - content: '{"ga":"15/6/20","name":"Versorgungstechnik.Wallbox.Ein-Freigabe","dpt":"1.001","value":true,"source":"1.1.160","ts":"2026-12-17T18:14:53.059015Z"}'
+      - content: '{"ga":"15/6/20","name":"Versorgungstechnik.Wallbox.Ein-Freigabe","dpt":"1.001","value":true,"source":"1.1.160","ts":"2026-01-01T00:00:16.059015Z"}'
         metadata:
           nats_subject: knx.15.6.20
     output_batches:
@@ -13,7 +14,7 @@ tests:
   - name: switching the release off stops charging
     target_processors: /pipeline/processors
     input_batch:
-      - content: '{"ga":"15/6/20","name":"Versorgungstechnik.Wallbox.Ein-Freigabe","dpt":"1.001","value":false,"source":"1.1.160","ts":"2026-12-17T18:14:49.566348Z"}'
+      - content: '{"ga":"15/6/20","name":"Versorgungstechnik.Wallbox.Ein-Freigabe","dpt":"1.001","value":false,"source":"1.1.160","ts":"2026-01-01T00:00:15.566348Z"}'
         metadata:
           nats_subject: knx.15.6.20
     output_batches:

@@ -1,8 +1,9 @@
+# Real messages with made-up times
 tests:
   - name: Alles-Aus in the living room switches the Bordbar off
     target_processors: /pipeline/processors
     input_batch:
-      - content: '{"ga":"0/2/61","name":"Allgemein.EG.Wohnzimmer.Alles-Aus","dpt":"1.001","value":false,"source":"1.1.160","ts":"2026-12-13T22:07:43.388866Z"}'
+      - content: '{"ga":"0/2/61","name":"Allgemein.EG.Wohnzimmer.Alles-Aus","dpt":"1.001","value":false,"source":"1.1.160","ts":"2026-01-01T00:00:05.388866Z"}'
         metadata:
           nats_subject: knx.0.2.61
     output_batches:
@@ -14,7 +15,7 @@ tests:
   - name: Ein/Aus switches the Bordbar on
     target_processors: /pipeline/processors
     input_batch:
-      - content: '{"ga":"4/2/61","name":"Beleuchtung.Einrichtung.EG.Wohnzimmer.Bordbar.Ein/Aus","dpt":"1.001","value":true,"source":"1.1.160","ts":"2026-12-18T14:12:35.020972Z"}'
+      - content: '{"ga":"4/2/61","name":"Beleuchtung.Einrichtung.EG.Wohnzimmer.Bordbar.Ein/Aus","dpt":"1.001","value":true,"source":"1.1.160","ts":"2026-01-01T00:00:36.020972Z"}'
         metadata:
           nats_subject: knx.4.2.61
     output_batches:
@@ -26,7 +27,7 @@ tests:
   - name: a press on Helligkeit steps the brightness once
     target_processors: /pipeline/processors
     input_batch:
-      - content: '{"ga":"4/2/63","name":"Beleuchtung.Einrichtung.EG.Wohnzimmer.Bordbar.Helligkeit","dpt":"1.017","value":true,"source":"1.1.160","ts":"2026-12-18T14:12:38.481195Z"}'
+      - content: '{"ga":"4/2/63","name":"Beleuchtung.Einrichtung.EG.Wohnzimmer.Bordbar.Helligkeit","dpt":"1.017","value":true,"source":"1.1.160","ts":"2026-01-01T00:00:37.481195Z"}'
         metadata:
           nats_subject: knx.4.2.63
     output_batches:
@@ -38,7 +39,7 @@ tests:
   - name: letting go of a button is ignored
     target_processors: /pipeline/processors
     input_batch:
-      - content: '{"ga":"4/2/63","name":"Beleuchtung.Einrichtung.EG.Wohnzimmer.Bordbar.Helligkeit","dpt":"1.017","value":false,"source":"1.1.160","ts":"2026-12-18T14:12:38.546050Z"}'
+      - content: '{"ga":"4/2/63","name":"Beleuchtung.Einrichtung.EG.Wohnzimmer.Bordbar.Helligkeit","dpt":"1.017","value":false,"source":"1.1.160","ts":"2026-01-01T00:00:37.546050Z"}'
         metadata:
           nats_subject: knx.4.2.63
     output_batches: []
@@ -46,7 +47,7 @@ tests:
   - name: a press on Farbe steps the colour once
     target_processors: /pipeline/processors
     input_batch:
-      - content: '{"ga":"4/2/64","name":"Beleuchtung.Einrichtung.EG.Wohnzimmer.Bordbar.Farbe","dpt":"1.017","value":true,"source":"1.1.160","ts":"2026-12-18T14:12:40.680755Z"}'
+      - content: '{"ga":"4/2/64","name":"Beleuchtung.Einrichtung.EG.Wohnzimmer.Bordbar.Farbe","dpt":"1.017","value":true,"source":"1.1.160","ts":"2026-01-01T00:00:38.680755Z"}'
         metadata:
           nats_subject: knx.4.2.64
     output_batches:
@@ -58,7 +59,7 @@ tests:
   - name: a press on Reset sends an empty reset command
     target_processors: /pipeline/processors
     input_batch:
-      - content: '{"ga":"4/2/67","name":"Beleuchtung.Einrichtung.EG.Wohnzimmer.Bordbar.Reset","dpt":"1.015","value":true,"source":"1.1.4","ts":"2026-12-18T14:16:39.807091Z"}'
+      - content: '{"ga":"4/2/67","name":"Beleuchtung.Einrichtung.EG.Wohnzimmer.Bordbar.Reset","dpt":"1.015","value":true,"source":"1.1.4","ts":"2026-01-01T00:00:39.807091Z"}'
         metadata:
           nats_subject: knx.4.2.67
     output_batches:

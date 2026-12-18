@@ -1,8 +1,9 @@
+# Real messages with made-up times
 tests:
   - name: a press on PV selects mode 2
     target_processors: /pipeline/processors
     input_batch:
-      - content: '{"ga":"15/6/25","name":"Versorgungstechnik.Wallbox.Lademodus-PV","dpt":"1.017","value":true,"source":"1.1.160","ts":"2026-12-14T19:52:46.242428Z"}'
+      - content: '{"ga":"15/6/25","name":"Versorgungstechnik.Wallbox.Lademodus-PV","dpt":"1.017","value":true,"source":"1.1.160","ts":"2026-01-01T00:00:07.242428Z"}'
         metadata:
           nats_subject: knx.15.6.25
     output_batches:
@@ -12,7 +13,7 @@ tests:
   - name: letting go of a button is ignored
     target_processors: /pipeline/processors
     input_batch:
-      - content: '{"ga":"15/6/25","name":"Versorgungstechnik.Wallbox.Lademodus-PV","dpt":"1.017","value":false,"source":"1.1.160","ts":"2026-12-14T19:52:46.286157Z"}'
+      - content: '{"ga":"15/6/25","name":"Versorgungstechnik.Wallbox.Lademodus-PV","dpt":"1.017","value":false,"source":"1.1.160","ts":"2026-01-01T00:00:07.286157Z"}'
         metadata:
           nats_subject: knx.15.6.25
     output_batches: []
@@ -20,7 +21,7 @@ tests:
   - name: a press on Schnell selects mode 0
     target_processors: /pipeline/processors
     input_batch:
-      - content: '{"ga":"15/6/29","name":"Versorgungstechnik.Wallbox.Lademodus-Schnell","dpt":"1.017","value":true,"source":"1.1.160","ts":"2026-12-14T19:18:06.497481Z"}'
+      - content: '{"ga":"15/6/29","name":"Versorgungstechnik.Wallbox.Lademodus-Schnell","dpt":"1.017","value":true,"source":"1.1.160","ts":"2026-01-01T00:00:06.497481Z"}'
         metadata:
           nats_subject: knx.15.6.29
     output_batches:
@@ -30,7 +31,7 @@ tests:
   - name: a press on PV+Min selects mode 3
     target_processors: /pipeline/processors
     input_batch:
-      - content: '{"ga":"15/6/27","name":"Versorgungstechnik.Wallbox.Lademodus-PV+Min","dpt":"1.017","value":true,"source":"1.1.160","ts":"2026-12-17T19:42:32.077396Z"}'
+      - content: '{"ga":"15/6/27","name":"Versorgungstechnik.Wallbox.Lademodus-PV+Min","dpt":"1.017","value":true,"source":"1.1.160","ts":"2026-01-01T00:00:18.077396Z"}'
         metadata:
           nats_subject: knx.15.6.27
     output_batches:
