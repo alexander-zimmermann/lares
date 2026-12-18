@@ -37,3 +37,16 @@ tests:
             pv: false
             pvmin: true
             fast: false
+
+  - name: Aus lowers all three flags
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '[1]'
+        metadata:
+          nats_subject: warp.charge_manager.charge_modes
+    output_batches:
+      - - json_equals:
+            mode: 1
+            pv: false
+            pvmin: false
+            fast: false

@@ -1,0 +1,10 @@
+tests:
+  - name: Lademodus 1 reaches WARP unchanged as mode 1
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"ga":"15/6/22","name":"Versorgungstechnik.Wallbox.Lademodi","dpt":"5.010","value":1,"source":"1.1.4","ts":"2026-12-18T14:23:32.220001Z"}'
+        metadata:
+          nats_subject: knx.15.6.22
+    output_batches:
+      - - json_equals:
+            mode: 1
