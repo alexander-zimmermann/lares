@@ -9,7 +9,7 @@
       "url": "https://github.com/alexander-zimmermann/lares",
       "provider": "github",
       "link_mode": "web",
-      "revision": "a26e8e9ac0aa328184f6a7fc548b6e1ba070a2d0"
+      "revision": "220cbc06da6004eaed03a93d51de7e82ff893e4b"
     }
   },
   "stages": [
@@ -128,8 +128,8 @@
       "sources": [
         {
           "path": "kubernetes/applications/redpanda-connect/base/values.yaml",
-          "line": 10,
-          "end_line": 17,
+          "line": 15,
+          "end_line": 23,
           "label": "Webhook port 4196"
         },
         {
@@ -159,13 +159,13 @@
         {
           "path": "kubernetes/applications/nats/base/streams/knx.yaml",
           "line": 1,
-          "end_line": 15,
+          "end_line": 17,
           "label": "7-day buffer"
         },
         {
           "path": "kubernetes/applications/nats/base/streams/kustomization.yaml",
           "line": 4,
-          "end_line": 24,
+          "end_line": 25,
           "label": "All streams"
         }
       ]
@@ -187,14 +187,14 @@
         },
         {
           "path": "kubernetes/applications/redpanda-connect/base/streams/knx.yaml",
-          "line": 53,
-          "end_line": 66,
+          "line": 55,
+          "end_line": 94,
           "label": "Output: INSERT"
         },
         {
           "path": "kubernetes/applications/redpanda-connect/base/streams/knx.yaml",
-          "line": 78,
-          "end_line": 90,
+          "line": 106,
+          "end_line": 118,
           "label": "Output: parquet"
         }
       ]
@@ -211,14 +211,14 @@
       "sources": [
         {
           "path": "kubernetes/applications/timescaledb/base/scripts/bootstrap.sql",
-          "line": 27,
-          "end_line": 27,
+          "line": 34,
+          "end_line": 34,
           "label": "1h aggregate knx_1h"
         },
         {
           "path": "kubernetes/applications/timescaledb/base/scripts/bootstrap.sql",
-          "line": 708,
-          "end_line": 729,
+          "line": 803,
+          "end_line": 826,
           "label": "365-day retention"
         }
       ]
@@ -234,8 +234,8 @@
       "sources": [
         {
           "path": "kubernetes/applications/redpanda-connect/base/streams/knx.yaml",
-          "line": 78,
-          "end_line": 103,
+          "line": 106,
+          "end_line": 131,
           "label": "Path and parquet schema"
         },
         {
@@ -286,14 +286,14 @@
         },
         {
           "path": "kubernetes/applications/lares-mcp-bridge/base/values.yaml",
-          "line": 43,
-          "end_line": 47,
+          "line": 46,
+          "end_line": 50,
           "label": "NATS"
         },
         {
           "path": "kubernetes/applications/lares-mcp-bridge/base/values.yaml",
-          "line": 64,
-          "end_line": 70,
+          "line": 61,
+          "end_line": 67,
           "label": "RustFS: list only"
         }
       ]
