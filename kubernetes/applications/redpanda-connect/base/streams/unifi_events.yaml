@@ -34,12 +34,12 @@ pipeline:
           "time":           $ts,
           "camera":         $evt.camera,
           "detection_type": $evt.key,
-          "score":          $evt.sourceEvent.score.or(null),
           "event_type":     $evt.sourceEvent.type.or(null),
           # `value` is set on face / license-plate triggers (e.g.
           # "Alexander Zimmermann") and on admin_geolocation (UniFi user-ID).
           # For plain person/motion it's absent.
           "value":          $evt.value.or(null),
+          # Protect's event id; triggers carry no detection score, Protect's private API has it under this id.
           "event_id":       $evt.eventId.or(null),
           "raw":            $evt,
         }
@@ -56,10 +56,10 @@ output:
             SET timezone = 'UTC';
           query: |
             INSERT INTO unifi_events (
-              time, camera, detection_type, score, event_type, value, event_id, raw
+              time, camera, detection_type, event_type, value, event_id, raw
             )
             VALUES (
-              $1, $2, $3, ($4::numeric)::smallint, $5, $6, $7, $8
+              $1, $2, $3, $4, $5, $6, $7
             )
             ON CONFLICT (time, event_id, camera, detection_type) WHERE event_id IS NOT NULL DO NOTHING
           args_mapping: |
@@ -67,7 +67,6 @@ output:
               this.time,
               this.camera,
               this.detection_type,
-              this.score,
               this.event_type,
               this.value,
               this.event_id,
