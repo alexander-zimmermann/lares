@@ -1,4 +1,4 @@
-# RuuviTag readings from the ESPHome receiver -> TimescaleDB + parquet.
+# RuuviTag readings from the ESPHome receiver -> TimescaleDB + parquet cold archive.
 #
 #   ruuvi.<floor>.<room>.<quantity> -> ruuvi
 #

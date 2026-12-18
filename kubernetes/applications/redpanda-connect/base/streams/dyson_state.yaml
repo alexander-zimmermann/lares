@@ -1,4 +1,4 @@
-# Dyson Luftreiniger control state -> TimescaleDB + parquet cold archive.
+# Dyson air purifier control state -> TimescaleDB + parquet cold archive.
 #
 #   dyson.<device>.state -> dyson_state
 #

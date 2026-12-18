@@ -1,17 +1,19 @@
-# Bordbar LED control: Basalte command GAs and Alles-Aus -> bordbar-nats-bridge.
+# Bordbar GAs and the Alles-Aus GAs -> bordbar-nats-bridge commands.
 #
-#   knx.0.0.111 Alles-Aus EG         -> bordbar.command.power      {"value": bool}
-#   knx.0.0.181 Alles-Aus Gebäude    -> bordbar.command.power      {"value": bool}
-#   knx.0.0.221 Alles-Aus Anwesen    -> bordbar.command.power      {"value": bool}
-#   knx.0.2.61  Alles-Aus Wohnzimmer -> bordbar.command.power      {"value": bool}
-#   knx.4.2.61  Ein/Aus              -> bordbar.command.power      {"value": bool}
-#   knx.4.2.63  Helligkeit           -> bordbar.command.brightness {"value": 1}
-#   knx.4.2.64  Farbe                -> bordbar.command.color      {"value": 1}
-#   knx.4.2.65  Modus                -> bordbar.command.mode       {"value": 1}
-#   knx.4.2.66  Geschwindigkeit      -> bordbar.command.speed      {"value": 1}
-#   knx.4.2.67  Reset                -> bordbar.command.reset      {}
+#   knx.0.0.111 Zentral.EG.Alles-Aus      (1.001) -> bordbar.command.power
+#   knx.0.0.181 Zentral.Gebäude.Alles-Aus (1.001) -> bordbar.command.power
+#   knx.0.0.221 Zentral.Anwesen.Alles-Aus (1.001) -> bordbar.command.power
+#   knx.0.2.61  Wohnzimmer.Alles-Aus      (1.001) -> bordbar.command.power
+#   knx.4.2.61  Ein/Aus                   (1.001) -> bordbar.command.power
+#   knx.4.2.63  Helligkeit                (1.017) -> bordbar.command.brightness
+#   knx.4.2.64  Farbe                     (1.017) -> bordbar.command.color
+#   knx.4.2.65  Modus                     (1.017) -> bordbar.command.mode
+#   knx.4.2.66  Geschwindigkeit           (1.017) -> bordbar.command.speed
+#   knx.4.2.67  Reset                     (1.015) -> bordbar.command.reset
 #
-# 4/2/63-66 are 1.017 buttons: Basalte writes a 1 per press and a 0 on release, so each press steps forward.
+# Power carries {"value": bool}. 4/2/63-66 are buttons: Basalte writes 1 on
+# press and 0 on release, so each press sends {"value": 1} and steps forward.
+# Reset sends {} on a 1.
 #
 # Core NATS only; the ESP32 subscribes through the MQTT gateway and nothing
 # archives commands.

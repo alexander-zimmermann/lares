@@ -21,16 +21,9 @@ pipeline:
     - mapping: |
         let evt = this
         let parts = meta("nats_subject").split(".")
-        # Phase columns only meaningful for "warp.meters.<N>.values"
-        # (4 tokens, fourth is "values"). Indices 0..8 of the array map
-        # to V/A/W per phase per Telegraf XPath. warp.meters.<N>.update
-        # also lands here but with non-array payloads — typed cols stay NULL.
-        # Phase typed columns require both:
-        #  - subject `warp.meters.<N>.values` (4 tokens, 4th is "values"), AND
-        #  - payload is an array with at least 9 elements (V/A/W per phase).
-        # Some warp.meters.<N>.values messages carry partial / 1-element arrays;
-        # without the length guard, $evt.index(1) errors and aborts the whole
-        # root mapping -> time + sub_topic + raw never get set -> NULL-time INSERT.
+        # Indices 0..8 of a warp.meters.<N>.values array are V, A and W per phase.
+        # Other subjects and arrays shorter than nine leave the phase columns NULL;
+        # indexing a short array would abort the whole mapping, time included.
         let is_indexed_values = $parts.length() == 4 && $parts.index(3) == "values"
         let is_full_array = $is_indexed_values && $evt.type() == "array" && $evt.length() >= 9
         root = {

@@ -1,4 +1,4 @@
-# Comfee/Midea Entfeuchter control state -> TimescaleDB + parquet cold archive.
+# Comfee/Midea dehumidifier control state -> TimescaleDB + parquet cold archive.
 #
 #   midea.<device>.state -> midea_state
 #

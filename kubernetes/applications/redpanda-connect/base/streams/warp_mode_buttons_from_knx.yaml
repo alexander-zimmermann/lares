@@ -1,12 +1,11 @@
-# Lademodus buttons: the three Basalte 1-bit button GAs -> WARP charge mode.
+# The three charge mode buttons -> WARP charge mode.
 #
-#   knx.15.6.25 Lademodus-PV      -> mode 2 (PV)
-#   knx.15.6.27 Lademodus-PV+Min  -> mode 3 (Min+PV)
-#   knx.15.6.29 Lademodus-Schnell -> mode 0 (Schnell)
+#   knx.15.6.25 Lademodus-PV      (1.017) -> warp/power_manager/charge_mode_update {"mode": 2}
+#   knx.15.6.27 Lademodus-PV+Min  (1.017) -> warp/power_manager/charge_mode_update {"mode": 3}
+#   knx.15.6.29 Lademodus-Schnell (1.017) -> warp/power_manager/charge_mode_update {"mode": 0}
 #
-# Each button selects its mode when pressed (value true) via
-# power_manager/charge_mode_update. "Aus" (mode 1) is not a button — that is the
-# Freigabe GA (15/6/20).
+# A press (1) selects the mode; a release (0) sends nothing. Off (mode 1) has
+# no button: that is the Ein-Freigabe GA (15/6/20).
 input:
   # Consumer (filterSubjects on the three GAs) is declared as a CRD in
   # nats/base/consumers/warp_mode_buttons_from_knx.yaml.
