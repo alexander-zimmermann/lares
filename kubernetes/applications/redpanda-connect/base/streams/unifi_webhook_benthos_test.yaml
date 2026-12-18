@@ -1,0 +1,68 @@
+# Trigger format as Protect sends it, read from the UNIFI stream on 2026-12-18; ids, times and events are made up
+tests:
+  - name: a webhook with two triggers gives one message each, camera from the MAC
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"alarm":{"triggers":[{"device":"28704E153647","eventId":"00000000-0000-7000-8000-000000000001","key":"line_crossed","sourceEvent":{"camera":"000000000000000000000001","smartDetectTypes":["person"],"start":1767225597000,"type":"smartDetectLine"},"timestamp":1767225600000,"zones":{"line":[1],"loiter":[],"package":[],"zone":[]}},{"device":"28704E153647","eventId":"00000000-0000-7000-8000-000000000001","key":"person","sourceEvent":{"camera":"000000000000000000000001","smartDetectTypes":["person"],"start":1767225597000,"type":"smartDetectLine"},"timestamp":1767225600000,"zones":{"line":[1],"loiter":[],"package":[],"zone":[]}}]}}'
+    output_batches:
+      - - json_equals: {"camera":"eingang","device":"28704E153647","eventId":"00000000-0000-7000-8000-000000000001","key":"line_crossed","knx_value":1,"sourceEvent":{"camera":"000000000000000000000001","smartDetectTypes":["person"],"start":1767225597000,"type":"smartDetectLine"},"timestamp":1767225600000,"zones":{"line":[1],"loiter":[],"package":[],"zone":[]}}
+          metadata_equals:
+            nats_subject: unifi.events.eingang.line_crossed
+        - json_equals: {"camera":"eingang","device":"28704E153647","eventId":"00000000-0000-7000-8000-000000000001","key":"person","knx_value":1,"sourceEvent":{"camera":"000000000000000000000001","smartDetectTypes":["person"],"start":1767225597000,"type":"smartDetectLine"},"timestamp":1767225600000,"zones":{"line":[1],"loiter":[],"package":[],"zone":[]}}
+          metadata_equals:
+            nats_subject: unifi.events.eingang.person
+
+  - name: a known licence plate gives the person's number
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"alarm":{"triggers":[{"device":"28704E15C2E2","eventId":"00000000-0000-7000-8000-000000000002","group":{"name":"Vanessa Zimmermann"},"key":"license_plate_known","sourceEvent":{"camera":"000000000000000000000002","smartDetectTypes":["licensePlate","vehicle"],"start":1767225597000,"type":"smartDetectZone"},"timestamp":1767225600000,"value":"Vanessa Zimmermann","zones":{"line":[],"loiter":[],"package":[],"zone":[1]}}]}}'
+    output_batches:
+      - - json_equals: {"camera":"fassade","device":"28704E15C2E2","eventId":"00000000-0000-7000-8000-000000000002","group":{"name":"Vanessa Zimmermann"},"key":"license_plate_known","knx_value":2,"sourceEvent":{"camera":"000000000000000000000002","smartDetectTypes":["licensePlate","vehicle"],"start":1767225597000,"type":"smartDetectZone"},"timestamp":1767225600000,"value":"Vanessa Zimmermann","zones":{"line":[],"loiter":[],"package":[],"zone":[1]}}
+          metadata_equals:
+            nats_subject: unifi.events.fassade.license_plate_known
+
+  - name: a licence plate of interest gives the person's number
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"alarm":{"triggers":[{"device":"28704E15C2E2","eventId":"00000000-0000-7000-8000-000000000006","group":{"name":"Vanessa Zimmermann"},"key":"license_plate_of_interest","sourceEvent":{"camera":"000000000000000000000006","smartDetectTypes":["licensePlate","vehicle"],"start":1767225597000,"type":"smartDetectZone"},"timestamp":1767225600000,"value":"Vanessa Zimmermann","zones":{"line":[],"loiter":[],"package":[],"zone":[1]}}]}}'
+    output_batches:
+      - - json_equals: {"camera":"fassade","device":"28704E15C2E2","eventId":"00000000-0000-7000-8000-000000000006","group":{"name":"Vanessa Zimmermann"},"key":"license_plate_of_interest","knx_value":2,"sourceEvent":{"camera":"000000000000000000000006","smartDetectTypes":["licensePlate","vehicle"],"start":1767225597000,"type":"smartDetectZone"},"timestamp":1767225600000,"value":"Vanessa Zimmermann","zones":{"line":[],"loiter":[],"package":[],"zone":[1]}}
+          metadata_equals:
+            nats_subject: unifi.events.fassade.license_plate_of_interest
+
+  - name: a known face that is not in the person map gives 0
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"alarm":{"triggers":[{"device":"1C6A1B83322C","eventId":"00000000-0000-7000-8000-000000000003","group":{"name":"Max Mustermann"},"key":"face_known","sourceEvent":{"camera":"000000000000000000000003","smartDetectTypes":["face","person"],"start":1767225597000,"type":"smartDetectZone"},"timestamp":1767225600000,"value":"Max Mustermann","zones":{"line":[],"loiter":[],"package":[],"zone":[1]}}]}}'
+    output_batches:
+      - - json_equals: {"camera":"terrasse_wohnzimmer","device":"1C6A1B83322C","eventId":"00000000-0000-7000-8000-000000000003","group":{"name":"Max Mustermann"},"key":"face_known","knx_value":0,"sourceEvent":{"camera":"000000000000000000000003","smartDetectTypes":["face","person"],"start":1767225597000,"type":"smartDetectZone"},"timestamp":1767225600000,"value":"Max Mustermann","zones":{"line":[],"loiter":[],"package":[],"zone":[1]}}
+          metadata_equals:
+            nats_subject: unifi.events.terrasse_wohnzimmer.face_known
+
+  - name: a face of interest that is not in the person map gives 0
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"alarm":{"triggers":[{"device":"28704E12AEEE","eventId":"00000000-0000-7000-8000-000000000007","group":{"name":"Max Mustermann"},"key":"face_of_interest","sourceEvent":{"camera":"000000000000000000000007","smartDetectTypes":["face","person"],"start":1767225597000,"type":"smartDetectZone"},"timestamp":1767225600000,"value":"Max Mustermann","zones":{"line":[],"loiter":[],"package":[],"zone":[1]}}]}}'
+    output_batches:
+      - - json_equals: {"camera":"terrasse_esszimmer","device":"28704E12AEEE","eventId":"00000000-0000-7000-8000-000000000007","group":{"name":"Max Mustermann"},"key":"face_of_interest","knx_value":0,"sourceEvent":{"camera":"000000000000000000000007","smartDetectTypes":["face","person"],"start":1767225597000,"type":"smartDetectZone"},"timestamp":1767225600000,"value":"Max Mustermann","zones":{"line":[],"loiter":[],"package":[],"zone":[1]}}
+          metadata_equals:
+            nats_subject: unifi.events.terrasse_esszimmer.face_of_interest
+
+  - name: a camera missing from the map is named unknown
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"alarm":{"triggers":[{"device":"000000000000","eventId":"00000000-0000-7000-8000-000000000005","key":"motion","sourceEvent":{"camera":"000000000000000000000005","smartDetectTypes":[],"start":1767225597000,"type":"motion"},"timestamp":1767225600000}]}}'
+    output_batches:
+      - - json_equals: {"camera":"unknown","device":"000000000000","eventId":"00000000-0000-7000-8000-000000000005","key":"motion","knx_value":1,"sourceEvent":{"camera":"000000000000000000000005","smartDetectTypes":[],"start":1767225597000,"type":"motion"},"timestamp":1767225600000}
+          metadata_equals:
+            nats_subject: unifi.events.unknown.motion
+
+  - name: a geofence trigger has no camera and goes to its own subject
+    target_processors: /pipeline/processors
+    input_batch:
+      # Shape from the notes in unifi_webhook.yaml and unifi_events.yaml: no device, the UniFi user id in value
+      - content: '{"alarm":{"triggers":[{"eventId":"00000000-0000-7000-8000-000000000004","key":"admin_geolocation","timestamp":1767225600000,"value":"000000000000000000000004"}]}}'
+    output_batches:
+      - - json_equals: {"camera":"unknown","eventId":"00000000-0000-7000-8000-000000000004","key":"admin_geolocation","knx_value":1,"timestamp":1767225600000,"value":"000000000000000000000004"}
+          metadata_equals:
+            nats_subject: unifi.geofence.trigger
