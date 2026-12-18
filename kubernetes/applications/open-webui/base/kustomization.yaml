@@ -13,7 +13,7 @@ helmCharts:
   - name: open-webui
     repo: oci://ghcr.io/open-webui/helm-charts
     releaseName: open-webui
-    version: 19.0.0
+    version: 19.1.0
     valuesFile: values.yaml
     # One connection per person to their profile (task ai:create-harness-config)
     additionalValuesFiles:
