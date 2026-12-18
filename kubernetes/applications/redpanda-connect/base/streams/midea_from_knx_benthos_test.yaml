@@ -1,8 +1,9 @@
+# Real messages with made-up times
 tests:
   - name: Ein/Aus switches the dehumidifier in the utility room on
     target_processors: /pipeline/processors
     input_batch:
-      - content: '{"ga":"6/1/102","name":"Raumklima.KG.Hauswirtschaftsraum.Entfeuchter.Ein/Aus","dpt":"1.001","value":true,"source":"1.1.160","ts":"2026-12-12T10:42:04.473466Z"}'
+      - content: '{"ga":"6/1/102","name":"Raumklima.KG.Hauswirtschaftsraum.Entfeuchter.Ein/Aus","dpt":"1.001","value":true,"source":"1.1.160","ts":"2026-01-01T00:00:03.473466Z"}'
         metadata:
           nats_subject: knx.6.1.102
     output_batches:
@@ -14,7 +15,7 @@ tests:
   - name: Ein/Aus switches the dehumidifier in the utility room off
     target_processors: /pipeline/processors
     input_batch:
-      - content: '{"ga":"6/1/102","name":"Raumklima.KG.Hauswirtschaftsraum.Entfeuchter.Ein/Aus","dpt":"1.001","value":false,"source":"1.1.160","ts":"2026-12-12T12:05:46.272322Z"}'
+      - content: '{"ga":"6/1/102","name":"Raumklima.KG.Hauswirtschaftsraum.Entfeuchter.Ein/Aus","dpt":"1.001","value":false,"source":"1.1.160","ts":"2026-01-01T00:00:04.272322Z"}'
         metadata:
           nats_subject: knx.6.1.102
     output_batches:
@@ -26,7 +27,7 @@ tests:
   - name: Lüfterstufe sets the fan speed of the dehumidifier in the storage room
     target_processors: /pipeline/processors
     input_batch:
-      - content: '{"ga":"6/1/66","name":"Raumklima.KG.Vorratsraum.Entfeuchter.Lüfterstufe","dpt":"5.010","value":60,"source":"1.1.160","ts":"2026-12-18T12:46:48.467830Z"}'
+      - content: '{"ga":"6/1/66","name":"Raumklima.KG.Vorratsraum.Entfeuchter.Lüfterstufe","dpt":"5.010","value":60,"source":"1.1.160","ts":"2026-01-01T00:00:34.467830Z"}'
         metadata:
           nats_subject: knx.6.1.66
     output_batches:
@@ -38,7 +39,7 @@ tests:
   - name: Soll-Luftfeuchtigkeit sets the target humidity of the dehumidifier in the storage room
     target_processors: /pipeline/processors
     input_batch:
-      - content: '{"ga":"6/1/68","name":"Raumklima.KG.Vorratsraum.Entfeuchter.Soll-Luftfeuchtigkeit","dpt":"5.001","value":40,"source":"1.1.160","ts":"2026-12-18T12:47:02.020882Z"}'
+      - content: '{"ga":"6/1/68","name":"Raumklima.KG.Vorratsraum.Entfeuchter.Soll-Luftfeuchtigkeit","dpt":"5.001","value":40,"source":"1.1.160","ts":"2026-01-01T00:00:35.020882Z"}'
         metadata:
           nats_subject: knx.6.1.68
     output_batches:

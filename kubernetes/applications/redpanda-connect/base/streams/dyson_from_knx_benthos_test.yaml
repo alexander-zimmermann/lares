@@ -1,8 +1,9 @@
+# Real messages with made-up times
 tests:
   - name: Ein/Aus switches the air purifier on
     target_processors: /pipeline/processors
     input_batch:
-      - content: '{"ga":"6/3/162","name":"Raumklima.OG.Schlafzimmer-Eltern.Luftreiniger.Ein/Aus","dpt":"1.001","value":true,"source":"1.1.160","ts":"2026-12-18T12:45:10.243148Z"}'
+      - content: '{"ga":"6/3/162","name":"Raumklima.OG.Schlafzimmer-Eltern.Luftreiniger.Ein/Aus","dpt":"1.001","value":true,"source":"1.1.160","ts":"2026-01-01T00:00:29.243148Z"}'
         metadata:
           nats_subject: knx.6.3.162
     output_batches:
@@ -14,7 +15,7 @@ tests:
   - name: Ein/Aus switches the air purifier off
     target_processors: /pipeline/processors
     input_batch:
-      - content: '{"ga":"6/3/162","name":"Raumklima.OG.Schlafzimmer-Eltern.Luftreiniger.Ein/Aus","dpt":"1.001","value":false,"source":"1.1.160","ts":"2026-12-18T12:45:35.699375Z"}'
+      - content: '{"ga":"6/3/162","name":"Raumklima.OG.Schlafzimmer-Eltern.Luftreiniger.Ein/Aus","dpt":"1.001","value":false,"source":"1.1.160","ts":"2026-01-01T00:00:33.699375Z"}'
         metadata:
           nats_subject: knx.6.3.162
     output_batches:
@@ -26,7 +27,7 @@ tests:
   - name: Lüfterstufe sets the fan speed
     target_processors: /pipeline/processors
     input_batch:
-      - content: '{"ga":"6/3/164","name":"Raumklima.OG.Schlafzimmer-Eltern.Luftreiniger.Lüfterstufe","dpt":"5.010","value":7,"source":"1.1.160","ts":"2026-12-18T12:45:20.695453Z"}'
+      - content: '{"ga":"6/3/164","name":"Raumklima.OG.Schlafzimmer-Eltern.Luftreiniger.Lüfterstufe","dpt":"5.010","value":7,"source":"1.1.160","ts":"2026-01-01T00:00:31.695453Z"}'
         metadata:
           nats_subject: knx.6.3.164
     output_batches:
@@ -38,7 +39,7 @@ tests:
   - name: Drehmodus sets the oscillation
     target_processors: /pipeline/processors
     input_batch:
-      - content: '{"ga":"6/3/166","name":"Raumklima.OG.Schlafzimmer-Eltern.Luftreiniger.Drehmodus","dpt":"5.010","value":2,"source":"1.1.160","ts":"2026-12-18T12:45:15.553055Z"}'
+      - content: '{"ga":"6/3/166","name":"Raumklima.OG.Schlafzimmer-Eltern.Luftreiniger.Drehmodus","dpt":"5.010","value":2,"source":"1.1.160","ts":"2026-01-01T00:00:30.553055Z"}'
         metadata:
           nats_subject: knx.6.3.166
     output_batches:
@@ -50,7 +51,7 @@ tests:
   - name: Nachtmodus switches the night mode on
     target_processors: /pipeline/processors
     input_batch:
-      - content: '{"ga":"6/3/168","name":"Raumklima.OG.Schlafzimmer-Eltern.Luftreiniger.Nachtmodus","dpt":"1.001","value":true,"source":"1.1.160","ts":"2026-12-18T12:45:31.773416Z"}'
+      - content: '{"ga":"6/3/168","name":"Raumklima.OG.Schlafzimmer-Eltern.Luftreiniger.Nachtmodus","dpt":"1.001","value":true,"source":"1.1.160","ts":"2026-01-01T00:00:32.773416Z"}'
         metadata:
           nats_subject: knx.6.3.168
     output_batches:
