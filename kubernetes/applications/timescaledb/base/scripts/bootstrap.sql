@@ -392,7 +392,7 @@ CREATE TABLE warp_charge_tracker (
     time                   TIMESTAMPTZ      NOT NULL,
     sub_topic              TEXT             NOT NULL,
     user_id                TEXT,
-    charge_duration        DOUBLE PRECISION,   -- minutes
+    charge_duration        DOUBLE PRECISION,   -- seconds
     energy_charged         DOUBLE PRECISION,   -- kWh
     tracked_charges        INTEGER,
     authorization_type     DOUBLE PRECISION,
