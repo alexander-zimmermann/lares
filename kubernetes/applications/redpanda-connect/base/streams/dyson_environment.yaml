@@ -1,4 +1,4 @@
-# Dyson Luftreiniger sensor telemetry -> TimescaleDB + parquet cold archive.
+# Dyson air purifier sensor telemetry -> TimescaleDB + parquet cold archive.
 #
 #   dyson.<device>.environment -> dyson_environment
 #

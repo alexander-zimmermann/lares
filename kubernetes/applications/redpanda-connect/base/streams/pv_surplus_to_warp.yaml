@@ -1,8 +1,9 @@
-# PV surplus forwarder: KNX grid net power -> WARP Charge Manager.
+# KNX grid net power -> WARP charge manager, to charge from PV surplus.
 #
-#   knx.15.1.24 Wirkleistung-Gesamt (14.056) -> charge_manager external power
+#   knx.15.1.24 Wirkleistung-Gesamt (14.056) -> warp/meters/1/update
 #
-# Lets the wallbox balance EV charging against PV surplus.
+# Lets the wallbox balance charging against the PV surplus. WARP takes the
+# meter update as a one-element array of watts.
 input:
   # Consumer is declared as a CRD in nats/base/consumers/pv_surplus_to_warp.yaml.
   nats_jetstream:

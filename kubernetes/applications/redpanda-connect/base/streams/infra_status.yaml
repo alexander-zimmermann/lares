@@ -1,8 +1,14 @@
-# Infrastructure aggregate on the bus (KNX main group 16).
+# Firing Alertmanager alerts -> six infrastructure states on the bus.
 #
-# Polls Alertmanager for what is firing right now and derives six DPT 1.011
-# states — 1 = ok, 0 = disturbed. The knx-nats-bridge writer rules map them to
-# 16/0/220..225, where 220 is the aggregate over the other five: the single
+#   Alertmanager /api/v2/alerts every 60 s -> infra.status.<scope>, 1 ok, 0 disturbed
+#     infra.status.infrastruktur -> knx.16.0.220 Infrastruktur.Status (1.011)
+#     infra.status.internet      -> knx.16.0.221 Internet.Status      (1.011)
+#     infra.status.netzwerk      -> knx.16.0.222 Netzwerk.Status      (1.011)
+#     infra.status.server        -> knx.16.0.223 Server.Status        (1.011)
+#     infra.status.speicher      -> knx.16.0.224 Speicher.Status      (1.011)
+#     infra.status.kubernetes    -> knx.16.0.225 Kubernetes.Status    (1.011)
+#
+# Infrastruktur is the aggregate over the other five: the single
 # "infrastructure ok/disturbed" light an inhabitant at a panel can act on.
 #
 # Level-triggered on purpose. A webhook receiver would be edge-triggered and

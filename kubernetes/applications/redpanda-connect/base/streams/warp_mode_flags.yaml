@@ -1,19 +1,19 @@
-# Effective charge mode: WARP charge manager -> KNX Lademodus status GAs.
+# WARP charge mode of this charger -> KNX Lademodi status GAs.
 #
-#   charge_modes[0] -> wallbox.knx.mode_flags $.mode  -> knx.15.6.23 (5.010)
-#   mode 2 (PV)     -> wallbox.knx.mode_flags $.pv    -> knx.15.6.26 (1.011)
-#   mode 3 (Min+PV) -> wallbox.knx.mode_flags $.pvmin -> knx.15.6.28 (1.011)
-#   mode 0 (Schnell)-> wallbox.knx.mode_flags $.fast  -> knx.15.6.30 (1.011)
+#   warp.charge_manager.charge_modes -> wallbox.knx.mode_flags
+#     $.mode  -> knx.15.6.23 Lademodi-Status          (5.010) the mode number
+#     $.pv    -> knx.15.6.26 Lademodus-PV-Status      (1.011) mode 2 (PV)
+#     $.pvmin -> knx.15.6.28 Lademodus-PV+Min-Status  (1.011) mode 3 (min+PV)
+#     $.fast  -> knx.15.6.30 Lademodus-Schnell-Status (1.011) mode 0 (fast)
 #
-# Exactly one flag is true; all false when mode is Aus (1). The bridge cannot
-# do enum->bool, so the derivation lives here.
+# Exactly one flag is true; all are false when the mode is off (1). The bridge
+# cannot turn an enum into bools, so the derivation lives here.
 #
-# Source is charge_manager/charge_modes (one entry per controlled charger, this
-# box is index 0), NOT power_manager/charge_mode: since the charge-manager
-# rework the latter is only the global setter behind the "set all chargers"
-# buttons and keeps the last value that was set. The per-charger mode is what
-# the allocator uses, and the firmware resets it to default_mode on vehicle
-# disconnect and publishes that only here.
+# charge_modes has one entry per charger, this box at index 0. The allocator
+# uses this per-charger mode, and the firmware resets it to default_mode when
+# the car disconnects and publishes that only here. power_manager/charge_mode
+# is only the global setter behind the "set all chargers" buttons and keeps
+# the last value set.
 input:
   nats_jetstream:
     urls: ["nats://nats.nats.svc:4222"]

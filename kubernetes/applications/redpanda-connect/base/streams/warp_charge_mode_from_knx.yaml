@@ -1,9 +1,9 @@
-# Lademodus control: KNX Lademodus GA -> WARP charge mode.
+# KNX Lademodi GA -> WARP charge mode.
 #
-#   knx.15.6.22 Lademodus (5.010) -> power_manager/charge_mode_update
+#   knx.15.6.22 Lademodi (5.010) -> warp/power_manager/charge_mode_update
 #
-# The GA carries the WARP raw mode value directly:
-# 0=Schnell 1=Aus 2=PV 3=Min+PV.
+# The GA carries WARP's own mode number, sent as {"mode": N}: 0 fast, 1 off,
+# 2 PV, 3 min+PV.
 input:
   # Consumer is declared as a CRD in nats/base/consumers/warp_charge_mode_from_knx.yaml.
   nats_jetstream:

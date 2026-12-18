@@ -1,4 +1,4 @@
-# SolarEdge module yield off the portal (the portal path) -> TimescaleDB + parquet cold archive.
+# SolarEdge module yield from the monitoring portal -> TimescaleDB + parquet cold archive.
 #
 #   *.monitoring.module.<serial> -> solaredge_module, every 15 min
 input:

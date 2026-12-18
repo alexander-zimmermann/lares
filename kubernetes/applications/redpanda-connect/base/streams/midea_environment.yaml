@@ -1,4 +1,4 @@
-# Comfee/Midea Entfeuchter sensor telemetry -> TimescaleDB + parquet cold archive.
+# Comfee/Midea dehumidifier sensor telemetry -> TimescaleDB + parquet cold archive.
 #
 #   midea.<device>.environment -> midea_environment
 #

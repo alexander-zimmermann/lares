@@ -1,4 +1,4 @@
-# Miele ecoFeedback (energy/water per programme run) -> TimescaleDB + parquet.
+# Miele ecoFeedback, energy and water per programme run -> TimescaleDB + parquet cold archive.
 #
 #   miele.<appliance>.eco -> miele_eco
 #

@@ -1,12 +1,12 @@
-# Freigabe-Status feedback: WARP charge release -> KNX Freigabe status GA.
+# WARP charge release of slot 4 -> KNX Ein-Freigabe-Status GA.
 #
-#   WARP Slot 4 release -> wallbox.knx.charging $.on -> knx.15.6.21 (1.001)
+#   warp.evse.slots -> wallbox.knx.charging $.on -> knx.15.6.21 Ein-Freigabe-Status (1.011)
 #
-# Mirrors the charge release that the Freigabe switch (15/6/20
-# start/stop_charging) toggles. Blocked (active && max_current == 0) => off;
-# otherwise => on. Tracks only the release intent, independent of car presence
-# or current draw — unlike charger_state, which is 0 whenever no car is plugged
-# in. The bridge can't index an array, so the bool is derived here.
+# Mirrors the release that the Ein-Freigabe GA (15/6/20) toggles: slot 4
+# blocked (active and max_current 0) is off, anything else on. It follows the
+# release alone, car or no car, unlike charger_state, which is 0 whenever no
+# car is plugged in. The bridge cannot index an array, so the bool is derived
+# here.
 input:
   nats_jetstream:
     urls: ["nats://nats.nats.svc:4222"]

@@ -1,20 +1,21 @@
-# WARP telemetry -> named scalar fields the knx-nats-bridge writer can read.
+# WARP telemetry -> named fields the knx-nats-bridge writer can read.
 #
-# The raw WARP data is unusable by the bridge as-is: `warp.meters.0.values` is a
-# float ARRAY whose order is defined by `warp.meters.0.value_ids`, and the
-# bridge can only read named JSON fields, no array indices. This pipeline pulls
-# the values we route to KNX out of the array and onto two clean subjects.
+#   warp.meters.0.values               -> wallbox.knx.meter
+#   warp.charge_tracker.current_charge -> wallbox.knx.charge
 #
-# value_ids index -> MeterValueID (current meter config of the wallbox):
+# The bridge reads named JSON fields only, no array indices, and
+# warp.meters.0.values is a float array ordered by warp.meters.0.value_ids.
+# This pipeline pulls the values routed to KNX out of the array.
+#
+# value_ids index -> MeterValueID (the wallbox's current meter config):
 #   3/4/5 = 13/17/21 phase current L1/L2/L3 (A)
 #   12    = 74       total active power (W)
 #   14    = 209      active energy import since manufacture (kWh, lifetime)
-# If the meter is reconfigured the value_ids order changes — re-check the
-# indices against `warp.meters.0.value_ids` then.
+# A reconfigured meter changes the value_ids order; re-check the indices then.
 #
-# Charged energy of the current charge is NOT a WARP field; Basalte computes
-# it as (Zählerstand-Aktuell - Zählerstand-Ladebeginn). meter_start comes from
-# warp.charge_tracker.current_charge, hence the second input.
+# The energy of the current charge is not a WARP field: Basalte computes it as
+# Zählerstand-Aktuell - Zählerstand-Ladebeginn, and Zählerstand-Ladebeginn
+# comes from meter_start of warp.charge_tracker.current_charge.
 input:
   broker:
     inputs:
