@@ -48,6 +48,7 @@
 
     // Infrastructure Folders
     "manifest": "config",
+    "proxmox": "vm",
 
     // Kubernetes Folders
     "applications": "app",
