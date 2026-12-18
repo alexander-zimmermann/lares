@@ -14,7 +14,7 @@ deployment:
 
   image:
     repository: docker.io/nodered/node-red
-    tag: 5.0.11
+    tag: 5.0.12
     pullPolicy: IfNotPresent
 
   # No API access required.
