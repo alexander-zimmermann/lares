@@ -55,47 +55,31 @@ spec:
           "fieldConfig": {
             "defaults": {
               "color": {
-                "fixedColor": "text",
-                "mode": "fixed"
+                "mode": "thresholds"
               },
-              "mappings": [
-                {
-                  "options": {
-                    "0": {
-                      "color": "blue",
-                      "index": 0,
-                      "text": "Nicht verbunden"
-                    },
-                    "1": {
-                      "color": "orange",
-                      "index": 1,
-                      "text": "Warte auf Ladefreigabe"
-                    },
-                    "2": {
-                      "color": "yellow",
-                      "index": 2,
-                      "text": "Ladebereit"
-                    },
-                    "3": {
-                      "color": "green",
-                      "index": 3,
-                      "text": "Lädt"
-                    },
-                    "4": {
-                      "color": "red",
-                      "index": 4,
-                      "text": "Fehler"
-                    }
-                  },
-                  "type": "value"
-                }
-              ],
+              "mappings": [],
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
                   {
-                    "color": "green",
+                    "color": "blue",
                     "value": 0
+                  },
+                  {
+                    "color": "orange",
+                    "value": 1
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 2
+                  },
+                  {
+                    "color": "green",
+                    "value": 3
+                  },
+                  {
+                    "color": "red",
+                    "value": 4
                   }
                 ]
               }
@@ -126,7 +110,7 @@ spec:
             "text": {
               "valueSize": 36
             },
-            "textMode": "auto",
+            "textMode": "name",
             "wideLayout": true
           },
           "pluginVersion": "12.2.0-16629863581",
@@ -135,7 +119,7 @@ spec:
               "editorMode": "code",
               "format": "time_series",
               "rawQuery": true,
-              "rawSql": "SELECT time, charger_state AS \"Ladecontroller\" FROM warp_evse WHERE sub_topic = 'evse.state' AND charger_state IS NOT NULL ORDER BY time DESC LIMIT 1;",
+              "rawSql": "SELECT t.time, c.value, t.text AS metric FROM ((SELECT time, text FROM knx_text WHERE ga = '15/6/3' AND knx_main = 15 AND knx_middle = 6 AND knx_sub = 3 AND time > now() - INTERVAL '2 days' ORDER BY time DESC LIMIT 1) UNION ALL (SELECT bucket, last_text FROM knx_text_1h WHERE ga = '15/6/3' ORDER BY bucket DESC LIMIT 1) ORDER BY time DESC LIMIT 1) t CROSS JOIN (SELECT coalesce((SELECT value FROM knx WHERE ga = '15/6/2' AND knx_main = 15 AND knx_middle = 6 AND knx_sub = 2 AND time > now() - INTERVAL '2 days' ORDER BY time DESC LIMIT 1), (SELECT last_value FROM knx_1h WHERE ga = '15/6/2' ORDER BY bucket DESC LIMIT 1)) AS value) c;",
               "refId": "A"
             }
           ],
@@ -150,47 +134,19 @@ spec:
           "fieldConfig": {
             "defaults": {
               "color": {
-                "fixedColor": "text",
-                "mode": "fixed"
+                "mode": "thresholds"
               },
-              "mappings": [
-                {
-                  "options": {
-                    "0": {
-                      "color": "green",
-                      "index": 0,
-                      "text": "OK"
-                    },
-                    "2": {
-                      "color": "red",
-                      "index": 1,
-                      "text": "Schalterfehler"
-                    },
-                    "3": {
-                      "color": "red",
-                      "index": 2,
-                      "text": "DC-Überwachungsfehler"
-                    },
-                    "4": {
-                      "color": "red",
-                      "index": 3,
-                      "text": "Schützfehler"
-                    },
-                    "5": {
-                      "color": "red",
-                      "index": 4,
-                      "text": "Kommunikationsfehler"
-                    }
-                  },
-                  "type": "value"
-                }
-              ],
+              "mappings": [],
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
                   {
                     "color": "green",
                     "value": 0
+                  },
+                  {
+                    "color": "red",
+                    "value": 1
                   }
                 ]
               }
@@ -221,7 +177,7 @@ spec:
             "text": {
               "valueSize": 36
             },
-            "textMode": "auto",
+            "textMode": "name",
             "wideLayout": true
           },
           "pluginVersion": "12.2.0-16629863581",
@@ -230,7 +186,7 @@ spec:
               "editorMode": "code",
               "format": "time_series",
               "rawQuery": true,
-              "rawSql": "SELECT time, error_state AS \"Fehlerzustand\" FROM warp_evse WHERE sub_topic = 'evse.state' AND error_state IS NOT NULL ORDER BY time DESC LIMIT 1;",
+              "rawSql": "SELECT t.time, c.value, t.text AS metric FROM ((SELECT time, text FROM knx_text WHERE ga = '15/6/1' AND knx_main = 15 AND knx_middle = 6 AND knx_sub = 1 AND time > now() - INTERVAL '2 days' ORDER BY time DESC LIMIT 1) UNION ALL (SELECT bucket, last_text FROM knx_text_1h WHERE ga = '15/6/1' ORDER BY bucket DESC LIMIT 1) ORDER BY time DESC LIMIT 1) t CROSS JOIN (SELECT coalesce((SELECT value FROM knx WHERE ga = '15/6/0' AND knx_main = 15 AND knx_middle = 6 AND knx_sub = 0 AND time > now() - INTERVAL '2 days' ORDER BY time DESC LIMIT 1), (SELECT last_value FROM knx_1h WHERE ga = '15/6/0' ORDER BY bucket DESC LIMIT 1)) AS value) c;",
               "refId": "A"
             }
           ],
@@ -245,7 +201,8 @@ spec:
           "fieldConfig": {
             "defaults": {
               "color": {
-                "mode": "thresholds"
+                "fixedColor": "#646a73",
+                "mode": "fixed"
               },
               "custom": {
                 "axisPlacement": "auto",
@@ -268,203 +225,7 @@ spec:
                 ]
               }
             },
-            "overrides": [
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "error_state"
-                },
-                "properties": [
-                  {
-                    "id": "displayName",
-                    "value": "Fehlerzustand"
-                  },
-                  {
-                    "id": "mappings",
-                    "value": [
-                      {
-                        "options": {
-                          "0": {
-                            "color": "green",
-                            "index": 0,
-                            "text": "OK"
-                          },
-                          "2": {
-                            "color": "red",
-                            "index": 1,
-                            "text": "Schalterfehler"
-                          },
-                          "3": {
-                            "color": "red",
-                            "index": 2,
-                            "text": "DC-Überwachungsfehler"
-                          },
-                          "4": {
-                            "color": "red",
-                            "index": 3,
-                            "text": "Schützfehler"
-                          },
-                          "5": {
-                            "color": "red",
-                            "index": 4,
-                            "text": "Kommunikationsfehler"
-                          }
-                        },
-                        "type": "value"
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "dc_fault_current_state"
-                },
-                "properties": [
-                  {
-                    "id": "displayName",
-                    "value": "DC-Fehler"
-                  },
-                  {
-                    "id": "mappings",
-                    "value": [
-                      {
-                        "options": {
-                          "0": {
-                            "color": "green",
-                            "index": 0,
-                            "text": "OK"
-                          },
-                          "1": {
-                            "color": "red",
-                            "index": 1,
-                            "text": "6 mA Fehlerstrom"
-                          },
-                          "2": {
-                            "color": "red",
-                            "index": 2,
-                            "text": "Systemfehler"
-                          },
-                          "3": {
-                            "color": "red",
-                            "index": 3,
-                            "text": "Unbekannter Fehler"
-                          },
-                          "4": {
-                            "color": "red",
-                            "index": 4,
-                            "text": "Kalibrierungsfehler"
-                          },
-                          "5": {
-                            "color": "red",
-                            "index": 5,
-                            "text": "AC-Fehler"
-                          },
-                          "6": {
-                            "color": "red",
-                            "index": 6,
-                            "text": "AC- & DC-Fehler"
-                          }
-                        },
-                        "type": "value"
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "contactor_error"
-                },
-                "properties": [
-                  {
-                    "id": "displayName",
-                    "value": "Schützfehler"
-                  },
-                  {
-                    "id": "mappings",
-                    "value": [
-                      {
-                        "options": {
-                          "0": {
-                            "color": "green",
-                            "index": 0,
-                            "text": "OK"
-                          },
-                          "1": {
-                            "color": "red",
-                            "index": 1,
-                            "text": "L2+L3 nicht geschaltet"
-                          },
-                          "10": {
-                            "color": "red",
-                            "index": 8,
-                            "text": "2 Schütze geschaltet"
-                          },
-                          "11": {
-                            "color": "red",
-                            "index": 9,
-                            "text": "L1+N geschaltet"
-                          },
-                          "12": {
-                            "color": "red",
-                            "index": 10,
-                            "text": "L2+L3 geschaltet"
-                          },
-                          "2": {
-                            "color": "red",
-                            "index": 2,
-                            "text": "L1+N nicht geschaltet"
-                          },
-                          "3": {
-                            "color": "red",
-                            "index": 3,
-                            "text": "2 Schütze nicht geschaltet"
-                          },
-                          "8": {
-                            "color": "red",
-                            "index": 6,
-                            "text": "L1+N geschaltet"
-                          },
-                          "9": {
-                            "color": "red",
-                            "index": 7,
-                            "text": "L2+L3 geschaltet"
-                          }
-                        },
-                        "type": "value"
-                      },
-                      {
-                        "options": {
-                          "from": 4,
-                          "result": {
-                            "color": "red",
-                            "index": 4,
-                            "text": "L2+L3 geschaltet"
-                          },
-                          "to": 5
-                        },
-                        "type": "range"
-                      },
-                      {
-                        "options": {
-                          "from": 6,
-                          "result": {
-                            "color": "red",
-                            "index": 5,
-                            "text": "2 Schütze geschaltet"
-                          },
-                          "to": 7
-                        },
-                        "type": "range"
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
+            "overrides": []
           },
           "gridPos": {
             "h": 8,
@@ -475,14 +236,15 @@ spec:
           "hideTimeOverride": true,
           "id": 5,
           "options": {
-            "colWidth": 0.9,
+            "alignValue": "center",
             "legend": {
               "displayMode": "list",
               "placement": "bottom",
-              "showLegend": true
+              "showLegend": false
             },
+            "mergeValues": true,
             "rowHeight": 0.9,
-            "showValue": "never",
+            "showValue": "auto",
             "tooltip": {
               "hideZeros": false,
               "mode": "single",
@@ -493,15 +255,15 @@ spec:
           "targets": [
             {
               "editorMode": "code",
-              "format": "time_series",
+              "format": "table",
               "rawQuery": true,
-              "rawSql": "WITH bucketed AS (SELECT time_bucket_gapfill('1 hour', time, date_trunc('hour', now()) - INTERVAL '12 hours', date_trunc('hour', now())) AS b, last(error_state, time) FILTER (WHERE error_state IS NOT NULL) AS es, last(contactor_error, time) FILTER (WHERE contactor_error IS NOT NULL) AS ce, last(dc_fault_current_state, time) FILTER (WHERE dc_fault_current_state IS NOT NULL) AS dc FROM warp_evse WHERE sub_topic = 'evse.state' AND time > now() - INTERVAL '13 hours' AND time >= date_trunc('hour', now()) - INTERVAL '12 hours' AND time < date_trunc('hour', now()) GROUP BY 1), grouped AS (SELECT b, es, ce, dc, count(es) OVER (ORDER BY b) AS es_grp, count(ce) OVER (ORDER BY b) AS ce_grp, count(dc) OVER (ORDER BY b) AS dc_grp FROM bucketed) SELECT b AS time, coalesce(first_value(es) OVER (PARTITION BY es_grp ORDER BY b), (SELECT error_state FROM warp_evse WHERE sub_topic = 'evse.state' AND error_state IS NOT NULL AND time >= now() - INTERVAL '30 days' AND time < date_trunc('hour', now()) - INTERVAL '12 hours' ORDER BY time DESC LIMIT 1)) AS error_state, coalesce(first_value(ce) OVER (PARTITION BY ce_grp ORDER BY b), (SELECT contactor_error FROM warp_evse WHERE sub_topic = 'evse.state' AND contactor_error IS NOT NULL AND time >= now() - INTERVAL '30 days' AND time < date_trunc('hour', now()) - INTERVAL '12 hours' ORDER BY time DESC LIMIT 1)) AS contactor_error, coalesce(first_value(dc) OVER (PARTITION BY dc_grp ORDER BY b), (SELECT dc_fault_current_state FROM warp_evse WHERE sub_topic = 'evse.state' AND dc_fault_current_state IS NOT NULL AND time >= now() - INTERVAL '30 days' AND time < date_trunc('hour', now()) - INTERVAL '12 hours' ORDER BY time DESC LIMIT 1)) AS dc_fault_current_state FROM grouped ORDER BY b;",
+              "rawSql": "WITH bucketed AS (SELECT time_bucket_gapfill('1 hour', time, date_trunc('hour', now()) - INTERVAL '12 hours', date_trunc('hour', now())) AS b, last(text, time) FILTER (WHERE ga = '15/6/1') AS es, last(text, time) FILTER (WHERE ga = '15/6/9') AS ce, last(text, time) FILTER (WHERE ga = '15/6/7') AS dc FROM knx_text WHERE ga IN ('15/6/1', '15/6/9', '15/6/7') AND time > now() - INTERVAL '13 hours' AND time >= date_trunc('hour', now()) - INTERVAL '12 hours' AND time < date_trunc('hour', now()) GROUP BY 1), grouped AS (SELECT b, es, ce, dc, count(es) OVER (ORDER BY b) AS es_grp, count(ce) OVER (ORDER BY b) AS ce_grp, count(dc) OVER (ORDER BY b) AS dc_grp FROM bucketed) SELECT b AS time, coalesce(first_value(es) OVER (PARTITION BY es_grp ORDER BY b), (SELECT last_text FROM knx_text_1h WHERE ga = '15/6/1' AND bucket < date_trunc('hour', now()) - INTERVAL '12 hours' ORDER BY bucket DESC LIMIT 1)) AS \"Fehlerzustand\", coalesce(first_value(ce) OVER (PARTITION BY ce_grp ORDER BY b), (SELECT last_text FROM knx_text_1h WHERE ga = '15/6/9' AND bucket < date_trunc('hour', now()) - INTERVAL '12 hours' ORDER BY bucket DESC LIMIT 1)) AS \"Schützfehler\", coalesce(first_value(dc) OVER (PARTITION BY dc_grp ORDER BY b), (SELECT last_text FROM knx_text_1h WHERE ga = '15/6/7' AND bucket < date_trunc('hour', now()) - INTERVAL '12 hours' ORDER BY bucket DESC LIMIT 1)) AS \"DC-Fehler\" FROM grouped ORDER BY b;",
               "refId": "A"
             }
           ],
           "timeFrom": "now-12h",
           "title": "Fehlerstatus über Zeit",
-          "type": "status-history"
+          "type": "state-timeline"
         },
         {
           "datasource": {
@@ -511,57 +273,19 @@ spec:
           "fieldConfig": {
             "defaults": {
               "color": {
-                "fixedColor": "text",
-                "mode": "fixed"
+                "mode": "thresholds"
               },
-              "mappings": [
-                {
-                  "options": {
-                    "0": {
-                      "color": "green",
-                      "index": 0,
-                      "text": "OK"
-                    },
-                    "1": {
-                      "color": "red",
-                      "index": 1,
-                      "text": "6 mA Fehlerstrom"
-                    },
-                    "2": {
-                      "color": "red",
-                      "index": 2,
-                      "text": "Systemfehler"
-                    },
-                    "3": {
-                      "color": "red",
-                      "index": 3,
-                      "text": "Unbekannter Fehler"
-                    },
-                    "4": {
-                      "color": "red",
-                      "index": 4,
-                      "text": "Kalibrierungsfehler"
-                    },
-                    "5": {
-                      "color": "red",
-                      "index": 5,
-                      "text": "AC-Fehler"
-                    },
-                    "6": {
-                      "color": "red",
-                      "index": 6,
-                      "text": "AC- & DC-Fehler"
-                    }
-                  },
-                  "type": "value"
-                }
-              ],
+              "mappings": [],
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
                   {
                     "color": "green",
                     "value": 0
+                  },
+                  {
+                    "color": "red",
+                    "value": 1
                   }
                 ]
               }
@@ -592,7 +316,7 @@ spec:
             "text": {
               "valueSize": 36
             },
-            "textMode": "auto",
+            "textMode": "name",
             "wideLayout": true
           },
           "pluginVersion": "12.2.0-16629863581",
@@ -601,7 +325,7 @@ spec:
               "editorMode": "code",
               "format": "time_series",
               "rawQuery": true,
-              "rawSql": "SELECT time, dc_fault_current_state AS \"DC-Fehler\" FROM warp_evse WHERE sub_topic = 'evse.state' AND dc_fault_current_state IS NOT NULL ORDER BY time DESC LIMIT 1;",
+              "rawSql": "SELECT t.time, c.value, t.text AS metric FROM ((SELECT time, text FROM knx_text WHERE ga = '15/6/7' AND knx_main = 15 AND knx_middle = 6 AND knx_sub = 7 AND time > now() - INTERVAL '2 days' ORDER BY time DESC LIMIT 1) UNION ALL (SELECT bucket, last_text FROM knx_text_1h WHERE ga = '15/6/7' ORDER BY bucket DESC LIMIT 1) ORDER BY time DESC LIMIT 1) t CROSS JOIN (SELECT coalesce((SELECT value FROM knx WHERE ga = '15/6/6' AND knx_main = 15 AND knx_middle = 6 AND knx_sub = 6 AND time > now() - INTERVAL '2 days' ORDER BY time DESC LIMIT 1), (SELECT last_value FROM knx_1h WHERE ga = '15/6/6' ORDER BY bucket DESC LIMIT 1)) AS value) c;",
               "refId": "A"
             }
           ],
@@ -616,91 +340,19 @@ spec:
           "fieldConfig": {
             "defaults": {
               "color": {
-                "fixedColor": "text",
-                "mode": "fixed"
+                "mode": "thresholds"
               },
-              "mappings": [
-                {
-                  "options": {
-                    "0": {
-                      "color": "green",
-                      "index": 0,
-                      "text": "OK"
-                    },
-                    "1": {
-                      "color": "red",
-                      "index": 1,
-                      "text": "L2+L3 nicht geschaltet"
-                    },
-                    "10": {
-                      "color": "red",
-                      "index": 8,
-                      "text": "2 Schütze geschaltet"
-                    },
-                    "11": {
-                      "color": "red",
-                      "index": 9,
-                      "text": "L1+N geschaltet"
-                    },
-                    "12": {
-                      "color": "red",
-                      "index": 10,
-                      "text": "L2+L3 geschaltet"
-                    },
-                    "2": {
-                      "color": "red",
-                      "index": 2,
-                      "text": "L1+N nicht geschaltet"
-                    },
-                    "3": {
-                      "color": "red",
-                      "index": 3,
-                      "text": "2 Schütze nicht geschaltet"
-                    },
-                    "8": {
-                      "color": "red",
-                      "index": 6,
-                      "text": "L1+N geschaltet"
-                    },
-                    "9": {
-                      "color": "red",
-                      "index": 7,
-                      "text": " L2+L3 geschaltet"
-                    }
-                  },
-                  "type": "value"
-                },
-                {
-                  "options": {
-                    "from": 4,
-                    "result": {
-                      "color": "red",
-                      "index": 4,
-                      "text": "L2+L3 geschaltet"
-                    },
-                    "to": 5
-                  },
-                  "type": "range"
-                },
-                {
-                  "options": {
-                    "from": 6,
-                    "result": {
-                      "color": "red",
-                      "index": 5,
-                      "text": "2 Schütze geschaltet"
-                    },
-                    "to": 7
-                  },
-                  "type": "range"
-                }
-              ],
+              "mappings": [],
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
                   {
                     "color": "green",
                     "value": 0
+                  },
+                  {
+                    "color": "red",
+                    "value": 1
                   }
                 ]
               }
@@ -731,7 +383,7 @@ spec:
             "text": {
               "valueSize": 36
             },
-            "textMode": "auto",
+            "textMode": "name",
             "wideLayout": true
           },
           "pluginVersion": "12.2.0-16629863581",
@@ -740,7 +392,7 @@ spec:
               "editorMode": "code",
               "format": "time_series",
               "rawQuery": true,
-              "rawSql": "SELECT time, contactor_error AS \"Schützfehler\" FROM warp_evse WHERE sub_topic = 'evse.state' AND contactor_error IS NOT NULL ORDER BY time DESC LIMIT 1;",
+              "rawSql": "SELECT t.time, c.value, t.text AS metric FROM ((SELECT time, text FROM knx_text WHERE ga = '15/6/9' AND knx_main = 15 AND knx_middle = 6 AND knx_sub = 9 AND time > now() - INTERVAL '2 days' ORDER BY time DESC LIMIT 1) UNION ALL (SELECT bucket, last_text FROM knx_text_1h WHERE ga = '15/6/9' ORDER BY bucket DESC LIMIT 1) ORDER BY time DESC LIMIT 1) t CROSS JOIN (SELECT coalesce((SELECT value FROM knx WHERE ga = '15/6/8' AND knx_main = 15 AND knx_middle = 6 AND knx_sub = 8 AND time > now() - INTERVAL '2 days' ORDER BY time DESC LIMIT 1), (SELECT last_value FROM knx_1h WHERE ga = '15/6/8' ORDER BY bucket DESC LIMIT 1)) AS value) c;",
               "refId": "A"
             }
           ],

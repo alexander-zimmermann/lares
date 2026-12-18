@@ -56,6 +56,30 @@ FROM knx
 WHERE knx_name LIKE '%Stromwert'
 GROUP BY bucket, ga, knx_name WITH NO DATA;
 
+-- DPT-16 character strings (status texts) from the same telegrams, which
+-- `value` cannot hold; knx and knx_1h stay numeric. knx_text_1h keeps the
+-- last text of each hour past the raw retention, as knx_1h does for values.
+CREATE TABLE knx_text (
+    time        TIMESTAMPTZ      NOT NULL,
+    ga          TEXT             NOT NULL,
+    knx_main    SMALLINT         NOT NULL,
+    knx_middle  SMALLINT         NOT NULL,
+    knx_sub     SMALLINT         NOT NULL,
+    knx_name    TEXT             NOT NULL,
+    dpt         TEXT             NOT NULL,
+    text        TEXT             NOT NULL,
+    PRIMARY KEY (time, ga)
+);
+SELECT create_hypertable('knx_text', 'time', chunk_time_interval => INTERVAL '1 day');
+CREATE INDEX ON knx_text (knx_name, time DESC);
+CREATE INDEX ON knx_text (knx_main, knx_middle, knx_sub, time DESC);
+
+CREATE MATERIALIZED VIEW knx_text_1h
+WITH (timescaledb.continuous, timescaledb.materialized_only = true) AS
+SELECT time_bucket('1 hour', time) AS bucket, ga, knx_name,
+       last(text, time) AS last_text
+FROM knx_text GROUP BY bucket, ga, knx_name WITH NO DATA;
+
 -- =========================================================
 -- SolarEdge Inverter (solaredge-{1,2}.modbus.inverter)
 -- Hot-path columns from energy-inverter dashboard.
@@ -649,6 +673,9 @@ SELECT add_continuous_aggregate_policy('knx_1h',
 SELECT add_continuous_aggregate_policy('knx_appliance_1h',
     start_offset => INTERVAL '2 days', end_offset => INTERVAL '1 hour',
     schedule_interval => INTERVAL '1 hour');
+SELECT add_continuous_aggregate_policy('knx_text_1h',
+    start_offset => INTERVAL '2 days', end_offset => INTERVAL '1 hour',
+    schedule_interval => INTERVAL '1 hour');
 SELECT add_continuous_aggregate_policy('solaredge_inverter_1h',
     start_offset => INTERVAL '2 days', end_offset => INTERVAL '1 hour',
     schedule_interval => INTERVAL '1 hour');
@@ -692,6 +719,9 @@ SELECT add_compression_policy('knx_1h', INTERVAL '7 days');
 -- for cheap point lookups and late-arriving rows.
 -- =========================================================
 ALTER TABLE knx SET (timescaledb.compress,
+    timescaledb.compress_segmentby = 'ga',
+    timescaledb.compress_orderby = 'time DESC');
+ALTER TABLE knx_text SET (timescaledb.compress,
     timescaledb.compress_segmentby = 'ga',
     timescaledb.compress_orderby = 'time DESC');
 ALTER TABLE solaredge_inverter SET (timescaledb.compress,
@@ -750,6 +780,7 @@ ALTER TABLE unifi_events SET (timescaledb.compress,
     timescaledb.compress_orderby = 'time DESC');
 
 SELECT add_compression_policy('knx',                 INTERVAL '2 days');
+SELECT add_compression_policy('knx_text',            INTERVAL '2 days');
 SELECT add_compression_policy('solaredge_inverter',  INTERVAL '2 days');
 SELECT add_compression_policy('solaredge_powerflow', INTERVAL '2 days');
 SELECT add_compression_policy('solaredge_battery',   INTERVAL '2 days');
@@ -775,6 +806,7 @@ SELECT add_compression_policy('unifi_events',        INTERVAL '7 days');
 -- because of materialized_only = true (set inline above).
 -- =========================================================
 SELECT add_retention_policy('knx',                 INTERVAL '365 days');
+SELECT add_retention_policy('knx_text',            INTERVAL '365 days');
 SELECT add_retention_policy('solaredge_inverter',  INTERVAL '365 days');
 SELECT add_retention_policy('solaredge_powerflow', INTERVAL '365 days');
 SELECT add_retention_policy('solaredge_battery',   INTERVAL '365 days');

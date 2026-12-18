@@ -47,3 +47,21 @@ tests:
         metadata:
           nats_subject: knx.0.0.227
     output_batches: []
+
+  - name: a status text becomes a text row
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"ga":"15/6/3","name":"Versorgungstechnik.Wallbox.Ladecontroller-Statustext","dpt":"16.001","value":"Warte Freigabe","source":"1.1.5","ts":"2026-12-17T08:12:44.123456Z"}'
+        metadata:
+          nats_subject: knx.15.6.3
+    output_batches:
+      - - json_contains:
+            time: "2026-12-17T08:12:44.123456Z"
+            ga: 15/6/3
+            knx_main: 15
+            knx_middle: 6
+            knx_sub: 3
+            knx_name: Versorgungstechnik.Wallbox.Ladecontroller-Statustext
+            dpt: "16.001"
+            text: Warte Freigabe
+          bloblang: '!this.exists("value") && this.raw.source == "1.1.5"'

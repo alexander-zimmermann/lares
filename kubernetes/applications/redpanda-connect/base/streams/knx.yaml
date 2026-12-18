@@ -1,9 +1,9 @@
 # KNX bus telegrams -> TimescaleDB + parquet cold archive.
 #
-#   knx.*.*.* -> knx
+#   knx.*.*.* -> knx       (DPT-1 booleans and numeric payloads)
+#             -> knx_text  (DPT-16 character strings)
 #
-# Only DPT-1 booleans and numeric payloads are ingested; datetime and other
-# non-numeric DPTs are dropped, raw included.
+# Datetime and other non-numeric DPTs are dropped, raw included.
 input:
   nats_jetstream:
     urls: ["nats://nats.nats.svc:4222"]
@@ -28,53 +28,81 @@ pipeline:
         let dpt_major = $evt.dpt.split(".").index(0)
         let value_type = $evt.value.type()
 
-        # DPT-1.x is bool; other DPTs publish numbers. DPT-19 (datetime) and
-        # other non-numeric payloads are skipped — raw is lost too, accept that.
-        root = if $dpt_major != "1" && $value_type != "number" {
-          deleted()
+        let row = {
+          "time":       $evt.ts,
+          "ga":         $evt.ga,
+          "knx_main":   $parts.index(0).number(),
+          "knx_middle": $parts.index(1).number(),
+          "knx_sub":    $parts.index(2).number(),
+          "knx_name":   $evt.name,
+          "dpt":        $evt.dpt,
+          "raw":        $evt,
+        }
+
+        # DPT-1.x is bool, DPT-16.x a character string; other DPTs publish
+        # numbers. DPT-19 (datetime) and other non-numeric payloads are
+        # skipped — raw is lost too, accept that.
+        root = if $dpt_major == "16" && $value_type == "string" {
+          $row.merge({"text": $evt.value})
+        } else if $dpt_major == "1" {
+          $row.merge({"value": if $evt.value == true { 1.0 } else { 0.0 }})
+        } else if $value_type == "number" {
+          $row.merge({"value": $evt.value})
         } else {
-          {
-            "time":       $evt.ts,
-            "ga":         $evt.ga,
-            "knx_main":   $parts.index(0).number(),
-            "knx_middle": $parts.index(1).number(),
-            "knx_sub":    $parts.index(2).number(),
-            "knx_name":   $evt.name,
-            "dpt":        $evt.dpt,
-            "value":      if $dpt_major == "1" {
-                            if $evt.value == true { 1.0 } else { 0.0 }
-                          } else {
-                            $evt.value
-                          },
-            "raw":        $evt,
-          }
+          deleted()
         }
 
 output:
   broker:
     pattern: fan_out
     outputs:
-      - sql_raw:
-          driver: pgx
-          max_in_flight: 16
-          dsn: postgres://${PGUSER}:${PGPASSWORD}@timescaledb-db-pooler.timescaledb.svc.cluster.local:5432/homelab?sslmode=disable
-          init_statement: |
-            SET timezone = 'UTC';
-          query: |
-            INSERT INTO knx (time, ga, knx_main, knx_middle, knx_sub, knx_name, dpt, value)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-            ON CONFLICT (time, ga) DO NOTHING
-          args_mapping: |
-            root = [
-              this.time,
-              this.ga,
-              this.knx_main,
-              this.knx_middle,
-              this.knx_sub,
-              this.knx_name,
-              this.dpt,
-              this.value,
-            ]
+      - switch:
+          cases:
+            - check: this.exists("text")
+              output:
+                sql_raw:
+                  driver: pgx
+                  max_in_flight: 16
+                  dsn: postgres://${PGUSER}:${PGPASSWORD}@timescaledb-db-pooler.timescaledb.svc.cluster.local:5432/homelab?sslmode=disable
+                  init_statement: |
+                    SET timezone = 'UTC';
+                  query: |
+                    INSERT INTO knx_text (time, ga, knx_main, knx_middle, knx_sub, knx_name, dpt, text)
+                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                    ON CONFLICT (time, ga) DO NOTHING
+                  args_mapping: |
+                    root = [
+                      this.time,
+                      this.ga,
+                      this.knx_main,
+                      this.knx_middle,
+                      this.knx_sub,
+                      this.knx_name,
+                      this.dpt,
+                      this.text,
+                    ]
+            - output:
+                sql_raw:
+                  driver: pgx
+                  max_in_flight: 16
+                  dsn: postgres://${PGUSER}:${PGPASSWORD}@timescaledb-db-pooler.timescaledb.svc.cluster.local:5432/homelab?sslmode=disable
+                  init_statement: |
+                    SET timezone = 'UTC';
+                  query: |
+                    INSERT INTO knx (time, ga, knx_main, knx_middle, knx_sub, knx_name, dpt, value)
+                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                    ON CONFLICT (time, ga) DO NOTHING
+                  args_mapping: |
+                    root = [
+                      this.time,
+                      this.ga,
+                      this.knx_main,
+                      this.knx_middle,
+                      this.knx_sub,
+                      this.knx_name,
+                      this.dpt,
+                      this.value,
+                    ]
       - aws_s3:
           bucket: nats-archive
           object_canned_acl: private

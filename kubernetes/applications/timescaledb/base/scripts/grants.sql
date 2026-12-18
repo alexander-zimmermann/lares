@@ -23,7 +23,7 @@ BEGIN
         REVOKE ALL ON ALL TABLES IN SCHEMA public FROM connect;
 
         FOREACH ingest_table IN ARRAY ARRAY[
-            'knx', 'ems_esp',
+            'knx', 'knx_text', 'ems_esp',
             'solaredge_inverter', 'solaredge_powerflow', 'solaredge_battery',
             'solaredge_forecast', 'solaredge_module',
             'warp_system', 'warp_evse', 'warp_charge_manager',
