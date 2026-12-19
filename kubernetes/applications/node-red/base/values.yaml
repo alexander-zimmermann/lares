@@ -2,10 +2,9 @@ applicationName: node-red
 
 deployment:
   enabled: true
-  # Caged by agent-cage, reaches the KNX IP interface in the IoT LAN with an egress IP (both in components/cilium)
+  # Caged by agent-cage (components/cilium)
   podLabels:
     lares.agent-cage: "true"
-    lares.egress-iot: "true"
 
   replicas: 1
   # Node-RED uses local state on a PVC; avoid concurrent writers.
@@ -47,6 +46,9 @@ deployment:
     # Keep logs/timestamps consistent with local timezone.
     TZ:
       value: "Europe/Berlin"
+    # The cage has no rule for telemetry.nodered.org; Renovate brings the updates.
+    NODE_RED_DISABLE_TELEMETRY:
+      value: "true"
     # Credential encryption key for flows_cred.json (sourced from SealedSecret).
     NODE_RED_CREDENTIAL_SECRET:
       valueFrom:
