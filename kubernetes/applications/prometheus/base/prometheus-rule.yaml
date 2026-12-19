@@ -761,7 +761,9 @@ spec:
     - name: miele-alerts
       rules:
         - alert: MieleCloudDisconnected
-          expr: miele_connected == 0
+          # A lapsed consent also drops the stream; MieleConsentRequired says
+          # that more precisely, so this one stays quiet meanwhile.
+          expr: miele_connected == 0 unless on() miele_consent_required == 1
           for: 30m
           labels:
             severity: warning
@@ -772,15 +774,26 @@ spec:
         # No alert on miele_token_expiry_timestamp_seconds: the token is
         # refreshed lazily, on the next call that needs it, so it sits expired
         # for hours while a long-lived stream runs perfectly. A broken refresh
-        # shows up as token_* below, or as PodCrashLooping when consent lapsed.
+        # shows up as one of the two rules below.
+        - alert: MieleConsentRequired
+          # The bridge stays up and sends a rejected token only once, so the
+          # token_rejected counter moves once per lapse; the gauge holds.
+          expr: max(miele_consent_required) == 1
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Miele consent lapsed"
+            description: "Miele has rejected every known refresh token. Run miele-cloud-auth (miele-nats-bridge README), re-seal the refresh token into the miele-nats-bridge secret and merge. The running pod picks it up within minutes; no restart, nothing to delete on the token-state PVC."
+
         - alert: MieleTokenRefreshFailing
-          expr: sum(rate(miele_api_errors_total{reason=~"token_.*"}[30m])) > 0
+          expr: sum(rate(miele_api_errors_total{reason=~"token_http|token_transport"}[30m])) > 0
           for: 15m
           labels:
             severity: warning
           annotations:
             summary: "Miele token refresh failing"
-            description: "Token refresh has been erroring for 15m. reason=token_rejected means consent lapsed and only a new round via miele-cloud-auth plus a re-sealed secret repairs it; token_http and token_transport are usually transient."
+            description: "Token refresh has been erroring for 15m with HTTP or transport errors, usually transient. A rejected token is MieleConsentRequired instead."
 
         - alert: MieleApiErrors
           expr: sum by (reason) (rate(miele_api_errors_total{reason!~"token_.*"}[30m])) > 0
