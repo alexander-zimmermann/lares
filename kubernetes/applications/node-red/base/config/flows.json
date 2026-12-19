@@ -1,0 +1,733 @@
+[
+    {
+        "id": "d2dd781c4a3cf0ef",
+        "type": "tab",
+        "label": "Ausschlafen Feiertage",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "26ab23449e010dd3",
+        "type": "tab",
+        "label": "Geofence",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "e98c8735e1b351d8",
+        "type": "nats-suite-server",
+        "server": "nats://nats.nats.svc:4222",
+        "authMethod": "nkey",
+        "enableTLS": false,
+        "tlsRejectUnauthorized": true,
+        "tlsCaFile": "",
+        "tlsCertFile": "",
+        "tlsKeyFile": "",
+        "reconnectTimeWait": 1000,
+        "timeout": 10000,
+        "pingInterval": 30000,
+        "maxPingOut": 3,
+        "enableTracing": false,
+        "traceDestination": "",
+        "debug": false
+    },
+    {
+        "id": "4040b2887239bb2e",
+        "type": "switch",
+        "z": "d2dd781c4a3cf0ef",
+        "name": "Ist Wochentag",
+        "property": "date",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "regex",
+                "v": "^(Montag|Dienstag|Mittwoch|Donnerstag|Freitag)$",
+                "vt": "str",
+                "case": true
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 1,
+        "x": 880,
+        "y": 240,
+        "wires": [
+            [
+                "cb39878d46ff0850"
+            ]
+        ]
+    },
+    {
+        "id": "e89eb779384a6750",
+        "type": "switch",
+        "z": "d2dd781c4a3cf0ef",
+        "name": "Heute Feiertag?",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "true"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 1,
+        "x": 660,
+        "y": 240,
+        "wires": [
+            [
+                "4040b2887239bb2e"
+            ]
+        ]
+    },
+    {
+        "id": "3aa284d62a6b2876",
+        "type": "feiertageDE",
+        "z": "d2dd781c4a3cf0ef",
+        "name": "Feiertage",
+        "local": "DE",
+        "neujahr": true,
+        "neujahrName": "Neujahr",
+        "heiligeDreiKoenige": false,
+        "heiligeDreiKoenigeName": "Heilige drei Könige",
+        "weiberfastnacht": false,
+        "weiberfastnachtName": "Weiberfastnacht",
+        "valentinstag": false,
+        "valentinstagName": "Valentinstag",
+        "rosenmontag": false,
+        "rosenmontagName": "Rosenmontag",
+        "fastnachtsdienstag": false,
+        "fastnachtsdienstagName": "Fastnachtdienstag",
+        "aschermittwoch": false,
+        "aschermittwochName": "Aschermittwoch",
+        "gruendonnerstag": false,
+        "gruendonnerstagName": "Gründonnerstag",
+        "karfreitag": true,
+        "karfreitagName": "Karfreitag",
+        "easterSunday": true,
+        "easterSundayName": "Ostersonntag",
+        "easterMonday": true,
+        "easterMondayName": "Ostermontag",
+        "firstMay": true,
+        "firstMayName": "1. Mai",
+        "christiHimmelfahrt": true,
+        "christiHimmelfahrtName": "Christi Himmelfahrt",
+        "pfingstsonntag": true,
+        "pfingstsonntagName": "Pfingstsonntag",
+        "pfingstmontag": true,
+        "pfingstmontagName": "Pfingstmontag",
+        "fronleichnam": false,
+        "fronleichnamName": "Fronleichnam",
+        "mariaHimmelfahrt": true,
+        "mariaHimmelfahrtName": "Maria Himmelfahrt",
+        "tagDerDeutschenEinheit": true,
+        "tagDerDeutschenEinheitName": "Tag der Deutschen Einheit",
+        "halloween": false,
+        "halloweenName": "Halloween",
+        "allerheiligen": true,
+        "allerheiligenName": "Allerheiligen",
+        "stMartin": true,
+        "stMartinName": "St. Martin",
+        "bussUndBettag": false,
+        "bussUndBettagName": "Buß und Bettag",
+        "nikolaus": false,
+        "nikolausName": "Nikolaus",
+        "advent1": false,
+        "advent1Name": "1. Advent",
+        "advent2": false,
+        "advent2Name": "2. Advent",
+        "advent3": false,
+        "advent3Name": "3. Advent",
+        "advent4": false,
+        "advent4Name": "4. Advent",
+        "heiligabend": true,
+        "heiligabendName": "Heiligabend",
+        "weihnachten1": true,
+        "weihnachten1Name": "1. Weihnachtsfeiertag",
+        "weihnachten2": true,
+        "weihnachten2Name": "2. Weihnachtsfeiertag",
+        "silvester": true,
+        "silvesterName": "Silvester",
+        "ownHoliday1": true,
+        "ownHoliday1Day": "21",
+        "ownHoliday1Month": "7",
+        "ownHoliday1Name": "Nationalfeiertag",
+        "ownHoliday2": false,
+        "ownHoliday2Day": 2,
+        "ownHoliday2Month": 2,
+        "ownHoliday2Name": "own Date 2",
+        "ownHoliday3": false,
+        "ownHoliday3Day": 3,
+        "ownHoliday3Month": 3,
+        "ownHoliday3Name": "own Date 3",
+        "ownHoliday4": false,
+        "ownHoliday4Day": 4,
+        "ownHoliday4Month": 4,
+        "ownHoliday4Name": "own Date 4",
+        "ownHoliday5": false,
+        "ownHoliday5Day": 5,
+        "ownHoliday5Month": 5,
+        "ownHoliday5Name": "own Date 5",
+        "ownHoliday6": false,
+        "ownHoliday6Day": 6,
+        "ownHoliday6Month": 6,
+        "ownHoliday6Name": "own Date 6",
+        "ownHoliday7": false,
+        "ownHoliday7Day": 7,
+        "ownHoliday7Month": 7,
+        "ownHoliday7Name": "own Date 7",
+        "ownHoliday8": false,
+        "ownHoliday8Day": 8,
+        "ownHoliday8Month": 8,
+        "ownHoliday8Name": "own Date 8",
+        "ownHoliday9": false,
+        "ownHoliday9Day": 9,
+        "ownHoliday9Month": 9,
+        "ownHoliday9Name": "own Date 9",
+        "ownHoliday10": false,
+        "ownHoliday10Day": 10,
+        "ownHoliday10Month": 10,
+        "ownHoliday10Name": "own Date 10",
+        "array": false,
+        "dailyOutput": true,
+        "x": 220,
+        "y": 240,
+        "wires": [
+            [
+                "1d27371b0df905a4"
+            ]
+        ]
+    },
+    {
+        "id": "1d27371b0df905a4",
+        "type": "moment",
+        "z": "d2dd781c4a3cf0ef",
+        "name": "",
+        "topic": "",
+        "input": "date",
+        "inputType": "msg",
+        "inTz": "Europe/Brussels",
+        "adjAmount": 0,
+        "adjType": "days",
+        "adjDir": "add",
+        "format": "dddd",
+        "locale": "de-DE",
+        "output": "date",
+        "outputType": "msg",
+        "outTz": "Europe/Brussels",
+        "x": 440,
+        "y": 240,
+        "wires": [
+            [
+                "e89eb779384a6750"
+            ]
+        ]
+    },
+    {
+        "id": "cb39878d46ff0850",
+        "type": "change",
+        "z": "d2dd781c4a3cf0ef",
+        "name": "True",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "true",
+                "tot": "bool"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 230,
+        "y": 440,
+        "wires": [
+            [
+                "1be5e23950dabf0f",
+                "3ed56baae3d489c2",
+                "fa60ea2ad57a4216",
+                "3c249c470750a0ef"
+            ]
+        ]
+    },
+    {
+        "id": "b0914eb1cecb4d25",
+        "type": "nats-suite-publish",
+        "z": "d2dd781c4a3cf0ef",
+        "name": "knx.command",
+        "server": "e98c8735e1b351d8",
+        "debug": false,
+        "mode": "request",
+        "dataformat": "json",
+        "datapointid": "",
+        "enableTopicOverride": true,
+        "requestTimeout": 5000,
+        "requestFallbackToPublish": false,
+        "enableAutoReply": false,
+        "enableHeaders": false,
+        "headers": "",
+        "requestManyStrategy": "timer",
+        "requestManyMaxWait": 2000,
+        "requestManyMaxMessages": 0,
+        "requestManyStall": 200,
+        "x": 980,
+        "y": 440,
+        "wires": [
+            [
+                "08d4bda599616999"
+            ]
+        ]
+    },
+    {
+        "id": "08d4bda599616999",
+        "type": "switch",
+        "z": "d2dd781c4a3cf0ef",
+        "name": "",
+        "property": "payload.outcome",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "neq",
+                "v": "accepted",
+                "vt": "str"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 1,
+        "x": 1170,
+        "y": 440,
+        "wires": [
+            [
+                "a24981f5610dc2ec"
+            ]
+        ]
+    },
+    {
+        "id": "a24981f5610dc2ec",
+        "type": "function",
+        "z": "d2dd781c4a3cf0ef",
+        "name": "Warnung",
+        "func": "// A rejected command carries outcome and reason; a failed request carries msg.error.\nconst why = msg.error\n    ? `${msg.error.code}: ${msg.error.message}`\n    : `${msg.payload.outcome}: ${msg.payload.reason}`;\nnode.warn(`${msg.topic} not accepted (${why})`);\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1340,
+        "y": 440,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "1be5e23950dabf0f",
+        "type": "change",
+        "z": "d2dd781c4a3cf0ef",
+        "name": "Beschattung.OG.Abstellraum.Raffstore.Sperren",
+        "rules": [
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "knx.command.5.3.20",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "{\"value\": payload, \"dpt\": \"1.003\"}",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 560,
+        "y": 440,
+        "wires": [
+            [
+                "b0914eb1cecb4d25"
+            ]
+        ]
+    },
+    {
+        "id": "3ed56baae3d489c2",
+        "type": "change",
+        "z": "d2dd781c4a3cf0ef",
+        "name": "Beschattung.OG.Schlafzimmer-Gregory.Vorhang.Sperren",
+        "rules": [
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "knx.command.5.3.80",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "{\"value\": payload, \"dpt\": \"1.003\"}",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 590,
+        "y": 500,
+        "wires": [
+            [
+                "b0914eb1cecb4d25"
+            ]
+        ]
+    },
+    {
+        "id": "fa60ea2ad57a4216",
+        "type": "change",
+        "z": "d2dd781c4a3cf0ef",
+        "name": "Beschattung.OG.Schlafzimmer-Luis.Vorhang.Sperren",
+        "rules": [
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "knx.command.5.3.120",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "{\"value\": payload, \"dpt\": \"1.003\"}",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 580,
+        "y": 560,
+        "wires": [
+            [
+                "b0914eb1cecb4d25"
+            ]
+        ]
+    },
+    {
+        "id": "3c249c470750a0ef",
+        "type": "change",
+        "z": "d2dd781c4a3cf0ef",
+        "name": "Beschattung.OG.Schlafzimmer-Eltern.Vorhang.Sperren",
+        "rules": [
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "knx.command.5.3.160",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "{\"value\": payload, \"dpt\": \"1.003\"}",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 580,
+        "y": 620,
+        "wires": [
+            [
+                "b0914eb1cecb4d25"
+            ]
+        ]
+    },
+    {
+        "id": "c20d36de4eb22be4",
+        "type": "e-mail in",
+        "z": "26ab23449e010dd3",
+        "name": "Apple iCloud",
+        "protocol": "IMAP",
+        "server": "imap.mail.me.com",
+        "useSSL": true,
+        "autotls": "never",
+        "port": "993",
+        "authtype": "BASIC",
+        "saslformat": true,
+        "token": "oauth2Response.access_token",
+        "box": "Unifi",
+        "disposition": "Read",
+        "criteria": "UNSEEN",
+        "repeat": "300",
+        "fetch": "auto",
+        "inputs": 0,
+        "x": 250,
+        "y": 300,
+        "wires": [
+            [
+                "2c9923e50bc343e9",
+                "4e7df8c74a44d832",
+                "f4c230ffa2c91490"
+            ]
+        ]
+    },
+    {
+        "id": "2c9923e50bc343e9",
+        "type": "debug",
+        "z": "26ab23449e010dd3",
+        "name": "output unifi email",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 310,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "4e7df8c74a44d832",
+        "type": "switch",
+        "z": "26ab23449e010dd3",
+        "name": "Alexander onside?",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "cont",
+                "v": "Alexander Zimmermann entered UDM-Pro's geofence",
+                "vt": "str"
+            },
+            {
+                "t": "cont",
+                "v": "Alexander Zimmermann has left UDM-Pro's geofence.",
+                "vt": "str"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 2,
+        "x": 590,
+        "y": 240,
+        "wires": [
+            [
+                "7ef044cae6670c2b"
+            ],
+            [
+                "ad54ca4d2d7359ef"
+            ]
+        ]
+    },
+    {
+        "id": "7ef044cae6670c2b",
+        "type": "change",
+        "z": "26ab23449e010dd3",
+        "name": "true",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "true",
+                "tot": "bool"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 810,
+        "y": 200,
+        "wires": [
+            [
+                "be49e1203bc67afa"
+            ]
+        ]
+    },
+    {
+        "id": "ad54ca4d2d7359ef",
+        "type": "change",
+        "z": "26ab23449e010dd3",
+        "name": "false",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "false",
+                "tot": "bool"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 810,
+        "y": 280,
+        "wires": [
+            [
+                "be49e1203bc67afa"
+            ]
+        ]
+    },
+    {
+        "id": "f4c230ffa2c91490",
+        "type": "switch",
+        "z": "26ab23449e010dd3",
+        "name": "Vanessa onside?",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "cont",
+                "v": "Vanessa Zimmermann entered UDM-Pro's geofence",
+                "vt": "str"
+            },
+            {
+                "t": "cont",
+                "v": "Vanessa Zimmermann has left UDM-Pro's geofence.",
+                "vt": "str"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 2,
+        "x": 590,
+        "y": 400,
+        "wires": [
+            [
+                "2ea5f9fe37ce12e3"
+            ],
+            [
+                "628871fa198eb8a7"
+            ]
+        ]
+    },
+    {
+        "id": "2ea5f9fe37ce12e3",
+        "type": "change",
+        "z": "26ab23449e010dd3",
+        "name": "true",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "true",
+                "tot": "bool"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 810,
+        "y": 360,
+        "wires": [
+            [
+                "e44ba01a190a4447"
+            ]
+        ]
+    },
+    {
+        "id": "628871fa198eb8a7",
+        "type": "change",
+        "z": "26ab23449e010dd3",
+        "name": "false",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "false",
+                "tot": "bool"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 810,
+        "y": 440,
+        "wires": [
+            [
+                "e44ba01a190a4447"
+            ]
+        ]
+    },
+    {
+        "id": "be49e1203bc67afa",
+        "type": "nats-suite-publish",
+        "z": "26ab23449e010dd3",
+        "name": "Person.Alexander.Präsenz",
+        "server": "e98c8735e1b351d8",
+        "debug": false,
+        "mode": "publish",
+        "dataformat": "json",
+        "datapointid": "presence.alexander",
+        "enableTopicOverride": false,
+        "requestTimeout": 5000,
+        "requestFallbackToPublish": true,
+        "enableAutoReply": false,
+        "enableHeaders": false,
+        "headers": "",
+        "requestManyStrategy": "timer",
+        "requestManyMaxWait": 2000,
+        "requestManyMaxMessages": 0,
+        "requestManyStall": 200,
+        "x": 1080,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "e44ba01a190a4447",
+        "type": "nats-suite-publish",
+        "z": "26ab23449e010dd3",
+        "name": "Person.Vanessa.Präsenz",
+        "server": "e98c8735e1b351d8",
+        "debug": false,
+        "mode": "publish",
+        "dataformat": "json",
+        "datapointid": "presence.vanessa",
+        "enableTopicOverride": false,
+        "requestTimeout": 5000,
+        "requestFallbackToPublish": true,
+        "enableAutoReply": false,
+        "enableHeaders": false,
+        "headers": "",
+        "requestManyStrategy": "timer",
+        "requestManyMaxWait": 2000,
+        "requestManyMaxMessages": 0,
+        "requestManyStall": 200,
+        "x": 1070,
+        "y": 400,
+        "wires": []
+    }
+]

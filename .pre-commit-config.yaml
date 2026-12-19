@@ -149,3 +149,10 @@ repos:
         pass_filenames: false
         # The pipelines with their tests, and the image they run in.
         files: ^kubernetes/applications/redpanda-connect/base/(streams/.*\.yaml|values\.yaml)$
+      - id: k8s-validate-node-red
+        name: k8s:validate-node-red
+        entry: task k8s:validate-node-red
+        language: system
+        pass_filenames: false
+        # The flows with their test, the palettes, and the image they run in.
+        files: ^kubernetes/applications/node-red/base/(config/(flows\.json|flows_test\.js|package\.json)|values\.yaml)$
