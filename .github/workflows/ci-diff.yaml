@@ -37,7 +37,7 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" --silent
           -f state=pending -f context="Renovate Approval" -f description="Waiting for the Renovate review"
 
-      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:
           predicate-quantifier: some-with-excludes
