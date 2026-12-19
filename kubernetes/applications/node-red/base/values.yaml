@@ -24,9 +24,7 @@ deployment:
     - --settings
     - /config/settings.js
 
-  # initContainer puts the flows and package.json from Git into /data and installs what package.json
-  # lists: the palettes, and passport-openidconnect for OIDC adminAuth (NODE_PATH below makes it
-  # available to require() in settings.js). Node-RED's own image, so packages build for its Node version.
+  # Copies flows.json and package.json from the node-red-flows ConfigMap into /data and installs what package.json pins.
   initContainers:
     install-flows:
       image: docker.io/nodered/node-red:5.0.12
@@ -34,7 +32,7 @@ deployment:
       command:
         - sh
         - -c
-        - cp /flows/flows.json /flows/package.json /data/ && npm install --prefix /data --omit=dev --cache /data/.npm --no-audit --no-fund --no-update-notifier
+        - cp /flows/flows.json /flows/package.json /data/ && npm install --prefix /data --omit=dev --no-audit --no-fund --no-update-notifier
       securityContext:
         runAsUser: 1000
         runAsGroup: 1000
