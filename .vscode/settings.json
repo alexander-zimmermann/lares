@@ -13,10 +13,12 @@
     "*.tf": "opentofu"
   },
 
-  // --- Explorer: show each Connect test folded under its pipeline ---
+  // --- Explorer: show each test folded under the file it tests (Connect, Vector, OPA, Node-RED) ---
   "explorer.fileNesting.enabled": true,
   "explorer.fileNesting.patterns": {
-    "*.yaml": "${capture}_benthos_test.yaml"
+    "*.yaml": "${capture}_benthos_test.yaml, ${capture}_test.yaml",
+    "*.rego": "${capture}_test.rego",
+    "*.json": "${capture}_test.js"
   },
 
   // --- Material Icon Theme - Color Saturation ---
