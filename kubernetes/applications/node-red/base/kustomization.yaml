@@ -21,6 +21,11 @@ configMapGenerator:
   - name: node-red-settings
     files:
       - config/settings.js
+  # Change a flow in the editor, export it, open a PR: an editor-only change is gone after the next restart.
+  - name: node-red-flows
+    files:
+      - config/flows.json
+      - config/package.json
 
 labels:
   - includeSelectors: false
