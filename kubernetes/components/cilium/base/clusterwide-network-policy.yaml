@@ -145,7 +145,7 @@ spec:
             - port: "2525"
               protocol: TCP
 
-    # NATS client and MQTT; node-red reaches it as mqtt.zimmermann.eu.com, the LB IP lands on the same pod
+    # NATS client
     - toEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: nats
@@ -154,8 +154,6 @@ spec:
       toPorts:
         - ports:
             - port: "4222"
-              protocol: TCP
-            - port: "1883"
               protocol: TCP
 
     - toEndpoints:
@@ -214,9 +212,7 @@ spec:
         - matchName: raw.githubusercontent.com # github-mcp-server: file contents
         - matchName: mcp.cloudflare.com # agentgateway: Cloudflare's hosted server behind the cloudflare route
         - matchName: PLACEHOLDER_AUTH_HOST
-        - matchName: registry.npmjs.org # node-red: OIDC dependency at start, palette installs
-        - matchName: api.mcs3.miele.com # node-red: Miele flows
-        - matchPattern: "*.hydrawise.com" # node-red: irrigation controller
+        - matchName: registry.npmjs.org # node-red: package.json at start (palettes, OIDC dependency)
       toPorts:
         - ports:
             - port: "443"
@@ -245,15 +241,6 @@ spec:
         - ports:
             - port: "993"
               protocol: TCP
-
-    # node-red: KNX IP interface, UDP tunnelling. By name, so the VLAN-6 move needs no policy
-    # change; a flow that holds the address as an IP never matches this rule and shows up as AUDIT
-    - toFQDNs:
-        - matchName: knx-ip.zimmermann.eu.com
-      toPorts:
-        - ports:
-            - port: "3671"
-              protocol: UDP
 
 ---
 apiVersion: cilium.io/v2
