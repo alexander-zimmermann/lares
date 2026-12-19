@@ -20,7 +20,8 @@ deployment:
       value: /etc/miele-nats-bridge/credentials/client-id
     MIELE_CLIENT_SECRET_FILE:
       value: /etc/miele-nats-bridge/credentials/client-secret
-    # Seed only: read when the persisted copy below does not exist yet.
+    # Seed: read when the persisted copy below is missing or rejected, so a
+    # re-sealed token after a new consent round reaches the running pod.
     MIELE_REFRESH_TOKEN_FILE:
       value: /etc/miele-nats-bridge/credentials/refresh-token
     # Rotated on every token exchange, so it must outlive the pod.
