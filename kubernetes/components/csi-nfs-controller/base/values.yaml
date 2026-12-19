@@ -1,3 +1,7 @@
+feature:
+  # The share maps every user to one owner, so kubelet must not walk it to apply fsGroup.
+  fsGroupPolicy: None
+
 externalSnapshotter:
   # Enable volume snapshot controller
   enabled: true

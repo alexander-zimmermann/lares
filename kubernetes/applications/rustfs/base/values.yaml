@@ -30,11 +30,6 @@ config:
         enabled: true
         endpoint: "http://alloy-alloy-receiver.alloy.svc.cluster.local:4318/v1/metrics"
 
-# Skip recursive chown on PVC when root perms already match (avoids ~3 min
-# fsGroup walk over 100k+ files on NFS-backed PVC at every pod start)
-podSecurityContext:
-  fsGroupChangePolicy: OnRootMismatch
-
 # Ingress is managed outside of the chart (Traefik IngressRoute manifests)
 ingress:
   enabled: false
