@@ -1,0 +1,19 @@
+# Node-RED → KNX.
+#
+# The presence flow publishes a bare true/false per person. Every publish goes
+# on the bus; after a restart the read responder is empty until the next one.
+# The catalog marks these addresses not writable, so a command would be
+# refused. The holiday flow's shading locks go as commands instead: other
+# writers set those addresses too.
+
+mappings:
+  - subject: "presence.alexander"
+    ga: "18/1/0"
+    dpt: "1.011"
+    payload_path: "$"
+    description: "Person.Alexander.Präsenz"
+  - subject: "presence.vanessa"
+    ga: "18/2/0"
+    dpt: "1.011"
+    payload_path: "$"
+    description: "Person.Vanessa.Präsenz"
