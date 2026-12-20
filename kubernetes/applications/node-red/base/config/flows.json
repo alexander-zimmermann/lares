@@ -473,6 +473,7 @@
         "autotls": "never",
         "port": "993",
         "authtype": "BASIC",
+        "verifyCerts": true,
         "saslformat": true,
         "token": "oauth2Response.access_token",
         "box": "Unifi",
