@@ -1,6 +1,6 @@
 version: "3"
 
-# What changed decides the task: lares config, Studio, Node-Red or compasX
+# What changed decides the task: lares config, Studio or compasX
 # export → create-ets-devices (the ETS steps of a publish: wiki ets-kaenx-creator);
 # ETS → export the project. Then always: create-ga-catalog →
 # validate-ets-devices → commit the catalog and versions.yaml; the commit's
@@ -10,13 +10,13 @@ vars:
   CONSUMERS_DIR: "{{.ROOT_DIR}}/kubernetes/applications/nats/base/consumers"
   # Scratch for the footprints; .task/ is git-ignored.
   FOOTPRINTS_DIR: "{{.ROOT_DIR}}/.task/footprints"
-  # One device list (footprint, product name) for both knxproj tools; the
-  # footprint carries each address's direction. Order fixed: it numbers the applications.
+  # One device list (footprint, product name, application number) for both knxproj
+  # tools; the footprint carries each address's direction. ETS knows a device by its
+  # number, so it stays for good; 102 is retired with Node-Red, whose versions ETS keeps.
   DEVICE_ARGS: >-
-    --device "@{{.FOOTPRINTS_DIR}}/bridge=KNX-NATS-Bridge"
-    --device "@{{.FOOTPRINTS_DIR}}/basalte=Basalte Core S4"
-    --device "@{{.FOOTPRINTS_DIR}}/nodered=Node-Red"
-    --device "@{{.FOOTPRINTS_DIR}}/telenot=Telenot Interface KNX 400 IP"
+    --device "@{{.FOOTPRINTS_DIR}}/bridge=KNX-NATS-Bridge#100"
+    --device "@{{.FOOTPRINTS_DIR}}/basalte=Basalte Core S4#101"
+    --device "@{{.FOOTPRINTS_DIR}}/telenot=Telenot Interface KNX 400 IP#103"
 
 tasks:
   create-ga-catalog:
@@ -45,7 +45,6 @@ tasks:
         --input "{{.KNXPROJ}}"
         --output "{{.KNX_CATALOG_PATH}}"
         --ignore-write-from "Basalte Core S4"
-        --ignore-write-from "Node-Red"
       # An older extractor leaves ETS' Building numbering in room; assert the behaviour, not a version.
       - >
         ! grep -qE '^  room: [0-9]+ - ' "{{.KNX_CATALOG_PATH}}" ||
@@ -54,12 +53,10 @@ tasks:
 
   extract-footprints:
     internal: true
-    desc: "write the four footprints (address and direction per line) into FOOTPRINTS_DIR"
+    desc: "write the three footprints (address and direction per line) into FOOTPRINTS_DIR"
     preconditions:
       - sh: test -f "{{.BASALTE_EXPORT_PATH}}"
         msg: "Basalte Studio export not found at '{{.BASALTE_EXPORT_PATH}}' — set BASALTE_EXPORT_PATH in .env (see .env.example)"
-      - sh: test -f "{{.NODE_RED_FLOWS_PATH}}"
-        msg: "Node-Red flow export not found at '{{.NODE_RED_FLOWS_PATH}}' — set NODE_RED_FLOWS_PATH in .env (see .env.example)"
       - sh: test -f "{{.TELENOT_EXPORT_PATH}}"
         msg: "Telenot compasX export not found at '{{.TELENOT_EXPORT_PATH}}' — set TELENOT_EXPORT_PATH in .env (see .env.example)"
     cmds:
@@ -72,16 +69,13 @@ tasks:
         basalte "{{.BASALTE_EXPORT_PATH}}" > "{{.FOOTPRINTS_DIR}}/basalte"
       - >
         uv run --no-project --with pyyaml python -m scripts.knx.extract_footprints
-        nodered "{{.NODE_RED_FLOWS_PATH}}" > "{{.FOOTPRINTS_DIR}}/nodered"
-      - >
-        uv run --no-project --with pyyaml python -m scripts.knx.extract_footprints
         telenot "{{.TELENOT_EXPORT_PATH}}" > "{{.FOOTPRINTS_DIR}}/telenot"
 
   create-ets-devices:
     desc: "write the Kaenx-Creator projects for the generated devices [output-dir]"
     summary: |
       Build one Kaenx-Creator project per generated device — bridge, Basalte,
-      Node-Red, Telenot — with collector objects (ADR-0001, ADR-0003) and a wiring
+      Telenot — with collector objects (ADR-0001, ADR-0003) and a wiring
       worksheet each, NEU or war N per object; says per device "only links" or
       "publish". Reads: the footprints, the ETS export, scripts/knx/kaenx/, and
       KNXPROJ_PASSWORD_FILE from .env. Writes: <device>.ae-manu, <device>-wiring.md, versions.yaml.
@@ -108,7 +102,7 @@ tasks:
   validate-ets-devices:
     desc: "check the generated devices in ETS against their footprints"
     summary: |
-      Hold the ETS export against the four footprints: footprint addresses
+      Hold the ETS export against the three footprints: footprint addresses
       without a link, links no configuration claims, addresses on an object
       without the flag their direction needs (write-direction addresses without
       Write). Any finding fails; a missing device is reported.
