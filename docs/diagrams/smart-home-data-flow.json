@@ -502,7 +502,7 @@
       "title": "Not drawn",
       "items": [
         "Control commands: KNX push button → redpanda-connect → command subjects → device",
-        "node-RED: reads geofence events through the MQTT gateway and has its own access to the KNX bus",
+        "Node-RED: reads the UniFi geofence mail and sends presence (writer rules) and shading locks (knx.command) to NATS",
         "No service reads nats-archive back in normal operation; the MCP bridge only lists objects there",
         "Agents: see “From fault to message” and “Agent access”"
       ]
