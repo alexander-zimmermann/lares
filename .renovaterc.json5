@@ -5,7 +5,7 @@
     "docker:enableMajor",
     // A full version in the pin comment gives each action update a release date, which minimumReleaseAge needs
     "helpers:pinGitHubActionDigestsToSemver",
-    "github>alexander-zimmermann/.github//.renovate/autoMerge.json5#v1.3.5",
+    "github>alexander-zimmermann/.github//.renovate/autoMerge.json5#v1.3.6",
     "github>alexander-zimmermann/lares//.renovate/customManagers.json5",
     "github>alexander-zimmermann/lares//.renovate/grafanaDashboards.json5",
     "github>alexander-zimmermann/lares//.renovate/groups.json5",
