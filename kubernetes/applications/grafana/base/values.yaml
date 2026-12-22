@@ -95,6 +95,8 @@ serviceMonitor:
 
 # Sidecar Configuration (Auto-import)
 sidecar:
+  # Own health port per sidecar; they share the Pod network and all default to 8080
+  useUniqueHealthPorts: true
   dashboards:
     enabled: true
     searchNamespace: ALL
