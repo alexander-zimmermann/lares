@@ -17,7 +17,7 @@ deployment:
 
   image:
     repository: ghcr.io/gethomepage/homepage
-    tag: v2.10.0
+    tag: v2.11.0
     pullPolicy: IfNotPresent
 
   env:
