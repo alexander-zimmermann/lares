@@ -1,6 +1,6 @@
 # UniFi Protect → KNX (redpanda-connect unifi_webhook / unifi_arm_alarm).
 # Rules rely on `knx_value` set by the unifi_webhook stream (1 for boolean
-# alarms, int 1..4 for face/plate lookups).
+# alarms, int 1..4 for face/plate lookups); presence.* is a bare true/false.
 
 mappings:
   # UniFi Protect -- Fassade
@@ -310,3 +310,18 @@ mappings:
     min_delta: 0
     seed_on_start: true
     description: "Sicherheitstechnik.VÜA.Abwesend.Unscharf-Status"
+
+  # UniFi Protect -- who is at home, from the geofence (unifi_webhook). Every
+  # publish goes on the bus; after a restart the read responder is empty until
+  # the next one. The catalog marks these addresses not writable, so a command
+  # would be refused.
+  - subject: "presence.alexander"
+    ga: "18/1/0"
+    dpt: "1.011"
+    payload_path: "$"
+    description: "Person.Alexander.Präsenz"
+  - subject: "presence.vanessa"
+    ga: "18/2/0"
+    dpt: "1.011"
+    payload_path: "$"
+    description: "Person.Vanessa.Präsenz"

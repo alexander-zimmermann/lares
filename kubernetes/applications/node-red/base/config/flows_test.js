@@ -1,4 +1,4 @@
-// Feeds holiday and geofence messages into flows.json and checks what reaches NATS; run by `task k8s:validate-node-red`.
+// Feeds holiday messages into flows.json and checks what reaches NATS; run by `task k8s:validate-node-red`.
 const assert = require("node:assert");
 const path = require("node:path");
 const helper = require("node-red-node-test-helper");
@@ -18,8 +18,8 @@ const byName = (name) => {
 };
 const byType = (type) => FLOWS.filter((n) => n.type === type);
 
-// Nodes that reach outside become stand-ins with the same id: mail and holiday pass the test's message on, NATS records.
-const PASS_ON = ["e-mail in", "feiertageDE"];
+// Nodes that reach outside become stand-ins with the same id: holiday passes the test's message on, NATS records.
+const PASS_ON = ["feiertageDE"];
 const RECORD = ["nats-suite-publish", "debug"];
 function testFlow() {
   return FLOWS.filter((n) => n.type !== "nats-suite-server").map((n) => {
@@ -135,42 +135,6 @@ describe("flows.json", function () {
         error: { code: "TIMEOUT", message: "Request timeout after 5000ms" },
       });
       assert.deepStrictEqual(warned, ["knx.command.5.3.120 not accepted (TIMEOUT: Request timeout after 5000ms)"]);
-    });
-  });
-
-  describe("Geofence", function () {
-    const PEOPLE = [
-      ["Alexander", "Person.Alexander.Präsenz", "Person.Vanessa.Präsenz"],
-      ["Vanessa", "Person.Vanessa.Präsenz", "Person.Alexander.Präsenz"],
-    ];
-    // The mail node puts the text body in msg.payload and the subject in msg.topic.
-    const mail = (text) => ({ topic: "UniFi Alert", payload: `${text}\n` });
-
-    for (const [person, own, other] of PEOPLE) {
-      for (const [event, present] of [
-        ["entered UDM-Pro's geofence", true],
-        ["has left UDM-Pro's geofence.", false],
-      ]) {
-        it(`publishes ${present} for ${person} on "${event}"`, async function () {
-          await load();
-          const got = await run("Apple iCloud", mail(`${person} Zimmermann ${event}`), [own, other]);
-          assert.deepStrictEqual(
-            got[own].map((m) => m.payload),
-            [present],
-          );
-          assert.deepStrictEqual(got[other], []);
-        });
-      }
-    }
-
-    it("publishes nothing for any other mail", async function () {
-      await load();
-      const got = await run("Apple iCloud", mail("A new device connected to the network."), [
-        "Person.Alexander.Präsenz",
-        "Person.Vanessa.Präsenz",
-      ]);
-      assert.deepStrictEqual(got["Person.Alexander.Präsenz"], []);
-      assert.deepStrictEqual(got["Person.Vanessa.Präsenz"], []);
     });
   });
 });
