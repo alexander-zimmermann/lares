@@ -2,9 +2,9 @@ applicationName: devolutions-gateway
 
 deployment:
   enabled: true
-  # Reaches the IoT LAN with an egress IP (egress gateway policies in components/cilium)
+  # Reaches the ETS VM in Internal with an egress IP (egress gateway policies in components/cilium)
   podLabels:
-    lares.egress-iot: "true"
+    lares.egress-internal: "true"
   replicas: 1
 
   image:
