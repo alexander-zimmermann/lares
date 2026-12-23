@@ -2,29 +2,33 @@
 
 The house is segmented by device class into VLANs on the UDM, and the
 UDM firewalls between them: Internal (clients and media), Infrastructure
-(UniFi gear, Proxmox, PBS, Omni, UNAS), IoT LAN (devices that control the
-house and cannot defend themselves), IoT Cloud (appliances that talk to a
-vendor cloud), Outdoor (cameras and door station on ports anyone can
-unplug from the house wall), Kubernetes (Talos nodes, egress IPs,
-LoadBalancer pool). VLAN id
-equals the third octet of the subnet, and every VLAN follows one address
-convention: `.1` gateway, `.2`–`.49` fixed addresses, `.50`–`.199` DHCP,
-`.200`–`.254` special purpose (in VLAN 10 the LoadBalancer pool).
+(UniFi gear, Proxmox, PBS, Omni, the UNAS management port), Storage (the
+UNAS and the storage NICs of its clients, NFS and SMB inside the VLAN
+only), IoT LAN (devices that control the house and cannot defend
+themselves), IoT Cloud (appliances that talk to a vendor cloud), Outdoor
+(cameras and door station on ports anyone can unplug from the house
+wall), CobraNet (Basalte audio, Layer 2 only), Kubernetes (Talos nodes,
+egress IPs, LoadBalancer pool). VLAN id equals the third octet of the
+subnet, and every VLAN follows one address convention: `.1` gateway,
+`.2`–`.49` fixed addresses, `.50`–`.199` DHCP, `.200`–`.254` special
+purpose (in VLAN 10 the LoadBalancer pool).
 
 The UDM sees the cluster only as node IPs and cannot tell pods apart, so
 it is given exactly two exceptions: the egress IPs `.2` and `.3`, one
-secondary address per egress gateway worker. Cilium's egress gateway decides,
-from pod label and destination CIDR, which traffic leaves with one of
-them: `lares.egress-infra`, `lares.egress-iot`, `lares.egress-outdoor`,
-`lares.egress-internal`. A pod without the label leaves with the node IP
-and is dropped at the zone border; a pod with one label still reaches
-the other zones with the node IP and is dropped there. The UDM therefore
-holds one rule with ports per zone for the pair and no knowledge of
-pods; towards Internal, which holds the clients, that rule and the
-egress policy name single devices instead of the zone. Traefik is the
-one pod that reaches a zone without a label: the DALI gateways bind a
-web session to its source address, so both Traefik replicas reach the
-IoT LAN through `.2` alone, without a second gateway to fail over to.
+secondary address per egress gateway worker. Cilium's egress gateway
+decides, from pod label and destination CIDR, which traffic leaves with
+one of them: `lares.egress-infra`, `lares.egress-iot`,
+`lares.egress-outdoor`, `lares.egress-internal`. A pod without the label
+leaves with the node IP and is dropped at the zone border; a pod with
+one label still reaches the other zones with the node IP and is dropped
+there. Of the other zones, the nodes themselves reach only Omni, and on
+the UDM its BGP and API. The UDM therefore holds rules for the pair that
+each name a device and its ports, and no knowledge of pods; towards
+Internal, which holds the clients, the egress policy names single
+devices as well, instead of the zone. Traefik is the one pod that
+reaches a zone without a label: the DALI gateways bind a web session to
+its source address, so both Traefik replicas reach the IoT LAN through
+`.2` alone, without a second gateway to fail over to.
 
 A Cilium network policy exists only where the UDM is blind: the pods
 that run agents or act for them (`lares.agent-cage`) are caged inside
