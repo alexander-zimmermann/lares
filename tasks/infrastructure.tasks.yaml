@@ -117,6 +117,23 @@ tasks:
         done
         exit $fail
 
+  test-modules:
+    summary: |
+      Run tofu test in every module under infrastructure/ that has a tests/ folder.
+      Called by the pre-commit hook.
+    silent: true
+    cmds:
+      - |
+        fail=0
+        for tests in infrastructure/*/modules/*/tests; do
+          [ -d "$tests" ] || continue
+          module=$(dirname "$tests")
+          echo "$module"
+          tofu -chdir="$module" init -backend=false -input=false > /dev/null || { fail=1; continue; }
+          tofu -chdir="$module" test || fail=1
+        done
+        exit $fail
+
   sync-pbs-tokens:
     desc: "seal the PBS tokens of the state into the apps that use them"
     summary: |

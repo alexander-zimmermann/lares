@@ -127,6 +127,13 @@ repos:
         pass_filenames: false
         # Every root, so a new one is checked, and the check itself.
         files: ^(infrastructure/|tasks/infrastructure\.tasks\.yaml$)
+      - id: infra-test-modules
+        name: infra:test-modules
+        entry: task infra:test-modules
+        language: system
+        pass_filenames: false
+        # Every module, so a new tests/ folder is run, and the task itself.
+        files: ^(infrastructure/[^/]+/modules/|tasks/infrastructure\.tasks\.yaml$)
       - id: k8s-validate-sealed-templates
         name: k8s:validate-sealed-templates
         entry: task k8s:validate-sealed-templates

@@ -1,0 +1,25 @@
+auto lo
+iface lo inet loopback
+
+iface enp128s31f6 inet manual
+	bridge_vids 1-4094
+	bridge-pvid 5
+	post-up /usr/sbin/ethtool -K enp128s31f6 tso off
+
+iface eno2 inet manual
+	bridge-vids 10
+
+auto vmbr0
+iface vmbr0 inet manual
+	bridge-ports enp128s31f6
+	bridge-stp off
+	bridge-fd 0
+	bridge-vlan-aware yes
+	bridge-vids 2-4094
+#VLAN trunk, host and guests
+
+auto vmbr0.5
+iface vmbr0.5 inet static
+	address 192.168.5.10/24
+	gateway 192.168.5.1
+#Infrastructure, host management

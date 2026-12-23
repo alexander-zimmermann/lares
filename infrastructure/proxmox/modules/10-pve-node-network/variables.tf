@@ -408,6 +408,24 @@ variable "vids" {
   }
 }
 
+variable "port_vids" {
+  description = <<EOT
+    VLAN IDs the bridge's ports admit (`bridge-vids` in each port's stanza),
+    in place of `vids` on those ports. For ids the Proxmox API refuses at
+    bridge level, such as 1. Requires `vlan_aware = true`. Goes in over SSH
+    and is staged like `pvid`; Proxmox writes the line back as `bridge_vids`,
+    which ifupdown2 reads the same. Setting it back to `null` leaves the line
+    in place.
+  EOT
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.port_vids == null || can(regex("^[0-9]+(-[0-9]+)?( [0-9]+(-[0-9]+)?)*$", var.port_vids))
+    error_message = "port_vids must be null or a space-separated list of VLAN ids and ranges (e.g. '1-4094', '1 10-20 30')."
+  }
+}
+
 variable "vlan_aware" {
   description = <<EOT
     Enable VLAN awareness for the bridge interface, allowing it to handle VLAN-tagged

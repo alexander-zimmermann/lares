@@ -435,6 +435,7 @@ module "pve_node_network_bridge" {
   vlan_aware = each.value.vlan_aware
   vids       = try(each.value.vids, null)
   pvid       = try(each.value.pvid, null)
+  port_vids  = try(each.value.port_vids, null)
 
   ## Network configuration
   address  = try(each.value.address, null)
