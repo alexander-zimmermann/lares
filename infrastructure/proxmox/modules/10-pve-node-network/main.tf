@@ -208,22 +208,13 @@ locals {
         || { echo "no 'iface $port inet' stanza in $src" >&2; exit 1; }
     done
 
-    # Right under the iface line: Proxmox ends a stanza at the first blank line.
-    # Proxmox writes bridge-vids back as bridge_vids; ifupdown2 reads both, so both are replaced.
+    # port_vlans.awk rewrites the port stanzas; its tests are in tests/
+    prog="$(mktemp)"
+    cat > "$prog" <<'AWK'
+    ${chomp(file("${path.module}/port_vlans.awk"))}
+    AWK
     out="$(mktemp)"
-    awk -v ports="$ports" -v pvid="$pvid" -v vids="$vids" '
-      BEGIN { n = split(ports, p, " "); for (i = 1; i <= n; i++) want[p[i]] = 1 }
-      /^iface[ \t]/ {
-        inport = ($2 in want) && $3 == "inet"; print
-        if (inport && pvid != "") print "\tbridge-pvid " pvid
-        if (inport && vids != "") print "\tbridge-vids " vids
-        next
-      }
-      /^[^ \t]/ || /^[ \t]*$/ { inport = 0 }
-      inport && pvid != "" && /^[ \t]+bridge-pvid[ \t]/ { next }
-      inport && vids != "" && /^[ \t]+bridge[-_]vids[ \t]/ { next }
-      { print }
-    ' "$src" > "$out"
+    awk -v ports="$ports" -v pvid="$pvid" -v vids="$vids" -f "$prog" "$src" > "$out"
 
     if cmp -s "$out" "$src"; then
       echo "port VLANs (pvid '$pvid', vids '$vids') already in $src"
@@ -231,7 +222,7 @@ locals {
       sudo -n tee /etc/network/interfaces.new < "$out" > /dev/null
       echo "port VLANs (pvid '$pvid', vids '$vids') staged in /etc/network/interfaces.new"
     fi
-    rm -f "$out"
+    rm -f "$out" "$prog"
   BASH
 }
 
