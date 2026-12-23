@@ -9,11 +9,11 @@
 pve_node_network:
   pve-1:
     bridges:
-      ## Trunk. Guests pick their VLAN by vNIC tag; an untagged guest stays inside the host in VLAN 1.
+      ## Trunk. Guests pick their VLAN by vNIC tag; VLAN 1 (Internal) leaves tagged, so an untagged guest lands in Internal.
       vmbr0:
         ports: ["enp128s31f6"]
         vlan_aware: true
-        vids: "2-4094"
+        vids: "1-4094"
         ## Native VLAN of the uplink and of AMT on the same NIC; apply together with the switch port's native VLAN
         pvid: 5
         autostart: true

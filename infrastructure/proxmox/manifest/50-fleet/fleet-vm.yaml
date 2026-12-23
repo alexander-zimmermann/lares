@@ -41,8 +41,8 @@ fleet_vm:
     template_id: vm_windows_11_25h2
     vm_id: 1100
     wait_for_agent: false
-    ## IoT LAN
-    vlan_tag: 6
+    ## Internal, where Basalte Studio discovers the TVs and Hue
+    vlan_tag: 1
     ## Storage NIC: VLAN 8 "Storage", SMB to the UNAS. Windows keeps the DHCP
     ## router despite option 121, so the NIC gets a high IPv4 metric
     additional_nics:
