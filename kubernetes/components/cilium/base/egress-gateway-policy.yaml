@@ -98,13 +98,14 @@ metadata:
   name: egress-internal
 
 spec:
-  # Internal holds the clients, so only single devices get the egress IPs: the Basalte Core for homepage's status check
+  # Internal holds the clients, so only single devices get the egress IPs: the Basalte Core for homepage's status check, the ETS VM for RDP from the Devolutions Gateway
   selectors:
     - podSelector:
         matchLabels:
           lares.egress-internal: "true"
   destinationCIDRs:
     - 192.168.1.175/32
+    - 192.168.1.95/32
   # Required by the CRD, ignored while egressGateways has entries
   egressGateway:
     nodeSelector:
