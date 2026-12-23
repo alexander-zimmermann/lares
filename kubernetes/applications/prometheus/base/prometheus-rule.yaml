@@ -20,15 +20,15 @@ spec:
             summary: "Instance {{ $labels.instance }} down"
             description: "{{ $labels.instance }} of job {{ $labels.job }} has been down for more than 1 minute."
 
-    # service is the Traefik backend; the 10-request floor and a `for` longer than the window keep single requests and scanner bursts quiet
+    # service is the Traefik backend; the request floor and a `for` longer than the window keep single requests and scanner bursts quiet
     - name: traefik-alerts
       rules:
         - alert: HighHttp4xxErrorRateService
-          # 404 is scanner noise, 499 is the client hanging up
+          # 404 is scanner noise, 499 the client hanging up; 30 sits above Gatus, which probes each backend 10 times a window and gets 401 from some by design
           expr: |
             sum by (service) (increase(traefik_service_requests_total{code=~"4..", code!~"404|499"}[10m]))
               / sum by (service) (increase(traefik_service_requests_total[10m])) * 100 > 10
-            and sum by (service) (increase(traefik_service_requests_total[10m])) >= 10
+            and sum by (service) (increase(traefik_service_requests_total[10m])) >= 30
           for: 15m
           labels:
             severity: warning
