@@ -182,20 +182,21 @@ resource "proxmox_network_linux_bridge" "bridges" {
 
   lifecycle {
     precondition {
-      condition     = var.vlan_aware || (var.vids == null && var.pvid == null)
-      error_message = "vids and pvid need vlan_aware = true."
+      condition     = var.vlan_aware || (var.vids == null && var.pvid == null && var.port_vids == null)
+      error_message = "vids, pvid and port_vids need vlan_aware = true."
     }
   }
 }
 
-## The Proxmox network API has no PVID field, so the line goes into each port's stanza over SSH
+## The Proxmox network API has no PVID field and refuses VLAN 1 in bridge_vids, so both lines go into each port's stanza over SSH
 locals {
-  bridge_ports     = var.ports != null ? sort(var.ports) : []
-  pvid_script_path = "/tmp/bridge_pvid_${var.name}.sh"
-  pvid_script      = <<-BASH
+  bridge_ports           = var.ports != null ? sort(var.ports) : []
+  port_vlans_script_path = "/tmp/bridge_port_vlans_${var.name}.sh"
+  port_vlans_script      = <<-BASH
     #!/usr/bin/env bash
     set -euo pipefail
-    pvid=${coalesce(var.pvid, 0)}
+    pvid="${var.pvid != null ? var.pvid : ""}"
+    vids="${var.port_vids != null ? var.port_vids : ""}"
     ports="${join(" ", local.bridge_ports)}"
 
     # Build on a change that is already waiting, so nothing staged gets lost
@@ -207,30 +208,42 @@ locals {
         || { echo "no 'iface $port inet' stanza in $src" >&2; exit 1; }
     done
 
-    # Right under the iface line: Proxmox ends a stanza at the first blank line
+    # Right under the iface line: Proxmox ends a stanza at the first blank line.
+    # Proxmox writes bridge-vids back as bridge_vids; ifupdown2 reads both, so both are replaced.
     out="$(mktemp)"
-    awk -v ports="$ports" -v pvid="$pvid" '
+    awk -v ports="$ports" -v pvid="$pvid" -v vids="$vids" '
       BEGIN { n = split(ports, p, " "); for (i = 1; i <= n; i++) want[p[i]] = 1 }
-      /^iface[ \t]/ { inport = ($2 in want) && $3 == "inet"; print; if (inport) print "\tbridge-pvid " pvid; next }
+      /^iface[ \t]/ {
+        inport = ($2 in want) && $3 == "inet"; print
+        if (inport && pvid != "") print "\tbridge-pvid " pvid
+        if (inport && vids != "") print "\tbridge-vids " vids
+        next
+      }
       /^[^ \t]/ || /^[ \t]*$/ { inport = 0 }
-      inport && /^[ \t]+bridge-pvid[ \t]/ { next }
+      inport && pvid != "" && /^[ \t]+bridge-pvid[ \t]/ { next }
+      inport && vids != "" && /^[ \t]+bridge[-_]vids[ \t]/ { next }
       { print }
     ' "$src" > "$out"
 
     if cmp -s "$out" "$src"; then
-      echo "bridge-pvid $pvid already in $src"
+      echo "port VLANs (pvid '$pvid', vids '$vids') already in $src"
     else
       sudo -n tee /etc/network/interfaces.new < "$out" > /dev/null
-      echo "bridge-pvid $pvid staged in /etc/network/interfaces.new"
+      echo "port VLANs (pvid '$pvid', vids '$vids') staged in /etc/network/interfaces.new"
     fi
     rm -f "$out"
   BASH
 }
 
-resource "terraform_data" "bridge_pvid" {
-  count = var.create_bridge && var.pvid != null ? 1 : 0
+moved {
+  from = terraform_data.bridge_pvid
+  to   = terraform_data.bridge_port_vlans
+}
 
-  triggers_replace = [var.node, sha256(local.pvid_script)]
+resource "terraform_data" "bridge_port_vlans" {
+  count = var.create_bridge && (var.pvid != null || var.port_vids != null) ? 1 : 0
+
+  triggers_replace = [var.node, sha256(local.port_vlans_script)]
 
   ## A bridge change staged by the provider goes first; the script builds on it
   depends_on = [proxmox_network_linux_bridge.bridges]
@@ -245,11 +258,11 @@ resource "terraform_data" "bridge_pvid" {
   }
 
   provisioner "file" {
-    content     = local.pvid_script
-    destination = local.pvid_script_path
+    content     = local.port_vlans_script
+    destination = local.port_vlans_script_path
   }
 
   provisioner "remote-exec" {
-    inline = ["/usr/bin/env bash ${local.pvid_script_path}"]
+    inline = ["/usr/bin/env bash ${local.port_vlans_script_path}"]
   }
 }

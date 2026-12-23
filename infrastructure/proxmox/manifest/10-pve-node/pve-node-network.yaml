@@ -13,7 +13,9 @@ pve_node_network:
       vmbr0:
         ports: ["enp128s31f6"]
         vlan_aware: true
-        vids: "1-4094"
+        vids: "2-4094"
+        ## VLAN 1 (Internal) on the uplink, tagged; the Proxmox API refuses 1 in vids, so it sits in the port's stanza
+        port_vids: "1-4094"
         ## Native VLAN of the uplink and of AMT on the same NIC; apply together with the switch port's native VLAN
         pvid: 5
         autostart: true
