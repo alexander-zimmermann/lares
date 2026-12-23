@@ -164,7 +164,11 @@ The workflow puts a `## Claude Review` heading above the review. Keep only the s
 - **Upstream links:** one per source, full URLs with names as link text, never `#123` or `owner/repo#123`. Copy an issue's or PR's URL from the call that returned it (`html_url`), never build it from the number. The workflow turns them into redirect links so the upstream timelines stay quiet.
 - **Upstream numbers:** never write an upstream issue or PR as `#<number>`, not even one copied from the release notes such as `(#3404)`. On the PR, GitHub links it to the lares issue or PR with that number. Name the version instead, or link the item as above. A search result is a count, not a list of numbers.
 
-**Output.** When the caller names output files, write the review there and the verdict, one word, to its own file. Otherwise print `Verdict: <verdict>` followed by the review.
+**Output.** With an output schema, return three fields; without one, print them in this order.
+
+- `unread`: what could reach lares and you did not read, one line each with the call that failed. Two kinds only: a component lares runs whose changes from old to new no note, compare or commit showed you, and a change that reaches an item of the list and that neither its note nor its PR explains. It belongs here even when a section already names it: "cannot be listed" or "no itemised notes" in the review means an entry here. When one call would settle an entry, make the call instead. Not unread: a component or feature lares does not run, a note you read whose PR you did not open because the note settles it, and what only the running cluster can answer. Empty when nothing is left. An entry holds the merge, so `APPROVED` needs an empty list.
+- `verdict`: one word.
+- `review`: the review in the format above, starting with its box.
 
 ## Rules
 

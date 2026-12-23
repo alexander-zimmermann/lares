@@ -263,12 +263,13 @@ jobs:
           prompt: |
             Review Renovate PR #${{ github.event.number }} in ${{ github.repository }} by following `.claude/skills/review-renovate/SKILL.md`.
             `pr-context.md` in the working directory holds the PR data. Your turn budget is ${{ env.MAX_TURNS }} turns.
-            Write the review to `review.md` and the verdict, one word, to `verdict.txt`, both in the working directory.
+            Return the review through the output schema: `unread`, `verdict`, `review`.
           claude_args: |
             --model ${{ env.MODEL }}
             --max-turns ${{ env.MAX_TURNS }}
-            --allowedTools "Read,Glob,Grep,Write,Bash(gh api:*),Bash(gh release view:*),Bash(git log:*),Bash(git show:*),WebFetch,WebSearch"
+            --allowedTools "Read,Glob,Grep,Bash(gh api:*),Bash(gh release view:*),Bash(git log:*),Bash(git show:*),WebFetch,WebSearch"
             --disallowedTools "Task,Agent"
+            --json-schema '{"type":"object","properties":{"unread":{"type":"array","items":{"type":"string"}},"verdict":{"type":"string","enum":["APPROVED","COMMENT","REQUEST_CHANGES"]},"review":{"type":"string"}},"required":["unread","verdict","review"],"additionalProperties":false}'
 
       - name: Check review
         id: result
@@ -276,42 +277,44 @@ jobs:
         env:
           EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
           OUTCOME: ${{ steps.claude.outcome }}
+          REVIEW: ${{ steps.claude.outputs.structured_output }}
           MARKER: ${{ steps.context.outputs.marker }}
         run: |
-          verdict=none
-          [ -f verdict.txt ] && verdict=$(tr -d '[:space:]' < verdict.txt)
+          # No answer that fits the schema (a timeout, spent turns) leaves REVIEW empty.
+          [ -n "$REVIEW" ] || REVIEW='{}'
+          verdict=$(jq -r '.verdict // "none"' <<< "$REVIEW")
+          unread=$(jq -r '.unread // [] | .[] | "> - " + gsub("\\s+"; " ")' <<< "$REVIEW")
+          review=$(jq -r '.review // ""' <<< "$REVIEW")
           state=none
-          case "$verdict" in
-            APPROVED | COMMENT | REQUEST_CHANGES)
-              if [ -s review.md ]; then
-                # Redirect links keep the review out of the upstream issue timelines.
-                # The state line lets the run after a rebase reuse this review for Renovate Approval.
-                {
-                  echo "$MARKER"
-                  echo "<!-- renovate-review-state: $verdict -->"
-                  echo "## Claude Review"
-                  echo
-                  sed 's#https://github\.com/#https://redirect.github.com/#g' review.md
-                } > comment.md
-                echo "ready=true" >> "$GITHUB_OUTPUT"
-                state=$verdict
-              else
-                echo "::warning::review.md is missing, nothing to post."
+          if [ "$verdict" = none ] || [ -z "$review" ]; then
+            echo "::warning::The review step returned no review, nothing to post."
+          else
+            state=$verdict
+            # What the review did not read holds the merge, whatever its verdict says.
+            if [ "$verdict" = APPROVED ] && [ -n "$unread" ]; then state=COMMENT; fi
+            # The state line lets the run after a rebase reuse this review for Renovate Approval.
+            printf '%s\n' "$MARKER" "<!-- renovate-review-state: $state -->" "## Claude Review" "" > comment.md
+            # Redirect links keep the review out of the upstream issue timelines.
+            {
+              if [ -n "$unread" ]; then
+                printf '%s\n' "> [!WARNING]" "> **NOT READ** · Read this before you merge:" ">" "$unread" ""
               fi
-              ;;
-            *) echo "::warning::verdict.txt is missing or invalid ('$verdict'), nothing to post." ;;
-          esac
+              printf '%s\n' "$review"
+            } | sed 's#https://github\.com/#https://redirect.github.com/#g' >> comment.md
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
           echo "state=$state" >> "$GITHUB_OUTPUT"
           result='{}'
           if [ -f "$EXECUTION_FILE" ]; then
             result=$(jq -c 'map(select(.type == "result")) | last // {}' "$EXECUTION_FILE")
           fi
-          jq -r --arg verdict "$verdict" --arg outcome "$OUTCOME" '
+          jq -r --arg verdict "$verdict" --arg state "$state" --arg outcome "$OUTCOME" '
             "### Renovate review",
             "",
             "| Metric | Value |",
             "|---|---|",
             "| Verdict | `\($verdict)` |",
+            "| State | `\($state)` |",
             "| Agent step | \($outcome) |",
             "| Model | `\(env.MODEL)` |",
             "| Turns | \(.num_turns // "n/a") |",
