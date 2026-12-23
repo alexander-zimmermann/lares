@@ -57,12 +57,76 @@ tests:
           metadata_equals:
             nats_subject: unifi.events.unknown.motion
 
-  - name: a geofence trigger has no camera and goes to its own subject
+  - name: alexander crossing the geofence inwards is at home
     target_processors: /pipeline/processors
     input_batch:
-      # Shape from the notes in unifi_webhook.yaml and unifi_events.yaml: no device, the UniFi user id in value
-      - content: '{"alarm":{"triggers":[{"eventId":"00000000-0000-7000-8000-000000000004","key":"admin_geolocation","timestamp":1767225600000,"value":"000000000000000000000004"}]}}'
+      - content: '{"alarm":{"triggers":[{"device":"nvr","eventId":"000000000000000000000001","key":"admin_geolocation","notificationEventKey":"admin_home","timestamp":1767225600000,"value":"675c598f02a59c03e40003f4"}]}}'
     output_batches:
-      - - json_equals: {"camera":"unknown","eventId":"00000000-0000-7000-8000-000000000004","key":"admin_geolocation","knx_value":1,"timestamp":1767225600000,"value":"000000000000000000000004"}
+      - - json_equals: {"camera":"unknown","device":"nvr","eventId":"000000000000000000000001","key":"admin_geolocation","knx_value":1,"notificationEventKey":"admin_home","timestamp":1767225600000,"value":"675c598f02a59c03e40003f4"}
           metadata_equals:
             nats_subject: unifi.geofence.trigger
+            presence_subject: presence.alexander
+            presence_home: true
+
+  - name: alexander crossing the geofence outwards is away
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"alarm":{"triggers":[{"device":"nvr","eventId":"000000000000000000000002","key":"admin_geolocation","notificationEventKey":"admin_away","timestamp":1767225600000,"value":"675c598f02a59c03e40003f4"}]}}'
+    output_batches:
+      - - json_equals: {"camera":"unknown","device":"nvr","eventId":"000000000000000000000002","key":"admin_geolocation","knx_value":1,"notificationEventKey":"admin_away","timestamp":1767225600000,"value":"675c598f02a59c03e40003f4"}
+          metadata_equals:
+            nats_subject: unifi.geofence.trigger
+            presence_subject: presence.alexander
+            presence_home: false
+
+  - name: vanessa crossing the geofence inwards is at home
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"alarm":{"triggers":[{"device":"nvr","eventId":"000000000000000000000003","key":"admin_geolocation","notificationEventKey":"admin_home","timestamp":1767225600000,"value":"68ffdb4f0331be03e429f073"}]}}'
+    output_batches:
+      - - json_equals: {"camera":"unknown","device":"nvr","eventId":"000000000000000000000003","key":"admin_geolocation","knx_value":1,"notificationEventKey":"admin_home","timestamp":1767225600000,"value":"68ffdb4f0331be03e429f073"}
+          metadata_equals:
+            nats_subject: unifi.geofence.trigger
+            presence_subject: presence.vanessa
+            presence_home: true
+
+  - name: vanessa crossing the geofence outwards is away
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"alarm":{"triggers":[{"device":"nvr","eventId":"000000000000000000000004","key":"admin_geolocation","notificationEventKey":"admin_away","timestamp":1767225600000,"value":"68ffdb4f0331be03e429f073"}]}}'
+    output_batches:
+      - - json_equals: {"camera":"unknown","device":"nvr","eventId":"000000000000000000000004","key":"admin_geolocation","knx_value":1,"notificationEventKey":"admin_away","timestamp":1767225600000,"value":"68ffdb4f0331be03e429f073"}
+          metadata_equals:
+            nats_subject: unifi.geofence.trigger
+            presence_subject: presence.vanessa
+            presence_home: false
+
+  - name: a UniFi user without a person sets no presence
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"alarm":{"triggers":[{"device":"nvr","eventId":"000000000000000000000005","key":"admin_geolocation","notificationEventKey":"admin_home","timestamp":1767225600000,"value":"000000000000000000000009"}]}}'
+    output_batches:
+      - - json_equals: {"camera":"unknown","device":"nvr","eventId":"000000000000000000000005","key":"admin_geolocation","knx_value":1,"notificationEventKey":"admin_home","timestamp":1767225600000,"value":"000000000000000000000009"}
+          metadata_equals:
+            nats_subject: unifi.geofence.trigger
+          bloblang: '@presence_subject == null && @presence_home == null'
+
+  - name: an unknown direction sets no presence
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"alarm":{"triggers":[{"device":"nvr","eventId":"000000000000000000000006","key":"admin_geolocation","notificationEventKey":"admin_other","timestamp":1767225600000,"value":"675c598f02a59c03e40003f4"}]}}'
+    output_batches:
+      - - json_equals: {"camera":"unknown","device":"nvr","eventId":"000000000000000000000006","key":"admin_geolocation","knx_value":1,"notificationEventKey":"admin_other","timestamp":1767225600000,"value":"675c598f02a59c03e40003f4"}
+          metadata_equals:
+            nats_subject: unifi.geofence.trigger
+          bloblang: '@presence_subject == null && @presence_home == null'
+
+  - name: a geofence trigger without a direction sets no presence
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"alarm":{"triggers":[{"device":"nvr","eventId":"000000000000000000000007","key":"admin_geolocation","timestamp":1767225600000,"value":"675c598f02a59c03e40003f4"}]}}'
+    output_batches:
+      - - json_equals: {"camera":"unknown","device":"nvr","eventId":"000000000000000000000007","key":"admin_geolocation","knx_value":1,"timestamp":1767225600000,"value":"675c598f02a59c03e40003f4"}
+          metadata_equals:
+            nats_subject: unifi.geofence.trigger
+          bloblang: '@presence_subject == null && @presence_home == null'

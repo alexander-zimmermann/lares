@@ -2,9 +2,11 @@
 #
 #   POST :4196/unifi-protect alarm.triggers[] -> unifi.events.<camera>.<key>
 #                                             -> unifi.geofence.trigger (key admin_geolocation)
+#                                             -> presence.<person> (same key: true at home, false away)
 #
 # Resolves the camera MAC to its name and derives knx_value, so knx-nats-bridge
-# can write KNX.
+# can write KNX. presence.<person> is a bare true/false, which the bridge writes
+# to Person.<Name>.Präsenz (1.011).
 input:
   http_server:
     address: 0.0.0.0:4196
@@ -35,6 +37,16 @@ pipeline:
           "Gregory Zimmermann":   4,
         }
 
+        # A geofence trigger names the person by UniFi user id only.
+        let user_map = {
+          "675c598f02a59c03e40003f4": "alexander",
+          "68ffdb4f0331be03e429f073": "vanessa",
+        }
+        let home_map = {
+          "admin_home": true,
+          "admin_away": false,
+        }
+
         let camera = $camera_map.get(this.device).or("unknown")
         let key    = this.key
 
@@ -49,23 +61,54 @@ pipeline:
           }
 
         root = this.assign({"knx_value": $knx_value, "camera": $camera})
-        # admin_geolocation has no camera and no direction info — route it
-        # to a dedicated subject so the node-RED Geofence tab can subscribe
-        # via NATS MQTT gateway and enrich with the iCloud notification mail.
+        # admin_geolocation has no camera, so it gets a subject of its own.
         meta nats_subject = if $key == "admin_geolocation" {
             "unifi.geofence.trigger"
           } else {
             "unifi.events." + $camera + "." + $key
           }
 
+        # Both stay unset for an unknown user or direction: no guess reaches the bus.
+        let person = if $key == "admin_geolocation" { $user_map.get(this.value).or(null) } else { null }
+        let home   = if $key == "admin_geolocation" { $home_map.get(this.notificationEventKey).or(null) } else { null }
+        meta presence_subject = if $person != null && $home != null { "presence." + $person }
+        meta presence_home    = if $person != null && $home != null { $home }
+
 output:
-  nats_jetstream:
-    urls: ["nats://nats.nats.svc:4222"]
-    auth:
-      user: redpanda-connect
-      password: ${NATS_PASSWORD}
-    subject: ${! meta("nats_subject") }
-    # Carry the trace context as a NATS header
-    inject_tracing_map: meta traceparent = this.traceparent
-    metadata:
-      include_patterns: ["^traceparent$"]
+  broker:
+    pattern: fan_out
+    outputs:
+      - nats_jetstream:
+          urls: ["nats://nats.nats.svc:4222"]
+          auth:
+            user: redpanda-connect
+            password: ${NATS_PASSWORD}
+          subject: ${! meta("nats_subject") }
+          # Carry the trace context as a NATS header
+          inject_tracing_map: meta traceparent = this.traceparent
+          metadata:
+            include_patterns: ["^traceparent$"]
+      # Any other trigger matches no case and is dropped here.
+      - switch:
+          cases:
+            - check: '@presence_subject != null'
+              output:
+                nats:
+                  urls: ["nats://nats.nats.svc:4222"]
+                  auth:
+                    user: redpanda-connect
+                    password: ${NATS_PASSWORD}
+                  subject: ${! meta("presence_subject") }
+                  # Carry the trace context as a NATS header
+                  inject_tracing_map: meta traceparent = this.traceparent
+                  metadata:
+                    include_patterns: ["^traceparent$"]
+                processors:
+                  - mapping: 'root = @presence_home'
+            - check: 'this.key == "admin_geolocation"'
+              output:
+                drop: {}
+                processors:
+                  - log:
+                      level: WARN
+                      message: 'geofence trigger without a known person or direction: user ${! json("value") }, event ${! json("notificationEventKey") }'
