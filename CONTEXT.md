@@ -310,8 +310,8 @@ Terms this repo uses with a specific meaning. Use these words, not synonyms.
 
 - **Zone** (avoid: segment) — one VLAN on the UDM that holds one class of
   devices and is firewalled at its border: Internal, Infrastructure,
-  IoT LAN, IoT Cloud, Outdoor, Kubernetes. The VLAN id equals the third
-  octet of its subnet.
+  Storage, IoT LAN, IoT Cloud, Outdoor, CobraNet, Kubernetes. The VLAN id
+  equals the third octet of its subnet.
 - **Egress IP** — one of the two addresses, `.2` and `.3` in the
   Kubernetes zone, with which cluster traffic may cross into another zone.
   A pod leaves with one only if it carries the matching egress label
