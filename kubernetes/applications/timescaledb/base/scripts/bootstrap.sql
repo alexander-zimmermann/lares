@@ -491,7 +491,7 @@ CREATE TABLE IF NOT EXISTS unifi_events (
     camera          TEXT        NOT NULL,    -- resolved name (fassade, eingang, terrasse_wohnzimmer, terrasse_esszimmer)
     detection_type  TEXT        NOT NULL,    -- trigger.key: person, motion, line_crossed, face_known, vehicle, license_plate_*, audio_alarm_*, admin_geolocation
     event_type      TEXT,                    -- sourceEvent.type: motion, smartDetectZone, smartDetectLine, ...
-    value           TEXT,                    -- face name / license plate / geofence phrase; NULL for plain person/motion
+    value           TEXT,                    -- face name / license plate / UniFi user id (geofence); NULL for plain person/motion
     event_id        TEXT,                    -- trigger.eventId = Protect's event id; Protect's private API holds the detection score under it
     raw             JSONB                    -- the whole trigger; rows up to 2026-12-02 still carry sourceEvent.score
 );

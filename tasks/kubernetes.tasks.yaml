@@ -238,12 +238,11 @@ tasks:
   validate-node-red:
     summary: |
       Run the tests of Node-RED's flows with Node-RED's test helper, from the
-      image the app deploys: config/flows_test.js feeds holiday and geofence
-      messages into flows.json and checks what would reach NATS, and which
-      bridge replies raise a warning. A wrong switch rule fails nowhere: the
-      lock or the presence just never reaches the bus. Installs the palettes
-      and the test tools from config/package.json on each run. Called by the
-      pre-commit hook.
+      image the app deploys: config/flows_test.js feeds holiday messages into
+      flows.json and checks what would reach NATS, and which bridge replies
+      raise a warning. A wrong switch rule fails nowhere: the lock just never
+      reaches the bus. Installs the palettes and the test tools from
+      config/package.json on each run. Called by the pre-commit hook.
       Needs a running Docker: OrbStack, which task initialize installs.
     vars:
       NODE_RED_DIR: "{{.ROOT_DIR}}/kubernetes/applications/node-red/base"

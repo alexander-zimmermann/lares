@@ -234,14 +234,6 @@ spec:
             - port: "443"
               protocol: TCP
 
-    # node-red: UniFi mails via iCloud IMAP
-    - toFQDNs:
-        - matchName: imap.mail.me.com
-      toPorts:
-        - ports:
-            - port: "993"
-              protocol: TCP
-
 ---
 apiVersion: cilium.io/v2
 kind: CiliumClusterwideNetworkPolicy
