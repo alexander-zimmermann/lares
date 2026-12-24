@@ -290,6 +290,23 @@ replacements:
           index: 2
 
   # Inject domain name into Certificate and IngressRoute
+  - sourceValue: telenot-knx.zimmermann.phd
+    targets:
+      - select:
+          kind: Certificate
+          name: telenot-knx-tls-cert
+        fieldPaths:
+          - spec.dnsNames.0
+      - select:
+          kind: IngressRoute
+          name: telenot-knx
+        fieldPaths:
+          - spec.routes.0.match
+        options:
+          delimiter: "`"
+          index: 1
+
+  # Inject domain name into Certificate and IngressRoute
   - sourceValue: verso.zimmermann.phd
     targets:
       - select:

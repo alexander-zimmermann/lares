@@ -538,6 +538,32 @@ apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 
 metadata:
+  name: telenot-knx
+  annotations:
+    # ExternalDNS configuration for Cloudflare
+    external-dns.kubernetes.io/target: PLACEHOLDER
+    external-dns.kubernetes.io/cloudflare-proxied: "true"
+
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`PLACEHOLDER`)
+      kind: Rule
+      middlewares:
+        - name: chain-admin-auth
+          namespace: ingress-controller
+      services:
+        - name: telenot-knx
+          port: 80
+  tls:
+    secretName: telenot-knx-tls-cert
+
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+
+metadata:
   name: verso
   annotations:
     # ExternalDNS configuration for Cloudflare

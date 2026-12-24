@@ -210,6 +210,22 @@ apiVersion: cert-manager.io/v1
 kind: Certificate
 
 metadata:
+  name: telenot-knx-tls-cert
+  namespace: external-services
+
+spec:
+  secretName: telenot-knx-tls-cert
+  issuerRef:
+    name: letsencrypt-dns01-issuer
+    kind: ClusterIssuer
+  dnsNames:
+    - PLACEHOLDER
+
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+
+metadata:
   name: verso-tls-cert
   namespace: external-services
 
