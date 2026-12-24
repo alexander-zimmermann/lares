@@ -5,7 +5,7 @@
         siteMonitor: http://core.zimmermann.eu.com
     - Telenot:
         icon: /icons/telenot.svg
-        href: http://telenot-knx.zimmermann.eu.com
+        href: https://telenot-knx.zimmermann.sh
         siteMonitor: http://telenot-knx.zimmermann.eu.com
     - MDT Dali Gateway 1:
         icon: /icons/mdt.svg
