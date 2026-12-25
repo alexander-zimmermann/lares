@@ -50,7 +50,7 @@ mappings:
     dpt: "7.006"
     payload_path: "$.remaining_minutes"
     description: "Haushaltstechnik.Backofen.Restzeit"
-    min_delta: 1
+    min_delta: 0
     seed_on_start: true
   - subject: "miele.backofen.state"
     ga: "17/1/72"
@@ -127,7 +127,7 @@ mappings:
     dpt: "7.006"
     payload_path: "$.remaining_minutes"
     description: "Haushaltstechnik.Dampfgarer.Restzeit"
-    min_delta: 1
+    min_delta: 0
     seed_on_start: true
   - subject: "miele.dampfgarer.state"
     ga: "17/1/152"
@@ -190,7 +190,7 @@ mappings:
     dpt: "7.006"
     payload_path: "$.remaining_minutes"
     description: "Haushaltstechnik.Geschirrspüler.Restzeit"
-    min_delta: 1
+    min_delta: 0
     seed_on_start: true
   - subject: "miele.geschirrspueler.state"
     ga: "17/1/10"
@@ -302,7 +302,7 @@ mappings:
     dpt: "7.006"
     payload_path: "$.remaining_minutes"
     description: "Haushaltstechnik.Mikrowelle.Restzeit"
-    min_delta: 1
+    min_delta: 0
     seed_on_start: true
   - subject: "miele.mikrowelle.state"
     ga: "17/1/112"
