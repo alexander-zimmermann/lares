@@ -147,10 +147,10 @@ spec:
       Cf-Access-Client-Secret: ""
 
 ---
-# Cookie Stripping: Removes Authentik session cookies before forwarding to
-# upstream. No backend needs these — Authentik forwardAuth validates them in
-# a prior middleware step. Prevents embedded devices with small header buffers
-# from 502-ing on the ~4 KB cookie payload.
+# Cookie Stripping: Removes Authentik's and Cloudflare's cookies before
+# forwarding to upstream. No backend needs these — Authentik forwardAuth and
+# Cloudflare's edge check them earlier. Embedded devices with small header
+# buffers answer 502 or drop the whole cookie line, their own session included.
 #
 # The authentik_proxy_* hash is derived from the OAuth2 client ID:
 #   echo -n "<client_id>" | sha256sum | cut -c1-8
@@ -169,6 +169,8 @@ spec:
         - authentik_proxy_da05bc94 # admin door
         - authentik_proxy_7a0c2abb # household door
         - authentik_session
+        - authentik_user_switching
+        - cf_clearance
 
 ---
 # Authentik's admin door (ForwardAuth): the embedded outpost, which lets only platform-admins pass
