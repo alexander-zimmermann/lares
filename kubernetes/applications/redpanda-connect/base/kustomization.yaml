@@ -49,6 +49,7 @@ configMapGenerator:
       - streams/bordbar_from_knx.yaml
       - streams/miele_state.yaml
       - streams/miele_eco.yaml
+      - streams/miele_from_knx.yaml
       - streams/ruuvi.yaml
       - streams/infra_status.yaml
       - streams/forecast.yaml
