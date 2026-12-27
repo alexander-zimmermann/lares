@@ -6630,7 +6630,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/2/1:
   dpt: '1.001'
   function: Haushaltstechnik
@@ -6641,7 +6641,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/2/10:
   dpt: '1.019'
   function: Haushaltstechnik
@@ -6663,7 +6663,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/2/101:
   dpt: '1.017'
   function: Haushaltstechnik
@@ -6674,7 +6674,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/2/103:
   dpt: '1.017'
   function: Haushaltstechnik
@@ -6685,7 +6685,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/2/104:
   dpt: '1.017'
   function: Haushaltstechnik
@@ -6696,7 +6696,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/2/11:
   dpt: '1.001'
   function: Haushaltstechnik
@@ -6707,7 +6707,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/2/110:
   dpt: '7.006'
   function: Haushaltstechnik
@@ -6795,7 +6795,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/2/121:
   dpt: '1.001'
   function: Haushaltstechnik
@@ -6806,7 +6806,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/2/122:
   dpt: '1.011'
   function: Haushaltstechnik
@@ -6905,7 +6905,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/2/130:
   dpt: '1.019'
   function: Haushaltstechnik
@@ -7027,109 +7027,10 @@
   - Erdgeschoss (EG)
   - Küche (E6)
   writable: false
-17/2/160:
-  dpt: '1.003'
-  function: Haushaltstechnik
-  name: Haushaltstechnik.Kochen.Haubenlüfter.Sperren
-  room: Küche (E6)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Erdgeschoss (EG)
-  - Küche (E6)
-  writable: false
-17/2/161:
-  dpt: '1.001'
-  function: Haushaltstechnik
-  name: Haushaltstechnik.Kochen.Haubenlüfter.Ein/Aus
-  room: Küche (E6)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Erdgeschoss (EG)
-  - Küche (E6)
-  writable: false
-17/2/162:
-  dpt: '1.011'
-  function: Haushaltstechnik
-  name: Haushaltstechnik.Kochen.Haubenlüfter.Ein/Aus-Status
-  room: Küche (E6)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Erdgeschoss (EG)
-  - Küche (E6)
-  writable: false
-17/2/163:
-  dpt: '1.003'
-  function: Haushaltstechnik
-  name: Haushaltstechnik.Kochen.Haubenlüfter.Fernsteuerung
-  room: Küche (E6)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Erdgeschoss (EG)
-  - Küche (E6)
-  writable: false
-17/2/166:
-  dpt: '5.010'
-  function: Haushaltstechnik
-  name: Haushaltstechnik.Kochen.Haubenlüfter.Status
-  room: Küche (E6)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Erdgeschoss (EG)
-  - Küche (E6)
-  writable: false
-17/2/167:
-  dpt: '16.001'
-  function: Haushaltstechnik
-  name: Haushaltstechnik.Kochen.Haubenlüfter.Statustext
-  room: Küche (E6)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Erdgeschoss (EG)
-  - Küche (E6)
-  writable: false
-17/2/168:
-  dpt: '1.005'
-  function: Haushaltstechnik
-  name: Haushaltstechnik.Kochen.Haubenlüfter.Störung
-  room: Küche (E6)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Erdgeschoss (EG)
-  - Küche (E6)
-  writable: false
 17/2/17:
   dpt: '16.001'
   function: Haushaltstechnik
   name: Haushaltstechnik.Kochen.Backofen.Programm-Art-Statustext
-  room: Küche (E6)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Erdgeschoss (EG)
-  - Küche (E6)
-  writable: false
-17/2/171:
-  dpt: '1.001'
-  function: Haushaltstechnik
-  name: Haushaltstechnik.Kochen.Haubenlüfter.Licht
-  room: Küche (E6)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Erdgeschoss (EG)
-  - Küche (E6)
-  writable: false
-17/2/172:
-  dpt: '1.011'
-  function: Haushaltstechnik
-  name: Haushaltstechnik.Kochen.Haubenlüfter.Licht-Status
   room: Küche (E6)
   space_path:
   - Anwesen
@@ -7159,39 +7060,6 @@
   - Erdgeschoss (EG)
   - Küche (E6)
   writable: false
-17/2/193:
-  dpt: '5.001'
-  function: Haushaltstechnik
-  name: Haushaltstechnik.Kochen.Haubenlüfter.Lüfterstufe
-  room: Küche (E6)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Erdgeschoss (EG)
-  - Küche (E6)
-  writable: false
-17/2/194:
-  dpt: '5.001'
-  function: Haushaltstechnik
-  name: Haushaltstechnik.Kochen.Haubenlüfter.Lüfterstufe-Status
-  room: Küche (E6)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Erdgeschoss (EG)
-  - Küche (E6)
-  writable: false
-17/2/195:
-  dpt: '5.001'
-  function: Haushaltstechnik
-  name: Haushaltstechnik.Kochen.Haubenlüfter.Fettfilter
-  room: Küche (E6)
-  space_path:
-  - Anwesen
-  - Gebäude
-  - Erdgeschoss (EG)
-  - Küche (E6)
-  writable: false
 17/2/2:
   dpt: '1.011'
   function: Haushaltstechnik
@@ -7213,7 +7081,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/2/21:
   dpt: '1.017'
   function: Haushaltstechnik
@@ -7224,7 +7092,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/2/23:
   dpt: '1.017'
   function: Haushaltstechnik
@@ -7235,7 +7103,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/2/24:
   dpt: '1.017'
   function: Haushaltstechnik
@@ -7246,7 +7114,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/2/3:
   dpt: '1.003'
   function: Haushaltstechnik
@@ -7367,7 +7235,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/2/41:
   dpt: '1.001'
   function: Haushaltstechnik
@@ -7378,7 +7246,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/2/42:
   dpt: '1.011'
   function: Haushaltstechnik
@@ -7499,7 +7367,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/2/52:
   dpt: '1.011'
   function: Haushaltstechnik
@@ -7521,7 +7389,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/2/54:
   dpt: '5.010'
   function: Haushaltstechnik
@@ -7609,7 +7477,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/2/61:
   dpt: '1.017'
   function: Haushaltstechnik
@@ -7620,7 +7488,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/2/7:
   dpt: '16.001'
   function: Haushaltstechnik
@@ -7719,7 +7587,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/2/81:
   dpt: '1.001'
   function: Haushaltstechnik
@@ -7730,7 +7598,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/2/82:
   dpt: '1.011'
   function: Haushaltstechnik
@@ -7851,7 +7719,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/2/92:
   dpt: '1.011'
   function: Haushaltstechnik
@@ -7873,7 +7741,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/2/94:
   dpt: '5.010'
   function: Haushaltstechnik
@@ -7950,7 +7818,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/3/1:
   dpt: '1.001'
   function: Haushaltstechnik
@@ -7961,7 +7829,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/3/10:
   dpt: '1.019'
   function: Haushaltstechnik
@@ -7983,7 +7851,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/3/12:
   dpt: '1.011'
   function: Haushaltstechnik
@@ -8005,7 +7873,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/3/14:
   dpt: '5.010'
   function: Haushaltstechnik
@@ -8093,7 +7961,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/3/21:
   dpt: '1.017'
   function: Haushaltstechnik
@@ -8104,7 +7972,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/3/22:
   dpt: '1.017'
   function: Haushaltstechnik
@@ -8115,7 +7983,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/3/23:
   dpt: '1.017'
   function: Haushaltstechnik
@@ -8126,7 +7994,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/3/24:
   dpt: '1.017'
   function: Haushaltstechnik
@@ -8137,7 +8005,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/3/25:
   dpt: '1.017'
   function: Haushaltstechnik
@@ -8148,7 +8016,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/3/29:
   dpt: '7.006'
   function: Haushaltstechnik
@@ -8159,7 +8027,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/3/3:
   dpt: '1.003'
   function: Haushaltstechnik
@@ -8357,7 +8225,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/4/1:
   dpt: '1.001'
   function: Haushaltstechnik
@@ -8368,7 +8236,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/4/10:
   dpt: '1.019'
   function: Haushaltstechnik
@@ -8390,7 +8258,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/4/12:
   dpt: '1.011'
   function: Haushaltstechnik
@@ -8412,7 +8280,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/4/14:
   dpt: '5.010'
   function: Haushaltstechnik
@@ -8478,7 +8346,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/4/24:
   dpt: '1.017'
   function: Haushaltstechnik
@@ -8489,7 +8357,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/4/25:
   dpt: '1.017'
   function: Haushaltstechnik
@@ -8500,7 +8368,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/4/26:
   dpt: '1.017'
   function: Haushaltstechnik
@@ -8511,7 +8379,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/4/27:
   dpt: '1.017'
   function: Haushaltstechnik
@@ -8522,7 +8390,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/4/28:
   dpt: '1.017'
   function: Haushaltstechnik
@@ -8533,7 +8401,7 @@
   - Gebäude
   - Erdgeschoss (EG)
   - Küche (E6)
-  writable: false
+  writable: true
 17/4/3:
   dpt: '1.003'
   function: Haushaltstechnik

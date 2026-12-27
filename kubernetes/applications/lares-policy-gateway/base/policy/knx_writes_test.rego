@@ -156,6 +156,13 @@ test_a_lock_is_asked_for_on_a_motion_detector_and_a_switch_and_nowhere_else if {
 	answer(decision) == {"refused": "commissioning parameters, counters and clocks", "stage": "rule"}
 }
 
+test_a_kitchen_appliance_is_never_commanded if {
+	every name in ["Haushaltstechnik.Kochen.Backofen.Programm-Start", "Haushaltstechnik.Getränke.Kaffeemaschine.Ein/Aus"] {
+		decision := policy.decision with input as write(name, true)
+		answer(decision) == {"refused": "kitchen appliances are commanded by hand, never by a model", "stage": "rule"}
+	}
+}
+
 test_all_off_takes_true_only if {
 	decision := policy.decision with input as write("Allgemein.Zentral.Anwesen.Alles-Aus", false)
 	answer(decision) == {"refused": "this address takes true, not false", "stage": "rule"}

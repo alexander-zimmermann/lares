@@ -52,6 +52,9 @@ write_rule := any_value if {
 } else := refuses("alarm system and infrastructure status") if {
 	# Sicherheitstechnik is hidden before this is read; named here, a change of the hidden list opens no write
 	entry.function in {"Sicherheit", "Sicherheitstechnik", "Diagnose"}
+} else := refuses("kitchen appliances are commanded by hand, never by a model") if {
+	# The oven heats and nobody has to be in the room
+	entry.function == "Haushaltstechnik"
 } else := refuses("sensor values, switch internals and status feedback are not controls") if {
 	entry.function in {"Sensorik", "Bedienelement", "Entertainment"}
 } else := refuses("meter alarms, reading dates and resets") if {
