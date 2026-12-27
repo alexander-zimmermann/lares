@@ -168,6 +168,8 @@ jobs:
     env:
       MODEL: claude-sonnet-5-5
       MAX_TURNS: 25
+      # The action fails a finished review whose tool calls exceed --max-turns (anthropics/claude-code-action#1795), so the cap sits above the budget.
+      MAX_TURNS_CAP: 50
     outputs:
       ready: ${{ steps.result.outputs.ready }}
       # Renovate Approval passes APPROVED and NOT_DUE (a PR the review skips); COMMENT, REQUEST_CHANGES and none hold it back.
@@ -266,7 +268,7 @@ jobs:
             Return the review through the output schema: `unread`, `verdict`, `review`.
           claude_args: |
             --model ${{ env.MODEL }}
-            --max-turns ${{ env.MAX_TURNS }}
+            --max-turns ${{ env.MAX_TURNS_CAP }}
             --allowedTools "Read,Glob,Grep,Bash(gh api:*),Bash(gh release view:*),Bash(git log:*),Bash(git show:*),WebFetch,WebSearch"
             --disallowedTools "Task,Agent"
             --json-schema '{"type":"object","properties":{"unread":{"type":"array","items":{"type":"string"}},"verdict":{"type":"string","enum":["APPROVED","COMMENT","REQUEST_CHANGES"]},"review":{"type":"string"}},"required":["unread","verdict","review"],"additionalProperties":false}'
