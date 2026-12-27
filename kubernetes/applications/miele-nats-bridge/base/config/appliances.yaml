@@ -9,24 +9,24 @@ appliances:
   - device_id: "000105454657"
     name: geschirrspueler
     model: G7560
-    ga_name: Haushaltstechnik.Geschirrspüler
+    ga_name: Haushaltstechnik.Reinigung.Geschirrspüler
   - device_id: "000138283781"
     name: backofen
     model: H7860BPX
-    ga_name: Haushaltstechnik.Backofen
+    ga_name: Haushaltstechnik.Kochen.Backofen
   - device_id: "000175853376"
     name: tellerwaermer
     model: ESW7020
-    ga_name: Haushaltstechnik.Tellerwärmer
+    ga_name: Haushaltstechnik.Kochen.Tellerwärmer
   - device_id: "000138262731"
     name: mikrowelle
     model: H7840BMX
-    ga_name: Haushaltstechnik.Mikrowelle
+    ga_name: Haushaltstechnik.Kochen.Mikrowelle
   - device_id: "000703326754"
     name: kaffeemaschine
     model: CVA7845
-    ga_name: Haushaltstechnik.Kaffeemaschine
+    ga_name: Haushaltstechnik.Getränke.Kaffeemaschine
   - device_id: "000175805475"
     name: dampfgarer
     model: DGC7845X
-    ga_name: Haushaltstechnik.Dampfgarer
+    ga_name: Haushaltstechnik.Kochen.Dampfgarer

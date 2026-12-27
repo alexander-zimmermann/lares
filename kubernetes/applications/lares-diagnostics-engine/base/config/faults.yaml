@@ -347,7 +347,7 @@ faults:
       # freezer's own Vereisung address in the appliance group, generated
       # from this template (task knx:create-ga-mappings).
       per_device: true
-      name: "Haushaltstechnik.{entity}.Vereisung-Anomalie"
+      name: "Haushaltstechnik.Kühlung.{entity}.Vereisung-Anomalie"
 
   - name: fbh_cold
     sentence: "Ein Raum liegt bei mehr als 50 % Stellwert seit mindestens 2 h
