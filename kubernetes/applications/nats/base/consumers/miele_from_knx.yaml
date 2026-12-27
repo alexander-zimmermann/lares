@@ -1,0 +1,71 @@
+# Durable consumer for the redpanda-connect miele_from_knx pipeline.
+#
+# The 45 Miele command GAs, written by Basalte. The pipeline's header lists each
+# one with its name and the command it becomes.
+apiVersion: jetstream.nats.io/v1beta2
+kind: Consumer
+metadata:
+  name: redpanda-connect-miele-from-knx
+  namespace: nats
+spec:
+  streamName: KNX
+  durableName: redpanda-connect-miele-from-knx
+  filterSubjects:
+    # Backofen
+    - knx.17.2.0
+    - knx.17.2.1
+    - knx.17.2.11
+    - knx.17.2.13
+    - knx.17.2.20
+    - knx.17.2.21
+    - knx.17.2.23
+    - knx.17.2.24
+    # Dampfgarer
+    - knx.17.2.40
+    - knx.17.2.41
+    - knx.17.2.51
+    - knx.17.2.53
+    - knx.17.2.60
+    - knx.17.2.61
+    # Mikrowelle
+    - knx.17.2.80
+    - knx.17.2.81
+    - knx.17.2.91
+    - knx.17.2.93
+    - knx.17.2.100
+    - knx.17.2.101
+    - knx.17.2.103
+    - knx.17.2.104
+    # Tellerwärmer
+    - knx.17.2.120
+    - knx.17.2.121
+    # Geschirrspüler
+    - knx.17.3.0
+    - knx.17.3.1
+    - knx.17.3.11
+    - knx.17.3.13
+    - knx.17.3.20
+    - knx.17.3.21
+    - knx.17.3.22
+    - knx.17.3.23
+    - knx.17.3.24
+    - knx.17.3.25
+    - knx.17.3.29
+    # Kaffeemaschine
+    - knx.17.4.0
+    - knx.17.4.1
+    - knx.17.4.11
+    - knx.17.4.13
+    - knx.17.4.23
+    - knx.17.4.24
+    - knx.17.4.25
+    - knx.17.4.26
+    - knx.17.4.27
+    - knx.17.4.28
+  deliverPolicy: new
+  ackPolicy: explicit
+  # nats-operator default surfaces as 1ns, which counts every message as failed
+  # before it can be acked.
+  ackWait: 15s
+  # Never a second delivery: it could brew a second coffee or start an oven again.
+  maxDeliver: 1

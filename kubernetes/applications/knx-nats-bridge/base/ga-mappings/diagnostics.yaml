@@ -349,10 +349,10 @@ mappings:
     min_delta: 0
     seed_on_start: true
   - subject: "fault.freezer_icing.2-2-227"
-    ga: "17/1/170"
+    ga: "17/1/77"
     dpt: "5.010"
     payload_path: "$.severity_level"
-    description: "Haushaltstechnik.Gefrierschrank.Vereisung-Anomalie"
+    description: "Haushaltstechnik.Kühlung.Gefrierschrank.Vereisung-Anomalie"
     min_delta: 0
     seed_on_start: true
   - subject: "fault.heat_recovery_decay.kwl"

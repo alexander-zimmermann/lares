@@ -1,0 +1,132 @@
+# Miele appliance GAs -> miele-nats-bridge commands.
+#
+#   knx.17.2.0    Backofen.Sperren                        (1.003) -> miele.backofen.command.lock
+#   knx.17.2.1    Backofen.Ein/Aus                        (1.001) -> miele.backofen.command.power
+#   knx.17.2.11   Backofen.Licht                          (1.001) -> miele.backofen.command.light
+#   knx.17.2.13   Backofen.Programm                       (5.010) -> miele.backofen.command.program
+#   knx.17.2.20   Backofen.Programm-Start                 (1.017) -> miele.backofen.command.start
+#   knx.17.2.21   Backofen.Programm-Stop                  (1.017) -> miele.backofen.command.stop
+#   knx.17.2.23   Backofen.Programm-Heißluft-Plus         (1.017) -> miele.backofen.command.program 13, 160 °C, 60 min
+#   knx.17.2.24   Backofen.Programm-Ober-/Unterhitze      (1.017) -> miele.backofen.command.program 24, 180 °C, 60 min
+#   knx.17.2.40   Dampfgarer.Sperren                      (1.003) -> miele.dampfgarer.command.lock
+#   knx.17.2.41   Dampfgarer.Ein/Aus                      (1.001) -> miele.dampfgarer.command.power
+#   knx.17.2.51   Dampfgarer.Licht                        (1.001) -> miele.dampfgarer.command.light
+#   knx.17.2.53   Dampfgarer.Programm                     (5.010) -> miele.dampfgarer.command.program
+#   knx.17.2.60   Dampfgarer.Programm-Start               (1.017) -> miele.dampfgarer.command.start
+#   knx.17.2.61   Dampfgarer.Programm-Stop                (1.017) -> miele.dampfgarer.command.stop
+#   knx.17.2.80   Mikrowelle.Sperren                      (1.003) -> miele.mikrowelle.command.lock
+#   knx.17.2.81   Mikrowelle.Ein/Aus                      (1.001) -> miele.mikrowelle.command.power
+#   knx.17.2.91   Mikrowelle.Licht                        (1.001) -> miele.mikrowelle.command.light
+#   knx.17.2.93   Mikrowelle.Programm                     (5.010) -> miele.mikrowelle.command.program
+#   knx.17.2.100  Mikrowelle.Programm-Start               (1.017) -> miele.mikrowelle.command.start
+#   knx.17.2.101  Mikrowelle.Programm-Stop                (1.017) -> miele.mikrowelle.command.stop
+#   knx.17.2.103  Mikrowelle.Programm-Heißluft-Plus       (1.017) -> miele.mikrowelle.command.program 13, 160 °C, 60 min
+#   knx.17.2.104  Mikrowelle.Programm-Ober-/Unterhitze    (1.017) -> miele.mikrowelle.command.program 24, 180 °C, 60 min
+#   knx.17.2.120  Tellerwärmer.Sperren                    (1.003) -> miele.tellerwaermer.command.lock
+#   knx.17.2.121  Tellerwärmer.Ein/Aus                    (1.001) -> miele.tellerwaermer.command.power
+#   knx.17.3.0    Geschirrspüler.Sperren                  (1.003) -> miele.geschirrspueler.command.lock
+#   knx.17.3.1    Geschirrspüler.Ein/Aus                  (1.001) -> miele.geschirrspueler.command.power
+#   knx.17.3.11   Geschirrspüler.Licht                    (1.001) -> miele.geschirrspueler.command.light
+#   knx.17.3.13   Geschirrspüler.Programm                 (5.010) -> miele.geschirrspueler.command.program
+#   knx.17.3.20   Geschirrspüler.Programm-Start           (1.017) -> miele.geschirrspueler.command.start
+#   knx.17.3.21   Geschirrspüler.Programm-Stop            (1.017) -> miele.geschirrspueler.command.stop
+#   knx.17.3.22   Geschirrspüler.Programm-Pause           (1.017) -> miele.geschirrspueler.command.pause
+#   knx.17.3.23   Geschirrspüler.Programm-ECO             (1.017) -> miele.geschirrspueler.command.program 3
+#   knx.17.3.24   Geschirrspüler.Programm-Auto            (1.017) -> miele.geschirrspueler.command.program 7
+#   knx.17.3.25   Geschirrspüler.Programm-QuickPowerWash  (1.017) -> miele.geschirrspueler.command.program 13
+#   knx.17.3.29   Geschirrspüler.Startzeit                (7.006) -> miele.geschirrspueler.command.start_time
+#   knx.17.4.0    Kaffeemaschine.Sperren                  (1.003) -> miele.kaffeemaschine.command.lock
+#   knx.17.4.1    Kaffeemaschine.Ein/Aus                  (1.001) -> miele.kaffeemaschine.command.power
+#   knx.17.4.11   Kaffeemaschine.Licht                    (1.001) -> miele.kaffeemaschine.command.light
+#   knx.17.4.13   Kaffeemaschine.Programm                 (5.010) -> miele.kaffeemaschine.command.program
+#   knx.17.4.23   Kaffeemaschine.Programm-Espresso        (1.017) -> miele.kaffeemaschine.command.program 2
+#   knx.17.4.24   Kaffeemaschine.Programm-Kaffee          (1.017) -> miele.kaffeemaschine.command.program 3
+#   knx.17.4.25   Kaffeemaschine.Programm-Kaffee-Lang     (1.017) -> miele.kaffeemaschine.command.program 4
+#   knx.17.4.26   Kaffeemaschine.Programm-Cappuccino      (1.017) -> miele.kaffeemaschine.command.program 5
+#   knx.17.4.27   Kaffeemaschine.Programm-Latte-Macchiato (1.017) -> miele.kaffeemaschine.command.program 7
+#   knx.17.4.28   Kaffeemaschine.Programm-Caffè-Latte     (1.017) -> miele.kaffeemaschine.command.program 10
+#
+# Every appliance has a block of 40 addresses, and a place in the block means
+# the same function on each of them; only places 23 to 28 are its own programs.
+#
+# Each command carries {"value": ..., "ts": ...}. `ts` is the time of the
+# telegram: the bridge drops a command older than 30 s, so nothing starts late.
+# Switches go out as real bools, the bridge refuses 0 and 1. A press (1) on a
+# button sends its command; a release (0) sends nothing.
+#
+# A program button selects and starts. The oven programs need a temperature and
+# a duration, which the button brings along. The program numbers are the
+# compacted ones of Programm-Status.
+#
+# Core NATS to the bridge. The MIELE stream records the commands as well
+# (miele.>), but no consumer reads them.
+input:
+  # Consumer (filterSubjects on the 45 GAs) is declared as a CRD in
+  # nats/base/consumers/miele_from_knx.yaml.
+  nats_jetstream:
+    urls: ["nats://nats.nats.svc:4222"]
+    auth:
+      user: redpanda-connect
+      password: ${NATS_PASSWORD}
+    stream: KNX
+    durable: redpanda-connect-miele-from-knx
+    bind: true
+    # Join the trace carried in the NATS headers
+    extract_tracing_map: root = @
+
+pipeline:
+  processors:
+    - mapping: |
+        let ga = meta("nats_subject").split(".")
+        let sub = $ga.index(3).number()
+        let place = $sub % 40
+        let device = match $ga.index(2) + "/" + ($sub - $place).string() {
+          "2/0" => "backofen",
+          "2/40" => "dampfgarer",
+          "2/80" => "mikrowelle",
+          "2/120" => "tellerwaermer",
+          "3/0" => "geschirrspueler",
+          "4/0" => "kaffeemaschine",
+        }
+        let function = match $place {
+          0 => "lock",
+          1 => "power",
+          11 => "light",
+          20 => "start",
+          21 => "stop",
+          22 => "pause",
+          29 => "start_time",
+          _ => "program",
+        }
+        let hot_air = {"value": 13, "temperature_c": 160, "duration_minutes": 60}
+        let top_bottom_heat = {"value": 24, "temperature_c": 180, "duration_minutes": 60}
+        let program_button = {
+          "backofen": {"23": $hot_air, "24": $top_bottom_heat},
+          "mikrowelle": {"23": $hot_air, "24": $top_bottom_heat},
+          "geschirrspueler": {"23": {"value": 3}, "24": {"value": 7}, "25": {"value": 13}},
+          "kaffeemaschine": {
+            "23": {"value": 2}, "24": {"value": 3}, "25": {"value": 4},
+            "26": {"value": 5}, "27": {"value": 7}, "28": {"value": 10}
+          }
+        }.get($device + "." + $place.string())
+        let on = this.value == true || this.value == 1
+        let command = match {
+          $program_button != null => $program_button,
+          $function == "program" || $function == "start_time" => {"value": this.value.number()},
+          _ => {"value": $on},
+        }
+        let is_button = $program_button != null || ["start", "stop", "pause"].contains($function)
+        root = if $is_button && !$on { deleted() } else { $command.assign({"ts": this.ts}) }
+        meta miele_subject = "miele." + $device + ".command." + $function
+
+output:
+  nats:
+    urls: ["nats://nats.nats.svc:4222"]
+    auth:
+      user: redpanda-connect
+      password: ${NATS_PASSWORD}
+    subject: ${! meta("miele_subject") }
+    # Carry the trace context as a NATS header
+    inject_tracing_map: meta traceparent = this.traceparent
+    metadata:
+      include_patterns: ["^traceparent$"]

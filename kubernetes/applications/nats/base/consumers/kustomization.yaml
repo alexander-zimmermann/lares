@@ -10,5 +10,6 @@ resources:
   - warp_mode_buttons_from_knx.yaml
   - dyson_from_knx.yaml
   - midea_from_knx.yaml
+  - miele_from_knx.yaml
   - bordbar_from_knx.yaml
   - agent_trigger_episode.yaml

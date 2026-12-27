@@ -1,0 +1,151 @@
+# Real messages with made-up times
+tests:
+  - name: Sperren locks the oven
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"ga":"17/2/0","name":"Haushaltstechnik.Kochen.Backofen.Sperren","dpt":"1.003","value":true,"source":"1.1.160","ts":"2026-01-01T00:00:03.473466Z"}'
+        metadata:
+          nats_subject: knx.17.2.0
+    output_batches:
+      - - json_equals:
+            value: true
+            ts: "2026-01-01T00:00:03.473466Z"
+          metadata_equals:
+            miele_subject: miele.backofen.command.lock
+
+  - name: Ein/Aus switches the plate warmer off
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"ga":"17/2/121","name":"Haushaltstechnik.Kochen.Tellerwärmer.Ein/Aus","dpt":"1.001","value":false,"source":"1.1.160","ts":"2026-01-01T00:00:03.473466Z"}'
+        metadata:
+          nats_subject: knx.17.2.121
+    output_batches:
+      - - json_equals:
+            value: false
+            ts: "2026-01-01T00:00:03.473466Z"
+          metadata_equals:
+            miele_subject: miele.tellerwaermer.command.power
+
+  - name: Licht switches the light of the steam oven on
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"ga":"17/2/51","name":"Haushaltstechnik.Kochen.Dampfgarer.Licht","dpt":"1.001","value":true,"source":"1.1.160","ts":"2026-01-01T00:00:03.473466Z"}'
+        metadata:
+          nats_subject: knx.17.2.51
+    output_batches:
+      - - json_equals:
+            value: true
+            ts: "2026-01-01T00:00:03.473466Z"
+          metadata_equals:
+            miele_subject: miele.dampfgarer.command.light
+
+  - name: Programm passes the number on
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"ga":"17/4/13","name":"Haushaltstechnik.Getränke.Kaffeemaschine.Programm","dpt":"5.010","value":5,"source":"1.1.160","ts":"2026-01-01T00:00:03.473466Z"}'
+        metadata:
+          nats_subject: knx.17.4.13
+    output_batches:
+      - - json_equals:
+            value: 5
+            ts: "2026-01-01T00:00:03.473466Z"
+          metadata_equals:
+            miele_subject: miele.kaffeemaschine.command.program
+
+  - name: Startzeit passes the minutes on
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"ga":"17/3/29","name":"Haushaltstechnik.Reinigung.Geschirrspüler.Startzeit","dpt":"7.006","value":90,"source":"1.1.160","ts":"2026-01-01T00:00:03.473466Z"}'
+        metadata:
+          nats_subject: knx.17.3.29
+    output_batches:
+      - - json_equals:
+            value: 90
+            ts: "2026-01-01T00:00:03.473466Z"
+          metadata_equals:
+            miele_subject: miele.geschirrspueler.command.start_time
+
+  - name: a press on Programm-Stop stops the microwave
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"ga":"17/2/101","name":"Haushaltstechnik.Kochen.Mikrowelle.Programm-Stop","dpt":"1.017","value":true,"source":"1.1.160","ts":"2026-01-01T00:00:03.473466Z"}'
+        metadata:
+          nats_subject: knx.17.2.101
+    output_batches:
+      - - json_equals:
+            value: true
+            ts: "2026-01-01T00:00:03.473466Z"
+          metadata_equals:
+            miele_subject: miele.mikrowelle.command.stop
+
+  - name: letting go of Programm-Start is ignored
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"ga":"17/2/20","name":"Haushaltstechnik.Kochen.Backofen.Programm-Start","dpt":"1.017","value":false,"source":"1.1.160","ts":"2026-01-01T00:00:03.473466Z"}'
+        metadata:
+          nats_subject: knx.17.2.20
+    output_batches: []
+
+  - name: a press on Programm-ECO starts program 3 of the dishwasher
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"ga":"17/3/23","name":"Haushaltstechnik.Reinigung.Geschirrspüler.Programm-ECO","dpt":"1.017","value":true,"source":"1.1.160","ts":"2026-01-01T00:00:03.473466Z"}'
+        metadata:
+          nats_subject: knx.17.3.23
+    output_batches:
+      - - json_equals:
+            value: 3
+            ts: "2026-01-01T00:00:03.473466Z"
+          metadata_equals:
+            miele_subject: miele.geschirrspueler.command.program
+
+  - name: letting go of Programm-Heißluft-Plus is ignored
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"ga":"17/2/23","name":"Haushaltstechnik.Kochen.Backofen.Programm-Heißluft-Plus","dpt":"1.017","value":false,"source":"1.1.160","ts":"2026-01-01T00:00:03.473466Z"}'
+        metadata:
+          nats_subject: knx.17.2.23
+    output_batches: []
+
+  - name: a press on Programm-Heißluft-Plus brings temperature and duration
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"ga":"17/2/23","name":"Haushaltstechnik.Kochen.Backofen.Programm-Heißluft-Plus","dpt":"1.017","value":true,"source":"1.1.160","ts":"2026-01-01T00:00:03.473466Z"}'
+        metadata:
+          nats_subject: knx.17.2.23
+    output_batches:
+      - - json_equals:
+            value: 13
+            temperature_c: 160
+            duration_minutes: 60
+            ts: "2026-01-01T00:00:03.473466Z"
+          metadata_equals:
+            miele_subject: miele.backofen.command.program
+
+  - name: a press on Programm-Ober-/Unterhitze brings temperature and duration
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"ga":"17/2/104","name":"Haushaltstechnik.Kochen.Mikrowelle.Programm-Ober-/Unterhitze","dpt":"1.017","value":true,"source":"1.1.160","ts":"2026-01-01T00:00:03.473466Z"}'
+        metadata:
+          nats_subject: knx.17.2.104
+    output_batches:
+      - - json_equals:
+            value: 24
+            temperature_c: 180
+            duration_minutes: 60
+            ts: "2026-01-01T00:00:03.473466Z"
+          metadata_equals:
+            miele_subject: miele.mikrowelle.command.program
+
+  - name: a press on Programm-Caffè-Latte starts program 10 of the coffee machine
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"ga":"17/4/28","name":"Haushaltstechnik.Getränke.Kaffeemaschine.Programm-Caffè-Latte","dpt":"1.017","value":true,"source":"1.1.160","ts":"2026-01-01T00:00:03.473466Z"}'
+        metadata:
+          nats_subject: knx.17.4.28
+    output_batches:
+      - - json_equals:
+            value: 10
+            ts: "2026-01-01T00:00:03.473466Z"
+          metadata_equals:
+            miele_subject: miele.kaffeemaschine.command.program
