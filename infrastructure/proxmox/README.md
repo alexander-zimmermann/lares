@@ -114,9 +114,10 @@ From the repo root (uses [go-task](https://taskfile.dev)):
   opentofu ALL=(root) NOPASSWD: /usr/bin/pvenode
   opentofu ALL=(root) NOPASSWD: /usr/bin/pvesubscription
   opentofu ALL=(root) NOPASSWD: /usr/bin/tee /var/lib/vz/*
+  opentofu ALL=(root) NOPASSWD: /usr/bin/tee /usr/local/bin/pve-remove-nag.sh
   opentofu ALL=(root) NOPASSWD: /usr/bin/tee /etc/apt/apt.conf.d/no-nag-script
-  opentofu ALL=(root) NOPASSWD: /usr/bin/rm -f /etc/apt/apt.conf.d/no-nag-script
-  opentofu ALL=(root) NOPASSWD: /usr/bin/apt-get install -y -qq --reinstall proxmox-widget-toolkit
+  opentofu ALL=(root) NOPASSWD: /usr/bin/rm -f /etc/apt/apt.conf.d/no-nag-script /usr/local/bin/pve-remove-nag.sh
+  opentofu ALL=(root) NOPASSWD: /usr/bin/apt-get install -y -qq --reinstall proxmox-widget-toolkit pve-yew-mobile-gui
   opentofu ALL=(root) NOPASSWD: /usr/bin/tee /etc/apt/sources.list.d/debian-backports.sources
   opentofu ALL=(root) NOPASSWD: /usr/bin/apt-get update -qq
   opentofu ALL=(root) NOPASSWD: /usr/bin/apt-get install -y -qq -t trixie-backports prometheus-smartctl-exporter

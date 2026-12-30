@@ -83,9 +83,9 @@ variable "proxmox_subscription_key" {
 
 variable "disable_subscription_nag" {
   description = <<EOT
-    Patch the "No valid subscription" dialog out of the web UI: an APT hook
-    edits proxmoxlib.js after every proxmox-widget-toolkit install or upgrade.
-    When false, the hook is removed and the toolkit reinstalled as shipped.
+    Patch the "No valid subscription" dialog out of the desktop and the mobile
+    web UI: an APT hook patches both after every package install or upgrade.
+    When false, the hook is removed and both are reinstalled as shipped.
   EOT
   type        = bool
   default     = true

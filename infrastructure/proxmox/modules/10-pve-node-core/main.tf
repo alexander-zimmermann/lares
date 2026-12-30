@@ -99,30 +99,64 @@ resource "terraform_data" "subscription" {
 ###############################################################################
 ## Subscription nag
 ###############################################################################
-## PVE has no API for it, so it is applied over SSH, as on the PBS VM (60-pbs-core): an APT hook patches
-## the nag out of proxmoxlib.js after every proxmox-widget-toolkit install or upgrade.
+## PVE has no API for it, so it is applied over SSH: an APT hook patches the nag out of the desktop and the
+## mobile UI after every package install or upgrade. pve-remove-nag.sh is taken over unchanged from
+## https://community-scripts.org/scripts/post-pve-install
 ## Each sudo call must match a line in /etc/sudoers.d/opentofu word for word (see the README); -n fails instead of prompting.
 locals {
   nag_script_path = "/tmp/subscription_nag.sh"
   nag_hook        = "/etc/apt/apt.conf.d/no-nag-script"
+  nag_patch       = "/usr/local/bin/pve-remove-nag.sh"
   toolkit_js      = "/usr/share/javascript/proxmox-widget-toolkit/proxmoxlib.js"
+  mobile_tpl      = "/usr/share/pve-yew-mobile-gui/index.html.tpl"
 
-  ## The reinstall runs the hook right away, or restores the original. apt only warns when it cannot
-  ## reinstall, and the sed may stop matching one day, so the last line checks the result.
+  ## The mobile UI is WebAssembly, which sed cannot patch, so a script in its page gives every node without
+  ## a support level one. The reinstall runs the hook right away, or restores the originals. apt only warns
+  ## when it cannot reinstall, and a sed may stop matching one day, so the last lines check the result.
   nag_script = <<-BASH
     #!/usr/bin/env bash
     set -euo pipefail
     %{if var.disable_subscription_nag}
+    sudo -n tee ${local.nag_patch} >/dev/null <<'PATCH'
+    #!/bin/sh
+    WEB_JS=${local.toolkit_js}
+    if [ -s "$WEB_JS" ] && ! grep -q NoMoreNagging "$WEB_JS"; then
+        echo "Patching Web UI nag..."
+        sed -i -e "/data\.status/ s/!//" -e "/data\.status/ s/active/NoMoreNagging/" "$WEB_JS"
+    fi
+
+    MOBILE_TPL=${local.mobile_tpl}
+    if [ -s "$MOBILE_TPL" ] && ! grep -q NoMoreNagging "$MOBILE_TPL"; then
+        echo "Patching Mobile UI nag..."
+        sed -i '/<head>/r /dev/stdin' "$MOBILE_TPL" <<'HTML'
+      <script>
+        // NoMoreNagging
+        const nativeFetch = window.fetch.bind(window);
+        window.fetch = async (...args) => {
+          const res = await nativeFetch(...args);
+          const path = new URL(String(args[0]?.url ?? args[0]), location.href).pathname;
+          if (!['/api2/json/nodes', '/api2/extjs/nodes'].includes(path)) return res;
+          const body = await res.clone().json().catch(() => null);
+          if (!Array.isArray(body?.data)) return res;
+          body.data.forEach((node) => { if (!node.level) node.level = 'NoMoreNagging'; });
+          return new Response(JSON.stringify(body), { status: res.status, headers: res.headers });
+        };
+      </script>
+    HTML
+    fi
+    PATCH
     sudo -n tee ${local.nag_hook} >/dev/null <<'HOOK'
-    DPkg::Post-Invoke { "if [ -s ${local.toolkit_js} ] && ! grep -q -F 'NoMoreNagging' ${local.toolkit_js}; then sed -i '/data\.status/{s/\!//;s/active/NoMoreNagging/}' ${local.toolkit_js}; fi" };
+    DPkg::Post-Invoke { "sh ${local.nag_patch}"; };
     HOOK
     %{else}
-    sudo -n rm -f ${local.nag_hook}
+    sudo -n rm -f ${local.nag_hook} ${local.nag_patch}
     %{endif}
     sudo -n apt-get update -qq
-    sudo -n apt-get install -y -qq --reinstall proxmox-widget-toolkit
+    sudo -n apt-get install -y -qq --reinstall proxmox-widget-toolkit pve-yew-mobile-gui
     %{if var.disable_subscription_nag}
-    grep -q -F 'NoMoreNagging' ${local.toolkit_js} || { echo "the subscription nag is still in ${local.toolkit_js}" >&2; exit 1; }
+    for file in ${local.toolkit_js} ${local.mobile_tpl}; do
+      grep -q NoMoreNagging "$file" || { echo "the subscription nag is still in $file" >&2; exit 1; }
+    done
     %{endif}
   BASH
 }
