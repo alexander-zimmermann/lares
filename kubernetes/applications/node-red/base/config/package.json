@@ -4,7 +4,7 @@
     "version": "0.0.1",
     "private": true,
     "dependencies": {
-        "node-red-contrib-feiertage-germany": "1.6.2",
+        "node-red-contrib-feiertage-germany": "1.6.3",
         "node-red-contrib-moment": "5.0.0",
         "node-red-contrib-nats-suite": "0.4.0",
         "passport-openidconnect": "0.1.2"
