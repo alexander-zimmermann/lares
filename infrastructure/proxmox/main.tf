@@ -337,6 +337,7 @@ module "pve_node_core" {
   enable_no_subscription_repository = try(local.pve_node.core[each.key].repositories.no_subscription, true)
   enable_enterprise_repository      = try(local.pve_node.core[each.key].repositories.enterprise, false)
   enable_ceph_repository            = try(local.pve_node.core[each.key].repositories.ceph, false)
+  disable_subscription_nag          = try(local.pve_node.core[each.key].disable_subscription_nag, true)
 
   ## Local content types
   local_content_types = local.pve_node.core[each.key].local_content_types

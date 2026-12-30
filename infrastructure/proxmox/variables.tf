@@ -144,7 +144,8 @@ variable "pbs_realm_openid_client_keys" {
 variable "pve_node_core_subscription_keys" {
   description = <<EOT
     Map of Proxmox subscription keys (node name => key). If a node is not in the map
-    or has an empty key, no subscription is set. Sensitive value.
+    or has an empty key, it runs without a subscription and a key on it is deleted.
+    Sensitive value.
   EOT
   type        = map(string)
   default     = {}
