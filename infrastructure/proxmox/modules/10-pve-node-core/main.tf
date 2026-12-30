@@ -73,9 +73,8 @@ resource "proxmox_apt_repository" "enable_ceph" {
 ###############################################################################
 ## Subscription Key
 ###############################################################################
-resource "terraform_data" "set_subscription" {
-  count = var.proxmox_subscription_key != "" ? 1 : 0
-
+## Without a key, the one on the node is deleted
+resource "terraform_data" "subscription" {
   triggers_replace = [
     var.proxmox_subscription_key
   ]
@@ -91,8 +90,70 @@ resource "terraform_data" "set_subscription" {
 
   provisioner "remote-exec" {
     inline = [
-      "sudo /usr/bin/pvesubscription set ${var.proxmox_subscription_key}"
+      var.proxmox_subscription_key != "" ? "sudo -n /usr/bin/pvesubscription set ${var.proxmox_subscription_key}" : "sudo -n /usr/bin/pvesubscription delete"
     ]
+  }
+}
+
+
+###############################################################################
+## Subscription nag
+###############################################################################
+## PVE has no API for it, so it is applied over SSH, as on the PBS VM (60-pbs-core): an APT hook patches
+## the nag out of proxmoxlib.js after every proxmox-widget-toolkit install or upgrade.
+## Each sudo call must match a line in /etc/sudoers.d/opentofu word for word (see the README); -n fails instead of prompting.
+locals {
+  nag_script_path = "/tmp/subscription_nag.sh"
+  nag_hook        = "/etc/apt/apt.conf.d/no-nag-script"
+  toolkit_js      = "/usr/share/javascript/proxmox-widget-toolkit/proxmoxlib.js"
+
+  ## The reinstall runs the hook right away, or restores the original. apt only warns when it cannot
+  ## reinstall, and the sed may stop matching one day, so the last line checks the result.
+  nag_script = <<-BASH
+    #!/usr/bin/env bash
+    set -euo pipefail
+    %{if var.disable_subscription_nag}
+    sudo -n tee ${local.nag_hook} >/dev/null <<'HOOK'
+    DPkg::Post-Invoke { "if [ -s ${local.toolkit_js} ] && ! grep -q -F 'NoMoreNagging' ${local.toolkit_js}; then sed -i '/data\.status/{s/\!//;s/active/NoMoreNagging/}' ${local.toolkit_js}; fi" };
+    HOOK
+    %{else}
+    sudo -n rm -f ${local.nag_hook}
+    %{endif}
+    sudo -n apt-get update -qq
+    sudo -n apt-get install -y -qq --reinstall proxmox-widget-toolkit
+    %{if var.disable_subscription_nag}
+    grep -q -F 'NoMoreNagging' ${local.toolkit_js} || { echo "the subscription nag is still in ${local.toolkit_js}" >&2; exit 1; }
+    %{endif}
+  BASH
+}
+
+resource "terraform_data" "subscription_nag" {
+  triggers_replace = [sha256(local.nag_script)]
+
+  ## apt-get update reads every source, so the repositories and the subscription must be settled first
+  depends_on = [
+    proxmox_apt_repository.enable_no_subscription,
+    proxmox_apt_repository.enable_enterprise,
+    proxmox_apt_repository.enable_ceph,
+    terraform_data.subscription,
+  ]
+
+  connection {
+    type        = "ssh"
+    host        = var.ssh_hostname
+    user        = var.ssh_username
+    port        = var.ssh_port
+    private_key = file(pathexpand(var.ssh_private_key))
+    timeout     = "60s"
+  }
+
+  provisioner "file" {
+    content     = local.nag_script
+    destination = local.nag_script_path
+  }
+
+  provisioner "remote-exec" {
+    inline = ["/usr/bin/env bash ${local.nag_script_path}"]
   }
 }
 
@@ -186,7 +247,9 @@ resource "terraform_data" "smartctl_exporter" {
     proxmox_apt_repository.enable_no_subscription,
     proxmox_apt_repository.enable_enterprise,
     proxmox_apt_repository.enable_ceph,
-    terraform_data.set_subscription,
+    terraform_data.subscription,
+    ## Both take the dpkg lock
+    terraform_data.subscription_nag,
   ]
 
   connection {

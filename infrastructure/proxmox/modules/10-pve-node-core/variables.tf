@@ -73,12 +73,22 @@ variable "enable_ceph_repository" {
 ###############################################################################
 variable "proxmox_subscription_key" {
   description = <<EOT
-    Proxmox subscription key to activate. If left empty, no key will be set.
-    Use `pvesubscription set <KEY>` manually if you prefer.
+    Proxmox subscription key to activate. If left empty, the key on the node
+    is deleted.
   EOT
   type        = string
   default     = ""
   sensitive   = true
+}
+
+variable "disable_subscription_nag" {
+  description = <<EOT
+    Patch the "No valid subscription" dialog out of the web UI: an APT hook
+    edits proxmoxlib.js after every proxmox-widget-toolkit install or upgrade.
+    When false, the hook is removed and the toolkit reinstalled as shipped.
+  EOT
+  type        = bool
+  default     = true
 }
 
 

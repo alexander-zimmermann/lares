@@ -8,7 +8,11 @@ pve_node_core:
 
     local_content_types: ["iso", "vztmpl", "snippets", "import"]
 
+    ## No subscription: the enterprise repositories (PVE and Ceph) answer 401 without a key
     repositories:
-      no_subscription: false
-      enterprise: true
-      ceph: true
+      no_subscription: true
+      enterprise: false
+      ceph: false
+
+    ## Patch the "No valid subscription" dialog out of the web UI
+    disable_subscription_nag: true

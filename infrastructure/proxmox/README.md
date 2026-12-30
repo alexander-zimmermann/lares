@@ -11,7 +11,7 @@
 I describe my Proxmox setup in YAML manifests, `locals.tf` stitches them together, and [OpenTofu](https://opentofu.org/) plus the [`bpg/proxmox`](https://github.com/bpg/terraform-provider-proxmox) provider make it happen (the Backup Server side uses [`rfdrew/pbs`](https://github.com/rfdrew/terraform-provider-pbs)). That covers:
 
 - **Cluster-wide config** — ACME for PVE UI certs, backup jobs to PBS, hardware mappings (USB), users, OIDC realms (the default login goes through Layer-3 Authentik; the `pve` realm stays as break-glass).
-- **Per-node config** — repositories, network, optional subscription keys, and the SMART exporter for Prometheus (Debian backports, installed over SSH).
+- **Per-node config** — repositories, network, optional subscription keys, the subscription nag, and the SMART exporter for Prometheus (Debian backports); the last three over SSH.
 - **OS images** — declarative download + SHA-256/SHA-512 checksum verification (Debian Trixie, Ubuntu Noble/Plucky, Windows 11 25H2 + virtio).
 - **Cloud-init modules** — reusable blocks for users, vendor bootstrap, network.
 - **Templates** — VM and LXC templates (hardware shapes, OS type).
@@ -99,7 +99,7 @@ From the repo root (uses [go-task](https://taskfile.dev)):
   pve_cluster_token_id     = "…"
   pve_cluster_token_secret = "…"
   pve_cluster_password     = "…"  # optional, for console access
-  pve_node_core_subscription_keys = {
+  pve_node_core_subscription_keys = {  # only for nodes with a subscription
     pve-1 = "…"
   }
   ```
@@ -114,6 +114,9 @@ From the repo root (uses [go-task](https://taskfile.dev)):
   opentofu ALL=(root) NOPASSWD: /usr/bin/pvenode
   opentofu ALL=(root) NOPASSWD: /usr/bin/pvesubscription
   opentofu ALL=(root) NOPASSWD: /usr/bin/tee /var/lib/vz/*
+  opentofu ALL=(root) NOPASSWD: /usr/bin/tee /etc/apt/apt.conf.d/no-nag-script
+  opentofu ALL=(root) NOPASSWD: /usr/bin/rm -f /etc/apt/apt.conf.d/no-nag-script
+  opentofu ALL=(root) NOPASSWD: /usr/bin/apt-get install -y -qq --reinstall proxmox-widget-toolkit
   opentofu ALL=(root) NOPASSWD: /usr/bin/tee /etc/apt/sources.list.d/debian-backports.sources
   opentofu ALL=(root) NOPASSWD: /usr/bin/apt-get update -qq
   opentofu ALL=(root) NOPASSWD: /usr/bin/apt-get install -y -qq -t trixie-backports prometheus-smartctl-exporter
