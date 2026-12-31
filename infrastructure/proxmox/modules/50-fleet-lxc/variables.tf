@@ -283,11 +283,11 @@ variable "override_dns" {
 
 variable "dns_servers" {
   description = <<EOT
-    DNS resolver IP addresses (IPv4/IPv6). Defaults to Cloudflare 1.1.1.1 and
-    2606:4700:4700::1111.
+    DNS resolver IP addresses (IPv4/IPv6). Defaults to Google Public DNS
+    8.8.8.8 and 2001:4860:4860::8888.
   EOT
   type        = list(string)
-  default     = ["1.1.1.1", "2606:4700:4700::1111"]
+  default     = ["8.8.8.8", "2001:4860:4860::8888"]
 
   validation {
     condition     = length(var.dns_servers) > 0

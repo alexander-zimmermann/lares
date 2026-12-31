@@ -26,10 +26,10 @@ variable "timezone" {
 variable "dns_servers" {
   description = <<EOT
     List of DNS servers to configure on the node. These will be used for
-    name resolution. Defaults to Cloudflare's IPv4 and IPv6 DNS.
+    name resolution. Defaults to Google Public DNS over IPv4 and IPv6.
   EOT
   type        = list(string)
-  default     = ["1.1.1.1", "2606:4700:4700::1111"]
+  default     = ["8.8.8.8", "2001:4860:4860::8888"]
 }
 
 variable "dns_search_domain" {
