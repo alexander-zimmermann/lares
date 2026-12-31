@@ -24,12 +24,16 @@ alerting:
 # Statically declared endpoints; everything else is discovered by the sidecar
 # from the IngressRoute annotations.
 endpoints:
-  - name: Cloudflare DNS
+  # The UDM's upstream resolver
+  - name: Google DNS
     group: External
-    url: https://1.1.1.1
+    url: "8.8.8.8"
     interval: 5m
+    dns:
+      query-name: github.com
+      query-type: A
     conditions:
-      - "[STATUS] == 200"
+      - "[DNS_RCODE] == NOERROR"
 
   - name: GitHub
     group: External

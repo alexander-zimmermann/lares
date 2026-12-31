@@ -364,11 +364,11 @@ variable "dns_servers" {
   description = <<EOT
     List of DNS server IP addresses (IPv4 or IPv6) to configure for the VM.
     Only used when static IP addresses are configured. When using DHCP,
-    DNS servers will be obtained from DHCP. Defaults to Cloudflare DNS
-    servers: `1.1.1.1` and `2606:4700:4700::1111`.
+    DNS servers will be obtained from DHCP. Defaults to Google Public
+    DNS: `8.8.8.8` and `2001:4860:4860::8888`.
   EOT
   type        = list(string)
-  default     = ["1.1.1.1", "2606:4700:4700::1111"]
+  default     = ["8.8.8.8", "2001:4860:4860::8888"]
 
   validation {
     condition     = length(var.dns_servers) > 0

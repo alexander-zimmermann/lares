@@ -579,7 +579,7 @@ module "cloud_init_network_config" {
   gateway6     = try(each.value.ipv6_gateway, "")
 
   ## DNS configuration
-  dns_servers       = try(each.value.dns_servers, ["1.1.1.1", "2606:4700:4700::1111"])
+  dns_servers       = try(each.value.dns_servers, ["8.8.8.8", "2001:4860:4860::8888"])
   dns_search_domain = try(each.value.dns_search_domain, [])
 }
 
@@ -675,7 +675,7 @@ module "template_lxc" {
   vnic_name         = try(each.value.vnic_name, "eth0")
   vnic_bridge       = try(each.value.vnic_bridge, "vmbr0")
   vlan_tag          = try(each.value.vlan_tag, null)
-  dns_servers       = try(each.value.dns_servers, ["1.1.1.1", "2606:4700:4700::1111"])
+  dns_servers       = try(each.value.dns_servers, ["8.8.8.8", "2001:4860:4860::8888"])
   dns_search_domain = try(each.value.dns_search_domain, [])
 }
 
