@@ -73,7 +73,7 @@ spec:
             severity: critical
           annotations:
             summary: "WAN uplink down"
-            description: "None of the external reference endpoints (Cloudflare DNS, GitHub, Pushover API) are reachable — the uplink or WAN path is down, not the individual services."
+            description: "None of the external reference endpoints (Google DNS, GitHub, Pushover API) are reachable — the uplink or WAN path is down, not the individual services."
 
         - alert: GatusEndpointDown
           expr: gatus_results_endpoint_success{group!="External", name!~"EMS-ESP|FRITZ!Box|KNX-IP|Prometheus Watchdog"} == 0
